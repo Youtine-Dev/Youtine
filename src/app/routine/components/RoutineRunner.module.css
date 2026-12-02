@@ -97,10 +97,6 @@
   line-height: 20px;
 }
 
-.heroIntro .duration {
-  font-size: 14px;
-}
-
 /* 히어로 상단 오른쪽 '건너뛰기'(r4 m26). 제목 묶음이 탭을 끊으므로 이것만 다시 받는다.
    사진 위·아래 어디서나 읽히도록 이전 버튼과 같은 반투명 면을 깐다. */
 .heroSkip {
@@ -143,10 +139,6 @@
 /* 스크림 위에서는 항상 밝은 글자(카메라 오버레이와 같은 예외 근거). */
 .photoWithImg .heroTitle {
   color: rgb(255 255 255 / 96%);
-}
-
-.photoWithImg .duration {
-  color: rgb(255 255 255 / 78%);
 }
 
 /* 히어로 하단 — 이전(작게) + 다음(크게). 스크롤로 히어로가 사라지면 고정 바가 이어받는다.
@@ -232,12 +224,6 @@
   font-weight: 600;
   line-height: 16px;
   letter-spacing: var(--tracking-label-sm);
-}
-
-.duration {
-  font: var(--text-label-sm);
-  letter-spacing: var(--tracking-label-sm);
-  color: var(--on-surface-variant);
 }
 
 .description {

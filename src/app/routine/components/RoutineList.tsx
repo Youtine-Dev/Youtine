@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
+import { InfoTip } from "@/components/InfoTip/InfoTip";
 import { deleteRoutines, useRoutines, useRuns } from "@/lib/data";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 import { isSameLocalDay } from "@/lib/storage/history";
@@ -60,18 +61,14 @@ function DeleteConfirmModal({
     >
       <div className={styles.confirmSheet}>
         <Icon name="delete" filled className={styles.confirmIcon} />
-        <p className={styles.confirmTitle}>정말 삭제하시겠습니까?</p>
+        <p className={styles.confirmTitle}>{label}을 삭제할까요?</p>
         <p className={styles.confirmText}>
-          {label}의 아침·저녁 루틴이 모두 삭제돼요.
-          <br />
-          되돌릴 수 없습니다.
+          아침·저녁 모두 지워지고 되돌릴 수 없어요.
         </p>
 
         {failed && (
           <p className={styles.confirmError} role="alert">
-            삭제하지 못했어요.
-            <br />
-            다시 시도해 주세요.
+            삭제하지 못했어요. 다시 시도해 주세요.
           </p>
         )}
 
@@ -212,10 +209,6 @@ export function RoutineList() {
       <section className={styles.empty} role="status">
         <Icon name="auto_awesome" filled className={styles.emptyIcon} />
         <h2 className={styles.emptyTitle}>아직 루틴이 없어요</h2>
-        <p className={styles.emptyText}>
-          피부 고민과 쓸 수 있는 시간을 알려 주면, 등록한 제품으로 아침·저녁
-          루틴을 만들어 드려요.
-        </p>
         <Link className={styles.emptyCta} href="/routine/new">
           <Icon name="add_circle" filled size="sm" />
           루틴 만들기
@@ -252,18 +245,9 @@ export function RoutineList() {
     <div id="routines" className={styles.groups}>
       <section>
         <h2 className={styles.heading}>기본 루틴</h2>
-        <p className={styles.lead}>
-          매일 하는 아침·저녁 루틴이에요.
-          <br />
-          카드를 펼치면 단계를 볼 수 있어요.
-        </p>
 
         {basic.length === 0 ? (
-          <p className={styles.groupEmpty}>
-            아직 기본 루틴이 없어요.
-            <br />
-            보유한 제품으로 매일 쓸 루틴을 먼저 만들어 보세요.
-          </p>
+          <p className={styles.groupEmpty}>아직 기본 루틴이 없어요.</p>
         ) : (
           cards(basic)
         )}
@@ -287,20 +271,22 @@ export function RoutineList() {
 
       <section>
         {/* 표시명만 "기타 루틴" — 저장값은 "고민 집중" 그대로다(condition.ts 참조). */}
-        <h2 className={styles.heading}>기타 루틴</h2>
-        <p className={styles.lead}>
-          피부 고민이나 특별한 상황에 맞춘 두 번째 루틴이에요.
-          <br />
-          다시 만들어도 기본 루틴은 그대로 남아요.
-        </p>
+        <div className={styles.headingRow}>
+          <h2 className={styles.heading}>기타 루틴</h2>
+          <InfoTip label="기타 루틴이란">
+            <p>피부 고민이나 특별한 상황에 맞춘 두 번째 루틴이에요.</p>
+            <p>
+              기본 루틴과 따로 저장돼요. 다시 만들어도 기본 루틴은 그대로예요.
+            </p>
+            <p>
+              <strong>내 고민</strong> 탭에 고민을 등록해 두면 그 내용으로
+              채워져요.
+            </p>
+          </InfoTip>
+        </div>
 
         {focus.length === 0 ? (
-          <p className={styles.groupEmpty}>
-            아직 기타 루틴이 없어요.
-            <br />
-            <strong>내 고민</strong> 탭에서 고민을 등록하면 그 고민에 맞춰 짜
-            드려요.
-          </p>
+          <p className={styles.groupEmpty}>아직 기타 루틴이 없어요.</p>
         ) : (
           cards(focus)
         )}
@@ -337,8 +323,8 @@ export function RoutineList() {
         </button>
         {proNotice && (
           <p className={styles.proNotice} role="status">
-            무료 버전에서는 루틴을 2개(기본·기타)까지 만들 수 있어요.
-            <br />더 만들려면 <strong>Pro 업그레이드</strong>가 필요해요.
+            무료는 2개(기본·기타)까지예요. 더 만들려면 <strong>Pro</strong>가
+            필요해요.
           </p>
         )}
       </section>

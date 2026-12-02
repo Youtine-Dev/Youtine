@@ -48,12 +48,7 @@ export function ConcernDictionary() {
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
         >
-          <span className={styles.headText}>
-            <span>고민별 성분 사전</span>
-            <span className={styles.lead}>
-              자주 찾는 고민의 성분을 기다림 없이 바로 볼 수 있어요.
-            </span>
-          </span>
+          <span className={styles.headText}>고민별 성분 사전</span>
           <Icon
             name={open ? "expand_less" : "expand_more"}
             className={styles.chevron}
@@ -120,7 +115,7 @@ export function ConcernDictionary() {
               )}
 
               <p className={styles.disclaimer}>
-                일반적인 정보이며 의학적 조언이 아닙니다.
+                의학적 조언이 아닌 일반 정보예요.
               </p>
             </>
           )}

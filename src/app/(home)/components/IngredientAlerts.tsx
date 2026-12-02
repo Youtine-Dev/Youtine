@@ -5,7 +5,7 @@ import { useState } from "react";
 import { PopularProductModal } from "@/app/scan/components/PopularProductModal";
 import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
-import { SentenceBreak } from "@/components/SentenceBreak";
+import { InfoTip } from "@/components/InfoTip/InfoTip";
 
 import { useIngredientAlerts } from "../hooks/useIngredientAlerts";
 
@@ -27,16 +27,28 @@ export function IngredientAlerts() {
 
   return (
     <section className={card.card}>
-      {/* 누를 수 없는 info 아이콘이 있었다 — 동작 없는 장식이라 뺐다(3라운드 I14). */}
+      {/* 누를 수 없는 info 아이콘이 있었다 — 동작 없는 장식이라 뺐다(3라운드 I14).
+          지금 ⓘ 는 눌러서 작동 방식을 여는 InfoTip 이다(요청 17). */}
       <div className={styles.header}>
         <h2 className={card.cardTitle}>성분 알림</h2>
+        <InfoTip label="성분 알림 안내">
+          <p>
+            제품을 등록하면 AI가 성분표를 보고 주의할 점을 골라요. 분석이 끝나면
+            여기에 떠요.
+          </p>
+          <p>
+            성분 정보가 없는 제품은 확인할 수 없어요. 스캔 탭 선반에서 제품을
+            눌러 성분표를 찍어 주세요.
+          </p>
+          <p>AI가 정리한 일반 정보이며 의학적 조언이 아니에요.</p>
+        </InfoTip>
       </div>
 
       {/* 제품 목록을 불러오는 짧은 순간뿐이다 — 이제 홈에서 AI 생성을 하지 않는다. */}
       {state.kind === "checking" && (
         <p className={styles.status} role="status">
           <Icon name="progress_activity" className={styles.spinner} />
-          성분 주의사항을 불러오고 있어요.
+          불러오는 중…
         </p>
       )}
 
@@ -52,11 +64,7 @@ export function IngredientAlerts() {
       )}
 
       {state.kind === "no-products" && (
-        <p className={styles.status}>
-          등록된 제품이 없어요.
-          <br />
-          제품을 등록하면 주의사항을 알려드려요.
-        </p>
+        <p className={styles.status}>제품을 등록하면 주의 성분을 알려요</p>
       )}
 
       {state.kind === "no-warnings" && (
@@ -73,15 +81,11 @@ export function IngredientAlerts() {
             }
             filled
           />
-          {state.pendingCount > 0 ? (
-            <SentenceBreak
-              text={`${state.pendingCount}개 제품을 분석하고 있어요. 끝나면 여기에 표시됩니다.`}
-            />
-          ) : state.noIngredientCount > 0 ? (
-            `성분 정보가 없는 제품 ${state.noIngredientCount}개 — 성분표를 촬영하면 주의사항을 알려드려요.`
-          ) : (
-            "등록한 제품에 특별한 주의사항이 없어요."
-          )}
+          {state.pendingCount > 0
+            ? `${state.pendingCount}개 제품 분석 중`
+            : state.noIngredientCount > 0
+              ? `성분 정보 없는 제품 ${state.noIngredientCount}개, 성분표를 찍으면 확인해요`
+              : "특별한 주의사항이 없어요"}
         </p>
       )}
 
@@ -113,9 +117,7 @@ export function IngredientAlerts() {
           </ul>
           {/* 분석은 등록 시점에 서버가 백그라운드로 한다 — 아직 안 끝난 제품만 알린다. */}
           {state.pendingCount > 0 && (
-            <p className={styles.status}>
-              {state.pendingCount}개 제품은 아직 분석 중이에요.
-            </p>
+            <p className={styles.status}>{state.pendingCount}개 제품 분석 중</p>
           )}
         </>
       )}

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
+import { InfoTip } from "@/components/InfoTip/InfoTip";
 import { appendRun, useRoutines, useRuns } from "@/lib/data";
 import {
   clearRunStart,
@@ -174,30 +175,36 @@ export function RoutineDone({ routineId }: { routineId: string }) {
         {TIME_LABEL[routine.time]}{" "}
         {allSkipped ? "루틴을 건너뛰었어요" : "루틴 완료"}
       </h1>
-      <p className={styles.text}>
-        {doneCount === total
-          ? `${total}단계를 모두 마쳤어요`
-          : `${total}단계 중 ${doneCount}단계를 마쳤어요`}
-        {minutes !== null && !allSkipped && ` · 약 ${minutes}분`}
-      </p>
+      {/* 전부 건너뛰었으면 제목과 아래 안내가 이미 말한다 — "0단계"를 따로 적지 않는다. */}
+      {!allSkipped && (
+        <p className={styles.text}>
+          {doneCount === total ? `${total}단계` : `${doneCount}/${total}단계`}
+          {minutes !== null && ` · 약 ${minutes}분`}
+        </p>
+      )}
 
       {allSkipped && (
         <div className={`${styles.warn} ${styles.notice}`} role="status">
           <Icon name="info" size="sm" />
-          <span className={styles.warnText}>
-            모든 단계를 건너뛰어 이번 수행은 기록하지 않았어요.
-          </span>
+          <span className={styles.warnText}>기록하지 않았어요.</span>
         </div>
       )}
 
       {unrecorded && (
-        <div className={`${styles.warn} ${styles.notice}`} role="status">
+        <div className={`${styles.warn} ${styles.notice}`}>
           <Icon name="info" size="sm" />
-          <span className={styles.warnText}>
-            {expired
-              ? "시작한 지 오래돼 이번 수행은 아직 기록되지 않았어요."
-              : "첫 단계부터 시작하지 않아 이번 수행은 아직 기록되지 않았어요."}
-          </span>
+          {/* div — 열린 ⓘ 창(div)이 span 안에 들어가지 않게.
+              status 는 문구에만 — ⓘ 창(dialog)이 라이브 영역 안에 그려지면 낭독이 겹친다. */}
+          <div className={styles.warnText}>
+            <span role="status">아직 기록되지 않았어요.</span>{" "}
+            <InfoTip label="기록되지 않은 이유">
+              <p>
+                {expired
+                  ? "시작한 지 오래돼 자동으로 기록하지 않았어요."
+                  : "첫 단계부터 시작하지 않아 자동으로 기록하지 않았어요."}
+              </p>
+            </InfoTip>
+          </div>
           <button
             type="button"
             className={styles.noticeAction}
@@ -212,7 +219,7 @@ export function RoutineDone({ routineId }: { routineId: string }) {
         <div className={styles.warn} role="alert">
           <Icon name="error" size="sm" />
           <span className={styles.warnText}>
-            기록 저장에 실패했어요.
+            기록하지 못했어요.
             {start && (
               <>
                 <br />

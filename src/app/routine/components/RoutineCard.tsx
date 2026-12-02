@@ -6,11 +6,11 @@ import { useRef, useState } from "react";
 
 import { ApiError } from "@/api/client";
 import { Icon } from "@/components/Icon";
+import { InfoTip } from "@/components/InfoTip/InfoTip";
 import { appendRun, saveRoutines, useRoutines } from "@/lib/data";
 import { stepIcon } from "@/lib/stepIcon";
 import type { Routine, RoutineStep } from "@/types/skincare";
 
-import { conditionLabel } from "../condition";
 import { routineSummary } from "../hooks/useRoutineGenerate";
 import { TIME_ICON, TIME_LABEL, totalMinutes } from "../routineTime";
 import styles from "./RoutineCard.module.css";
@@ -21,7 +21,7 @@ function saveErrorText(error: unknown): string {
     const body = error.body as { message?: unknown } | null;
     if (typeof body?.message === "string") return body.message;
   }
-  return "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
+  return "저장하지 못했어요. 다시 시도해 주세요.";
 }
 
 /**
@@ -180,12 +180,8 @@ export function RoutineCard({
           </span>
 
           <span className={styles.info}>
-            <span className={styles.titleRow}>
-              <h3 className={styles.name}>{routine.name}</h3>
-              <span className={styles.chip}>
-                {conditionLabel(routine.condition)}
-              </span>
-            </span>
+            {/* 기본/기타 구분은 목록의 그룹 제목이 한다 — 카드마다 칩으로 반복하지 않는다. */}
+            <h3 className={styles.name}>{routine.name}</h3>
             <span className={styles.meta}>
               {/* 편집 중에는 초안 기준으로 센다 — 저장 전에 결과를 미리 보여 준다 */}
               {TIME_LABEL[routine.time]} · {steps.length}단계
@@ -263,39 +259,37 @@ export function RoutineCard({
         </ol>
 
         {draft ? (
-          <>
-            <div className={styles.actions}>
-              <button
-                type="button"
-                className={styles.start}
-                onClick={saveDraft}
-                disabled={saving}
-              >
-                <Icon name="check" filled />
-                {saving ? "저장 중…" : "저장"}
-              </button>
-              <button
-                type="button"
-                className={styles.markDone}
-                onClick={() => {
-                  setDraft(null);
-                  setSaveError(null);
-                  onEditingChange(false);
-                }}
-                disabled={saving}
-              >
-                취소
-              </button>
-            </div>
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className={styles.start}
+              onClick={saveDraft}
+              disabled={saving}
+            >
+              <Icon name="check" filled />
+              {saving ? "저장 중…" : "저장"}
+            </button>
+            <button
+              type="button"
+              className={styles.markDone}
+              onClick={() => {
+                setDraft(null);
+                setSaveError(null);
+                onEditingChange(false);
+              }}
+              disabled={saving}
+            >
+              취소
+            </button>
             {/*
               서버가 루틴 id 를 유지하므로(I9) 기록은 이어진다 — 예전 "초기화" 안내는 이제 틀리다.
               달라지는 건 분모뿐이다: 예정 단계 수가 현재 단계 기준이다(achievement.ts).
             */}
-            <p className={styles.editHint}>
-              저장해도 오늘 완료와 수행 기록은 그대로예요. 이번 주 달성률은 바뀐
-              단계 수 기준으로 다시 계산돼요.
-            </p>
-          </>
+            <InfoTip label="저장 시 기록·달성률" className={styles.editTip}>
+              <p>오늘 완료와 수행 기록은 그대로예요.</p>
+              <p>이번 주 달성률은 바뀐 단계 수 기준으로 다시 계산돼요.</p>
+            </InfoTip>
+          </div>
         ) : (
           <div className={styles.actions}>
             {editLocked ? (
@@ -350,9 +344,7 @@ export function RoutineCard({
 
         {markError && (
           <p className={styles.markError} role="alert">
-            완료를 기록하지 못했어요.
-            <br />
-            잠시 후 다시 시도해 주세요.
+            완료를 기록하지 못했어요. 다시 시도해 주세요.
           </p>
         )}
 

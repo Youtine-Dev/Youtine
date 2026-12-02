@@ -381,12 +381,24 @@
   }
 }
 
-/* 진단으로 읽히지 않게 결과 아래 고정한다(ConcernSection 과 같은 원칙). */
+/* 진단으로 읽히지 않게 결과 아래 고정한다(ConcernSection 과 같은 원칙). 문구 + ⓘ 한 줄. */
 .disclaimer {
+  display: flex;
+  align-items: center;
+  /* ⓘ 의 음수 여백(-12px)을 메워 문구에 붙지 않게 */
+  gap: 14px;
   color: var(--outline);
   font: var(--text-label-sm);
   letter-spacing: var(--tracking-label-sm);
   line-height: 1.6;
+}
+
+/* 추천 성분을 쓸 때의 주의 — 고지(outline)보다 한 단계 진하게, 숨기지 않는다. */
+.caution {
+  margin-bottom: 8px;
+  color: var(--on-surface-variant);
+  font: var(--text-body-md);
+  font-size: 14px;
 }
 
 @media (prefers-reduced-motion: reduce) {

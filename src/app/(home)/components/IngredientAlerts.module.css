@@ -1,8 +1,8 @@
+/* 제목 + ⓘ(작동 방식) */
 .header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 4px;
   margin-bottom: 24px;
 }
 

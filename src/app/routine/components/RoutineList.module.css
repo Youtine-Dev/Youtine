@@ -18,11 +18,11 @@
   color: var(--on-surface);
 }
 
-.lead {
-  margin-top: 4px;
-  font: var(--text-body-md);
-  font-size: 14px;
-  color: var(--on-surface-variant);
+/* 제목 + ⓘ 설명(기타 루틴). */
+.headingRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .list {
@@ -264,11 +264,6 @@
 .emptyTitle {
   font: var(--text-headline-md);
   color: var(--on-surface);
-}
-
-.emptyText {
-  font: var(--text-body-md);
-  color: var(--on-surface-variant);
 }
 
 .emptyCta {

@@ -41,29 +41,10 @@
   min-width: 0;
 }
 
-.titleRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
 .name {
   font: var(--text-body-md);
   font-weight: 600;
   color: var(--on-surface);
-}
-
-.chip {
-  padding: 2px 8px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--secondary-container) 40%, transparent);
-  /* 배경이 --secondary-container 라 전경도 짝인 --on-secondary-container 를 쓴다.
-     -fixed-variant 는 스킴이 바뀌어도 고정이라 다크에서 배경과 같은 색이 됐다(대비 1.64). */
-  color: var(--on-secondary-container);
-  font: var(--text-label-sm);
-  font-size: 10px;
-  letter-spacing: var(--tracking-label-sm);
 }
 
 .meta {
@@ -258,11 +239,10 @@
   color: var(--error);
 }
 
-.editHint {
-  margin-top: 8px;
-  font: var(--text-label-sm);
-  letter-spacing: var(--tracking-label-sm);
-  color: var(--on-surface-variant);
+/* 편집 저장 안내 ⓘ — 버튼 줄 높이(44px)에 맞춰 가운데. 음수 여백을 풀어 옆 버튼과 겹치지 않게. */
+.actions .editTip {
+  align-self: center;
+  margin: 0;
 }
 
 .actions {

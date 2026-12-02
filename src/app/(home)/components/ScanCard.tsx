@@ -13,9 +13,6 @@ export function ScanCard() {
           <Icon name="center_focus_strong" filled />
         </div>
         <h2 className={styles.heading}>제품 성분 스캔</h2>
-        <p className={styles.description}>
-          성분과 조합 궁합을 바로 분석해 드려요.
-        </p>
       </div>
 
       <Link href="/scan" className={styles.cta}>

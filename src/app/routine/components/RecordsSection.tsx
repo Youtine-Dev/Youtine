@@ -65,7 +65,7 @@ export function RecordsSection() {
       <EmptyState
         icon="history"
         title="아직 기록이 없어요"
-        text="루틴을 만들고 수행하면 여기에서 기록과 달성률을 볼 수 있어요."
+        text="루틴을 마치면 여기에 기록돼요."
         ctaHref="/routine/new"
         ctaLabel="루틴 만들기"
       />
@@ -87,8 +87,8 @@ export function RecordsSection() {
       >
         <EmptyState
           icon="play_circle"
-          title="첫 루틴을 시작해 보세요"
-          text="루틴을 수행하고 나면 여기에서 기록과 달성률을 볼 수 있어요."
+          title="아직 기록이 없어요"
+          text="루틴을 마치면 여기에 기록돼요."
           /* 기록이 루틴 탭으로 오면서 "/routine" 이 자기 페이지가 됐다(Step 6).
              목록은 이 위에 있으므로 앵커로 올려 보낸다. */
           ctaHref="/routine#routines"

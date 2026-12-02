@@ -186,21 +186,13 @@ export function RoutineRunner({
             )}
 
             {/*
-              제목(단계 칩·소요 시간·제품명)은 히어로 좌측 상단에 얹는다(사용자 요청
+              제목(단계 칩·제품명)은 히어로 좌측 상단에 얹는다(사용자 요청
               2026-08-20). 링크가 없어 pointer-events 를 끊는다 — 탭은 타이머가 받는다.
             */}
             <div className={styles.heroIntro}>
               <p className={styles.meta}>
                 <span className={styles.category}>{current.routineName}</span>
-                {/* 시간이 없는 단계에 "약 1분"을 날조하지 않는다(리뷰 m15).
-                    1분 미만은 초로 — 30초 단계에 '약 1분'이면 아래 타이머 0:30 과 어긋난다(r4 m32). */}
-                {current.estimatedTime > 0 && (
-                  <span className={styles.duration}>
-                    {current.estimatedTime < 60
-                      ? `${current.estimatedTime}초`
-                      : `약 ${Math.round(current.estimatedTime / 60)}분`}
-                  </span>
-                )}
+                {/* 소요 시간 칩은 없앴다 — 시간이 있는 단계엔 바로 아래 큰 타이머가 같은 값을 보여 준다. */}
                 {/*
                   건너뛰기는 히어로에도 상시 둔다(r4 m26) — 하단 바는 히어로가 화면 밖일 때만 떠서
                   흔한 화면(390px·1024×768)에선 아예 안 보였고, 안 한 단계를 '다음'으로 넘겨
@@ -277,7 +269,7 @@ export function RoutineRunner({
                 <Icon name="spa" filled size="sm" />
               </span>
               <div>
-                <p className={styles.expertLabel}>전문가 팁</p>
+                <p className={styles.expertLabel}>팁</p>
                 <ul className={styles.tipList}>
                   {current.tips.map((tip) => (
                     <li key={tip} className={styles.expertText}>

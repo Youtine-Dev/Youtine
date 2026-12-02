@@ -47,8 +47,8 @@ export function ShelfSection({
     return (
       <EmptyState
         icon="inventory_2"
-        title="아직 등록한 제품이 없어요"
-        text="성분표를 촬영하면 AI가 성분을 읽어서 선반에 담아드려요."
+        title="등록한 제품이 없어요"
+        text="성분표를 찍으면 AI가 성분을 읽어요."
         /* 선반 탭에서 누르는 버튼이다 — `/scan` 그대로면 URL 이 같아 화면이 안 바뀐다. */
         ctaHref="/scan?tab=add"
         ctaLabel="제품 등록하기"

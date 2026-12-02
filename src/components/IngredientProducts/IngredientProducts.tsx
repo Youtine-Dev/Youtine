@@ -43,11 +43,8 @@ export function IngredientProducts({ ingredient }: { ingredient: string }) {
     return (
       <p className={styles.empty}>
         <Icon name="info" size="sm" />
-        <span>
-          {/* 조사 없이 — "이(가)" 자리표시가 화면에 그대로 나왔다(3라운드 m33). */}
-          <strong>{ingredient}</strong> 성분이 든 제품이 아직 카탈로그에 없어요.
-          스캔 탭에서 제품을 찾아 담으면 여기에도 나타납니다.
-        </span>
+        {/* 성분 이름은 바로 위(펼친 성분 줄·모달 제목)에 있어 되풀이하지 않는다. */}
+        <span>이 성분이 든 제품이 아직 없어요. 스캔 탭에서 담으면 보여요.</span>
       </p>
     );
   }

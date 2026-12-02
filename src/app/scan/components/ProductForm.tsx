@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import { Icon } from "@/components/Icon";
+import { InfoTip } from "@/components/InfoTip/InfoTip";
 
 import { useProductRegister } from "../hooks/useProductRegister";
 import { CameraCapture, type CaptureMode } from "./CameraCapture";
@@ -251,13 +252,15 @@ export function ProductForm({
         />
       )}
 
-      <div className={styles.intro}>
+      {/* 쓰임 설명(사진 두 종류·용량)은 ⓘ 로 — 화면엔 입력칸만 둔다(요청 17). */}
+      <div className={styles.titleRow}>
         <h2 className={styles.heading}>제품 등록</h2>
-        <p className={styles.lead}>
-          제품 이름만 있어도 찾을 수 있어요.
-          <br />
-          사진은 없어도 됩니다.
-        </p>
+        <InfoTip label="등록 방법">
+          <p>이름만 있어도 찾아요. 사진은 없어도 돼요.</p>
+          <p>제품 사진은 선반에서 알아보는 데만 써요. 성분은 읽지 않아요.</p>
+          <p>성분표 사진을 올리면 검색을 건너뛰고 바로 읽어요.</p>
+          <p>용량은 저장하지 않아요. 이름이 같은 제품을 가려낼 때만 써요.</p>
+        </InfoTip>
       </div>
 
       <form id={formId} className={styles.form} onSubmit={handleSubmit}>
@@ -280,7 +283,8 @@ export function ProductForm({
           <div className={styles.field}>
             {/*
               용량은 저장하지 않는다(컬럼 없음) — 성분 검색의 동명 제품 구분에만 쓴다(I12).
-              라벨이 그 사실을 말해야 "저장했는데 안 보인다"가 안 생긴다.
+              라벨의 "검색용"은 지우지 않는다 — 제품 모달엔 **저장되는** 용량 칸(선반 남은 양)이 생겨
+              둘이 헷갈린다(요청 17 검토 확정). 자세한 이유는 제목 옆 ⓘ.
               대문자 변환을 끈다 — 안 끄면 "mL" 이 "ML" 로 보인다(m33).
             */}
             <label
@@ -315,16 +319,11 @@ export function ProductForm({
           </div>
         </div>
 
-        {/* 두 사진은 쓰임이 다르다. 라벨만으로는 헷갈려서 한 줄씩 설명을 붙인다. */}
+        {/* 두 사진은 쓰임이 다르다 — 설명은 제목 옆 ⓘ(요청 17). */}
         <div className={styles.field}>
           <label className={styles.label} htmlFor={productPhotoId}>
             제품 사진
           </label>
-          <p className={styles.fieldHint}>
-            선반에서 제품을 알아보는 데 쓰여요.
-            <br />
-            성분은 읽지 않아요.
-          </p>
           <div className={styles.photoRow}>
             <input
               id={productPhotoId}
@@ -352,9 +351,6 @@ export function ProductForm({
           <label className={styles.label} htmlFor={labelPhotoId}>
             성분표 사진
           </label>
-          <p className={styles.fieldHint}>
-            올리면 검색을 건너뛰고 성분표를 그대로 읽어요.
-          </p>
           <div className={styles.photoRow}>
             <input
               id={labelPhotoId}
@@ -379,13 +375,9 @@ export function ProductForm({
           {labelFile && <p className={styles.fileName}>{labelFile.name}</p>}
         </div>
 
-        {/* 15초를 넘기면 왜 오래 걸리는지와 빠른 길을 알려 준다 — 진행 문구 자체는 버튼이 맡는다. */}
+        {/* 15초를 넘기면 빠른 길을 알려 준다 — 진행 문구 자체는 버튼이 맡는다. */}
         {searching && elapsed >= 15 && (
-          <p className={styles.hint}>
-            실제 판매 중인 제품을 찾고 있어요.
-            <br />
-            성분표 사진을 올리면 검색을 건너뛰고 바로 읽을 수 있습니다.
-          </p>
+          <p className={styles.hint}>성분표 사진을 올리면 더 빨라요.</p>
         )}
 
         {/*

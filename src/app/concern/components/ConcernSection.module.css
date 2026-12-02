@@ -268,6 +268,10 @@
 
 /* 진단으로 읽히지 않게 결과 아래 고정한다. 눈에 띄되 결과를 가리지 않는 크기. */
 .disclaimer {
+  display: flex;
+  align-items: center;
+  /* ⓘ 의 음수 여백(-12px)을 메워 문구에 붙지 않게 */
+  gap: 14px;
   color: var(--outline);
   font-size: 12px;
   line-height: 1.5;

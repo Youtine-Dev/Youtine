@@ -10,12 +10,6 @@
   gap: 24px;
 }
 
-.intro {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .heading {
   font: var(--text-headline-md);
   color: var(--on-surface);

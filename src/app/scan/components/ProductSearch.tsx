@@ -155,7 +155,7 @@ export function ProductSearch({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="제품명이나 브랜드를 검색하세요"
+          placeholder="제품명·브랜드 검색"
           aria-label="제품 검색"
         />
       </div>
@@ -189,8 +189,7 @@ export function ProductSearch({
           ) : hitCount === 0 ? (
             // 화해가 일시 실패해도 같은 안내다 — 등록 탭은 카탈로그·AI 폴백까지 가진다.
             <p className={styles.empty}>
-              검색 결과가 없습니다. &lsquo;등록&rsquo; 탭에서 이름으로
-              찾아보세요.
+              결과가 없어요. &lsquo;등록&rsquo; 탭에서 찾아보세요.
             </p>
           ) : (
             <>

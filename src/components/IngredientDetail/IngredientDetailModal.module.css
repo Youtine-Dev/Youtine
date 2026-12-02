@@ -130,6 +130,10 @@
 }
 
 .disclaimer {
+  display: flex;
+  align-items: center;
+  /* ⓘ 의 음수 여백(-12px)을 메워 문구에 붙지 않게 */
+  gap: 14px;
   color: var(--outline);
   font: var(--text-label-sm);
   letter-spacing: var(--tracking-label-sm);

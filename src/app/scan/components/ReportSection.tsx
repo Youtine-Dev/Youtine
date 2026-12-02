@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { DataState } from "@/components/DataState/DataState";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { Icon } from "@/components/Icon";
+import { InfoTip } from "@/components/InfoTip/InfoTip";
 import { IngredientChip } from "@/components/IngredientChip/IngredientChip";
 import { IngredientDetailModal } from "@/components/IngredientDetail/IngredientDetailModal";
 import { IngredientProducts } from "@/components/IngredientProducts/IngredientProducts";
@@ -147,9 +148,7 @@ export function ReportSection({
        * 기다렸다가 캐시를 다시 본다 — 앞 분석이 끝났으면 그 결과가 뜨고, 아니면 버튼이 남는다.
        */
       if (cause instanceof ApiError && cause.status === 429) {
-        setGenerateError(
-          "이전 분석이 아직 진행 중이에요. 잠시 후 결과를 다시 확인할게요.",
-        );
+        setGenerateError("이전 분석이 진행 중이에요. 잠시 후 다시 확인할게요.");
         setTimeout(report.retry, BUSY_RECHECK_MS);
       } else if (cause instanceof ApiError) {
         const body = cause.body as { message?: string } | null;
@@ -236,15 +235,10 @@ export function ReportSection({
         <div className={styles.generating} role="status">
           <Icon name="progress_activity" className={styles.spinner} />
           <p className={styles.generatingText}>
-            선반의 성분 조합을 분석하는 중이에요… {elapsed}초
+            성분 조합 분석 중… {elapsed}초
           </p>
           {elapsed >= LONG_WAIT_SECONDS && (
-            <p className={styles.generatingHint}>
-              제품 조합을 하나씩 따져 보는 중이에요.
-              <br />
-              처음 한 번만 1~2분 걸리고, 선반이 그대로면 다음부터는 바로
-              열립니다.
-            </p>
+            <p className={styles.generatingHint}>처음 한 번은 1~2분 걸려요.</p>
           )}
         </div>
       );
@@ -253,9 +247,7 @@ export function ReportSection({
     if (uniqueIngredientCount === 0) {
       return (
         <p className={styles.groupEmpty}>
-          등록한 제품에 성분 정보가 없어요.
-          <br />
-          성분표를 촬영하면 분석할 수 있어요.
+          성분 정보가 없어요. 성분표를 찍으면 분석할 수 있어요.
         </p>
       );
     }
@@ -273,10 +265,7 @@ export function ReportSection({
       /* 분석 전(또는 선반이 바뀌어 캐시가 어긋남) — AI 는 버튼으로만 시작한다. */
       return (
         <p className={styles.groupEmpty}>
-          아직 분석 전이에요.
-          <br />
-          위의 <strong>분석하기</strong> 버튼을 누르면 선반 전체의 성분 조합을
-          살펴봐 드려요.
+          아직 분석 전이에요. 위의 <strong>분석하기</strong>를 눌러 주세요.
         </p>
       );
     }
@@ -302,11 +291,12 @@ export function ReportSection({
         </span>
         <div className={styles.headerText}>
           <h2 className={card.cardTitle}>AI 분석 리포트</h2>
-          <p className={`${card.label} ${styles.subtitle}`}>
-            {products.length === 0
-              ? "등록한 제품이 없어요"
-              : `등록 제품 ${products.length}개 · 성분 ${uniqueIngredientCount}종`}
-          </p>
+          {/* 제품이 없으면 아래 빈 상태가 같은 말을 한다 — 부제는 숫자가 있을 때만. */}
+          {products.length > 0 && (
+            <p className={`${card.label} ${styles.subtitle}`}>
+              {`등록 제품 ${products.length}개 · 성분 ${uniqueIngredientCount}종`}
+            </p>
+          )}
         </div>
 
         {/*
@@ -352,7 +342,7 @@ export function ReportSection({
         <EmptyState
           icon="science"
           title="분석할 제품이 없어요"
-          text="제품을 등록하면 성분·시너지·주의사항을 모아서 보여드려요."
+          text="제품을 등록하면 성분 조합을 분석해요."
           ctaHref="/scan?tab=add"
           ctaLabel="제품 등록하기"
         />
@@ -408,7 +398,7 @@ export function ReportSection({
                       filled
                       className={styles.safeIcon}
                     />
-                    등록한 제품에서 확인된 주의 성분이 없어요.
+                    확인된 주의 성분이 없어요.
                   </p>
                 )
               ) : (
@@ -459,7 +449,7 @@ export function ReportSection({
                       className={styles.safeIcon}
                     />
                     성분 정보가 없는 제품 {missing.length}개는 확인하지
-                    못했어요. 성분표를 촬영하면 주의 성분을 알려드려요.
+                    못했어요.
                   </p>
                   <Link
                     href={
@@ -485,8 +475,7 @@ export function ReportSection({
                   {cautions.length === 0 ? (
                     /* 빈 배열은 실패가 아니다(규칙 2) — 확신할 주의점이 없다는 답이다. */
                     <p className={styles.groupEmpty}>
-                      보유 성분 중 피부 타입별로 특별히 주의할 것이 확인되지
-                      않았어요.
+                      피부 타입별 주의 성분이 확인되지 않았어요.
                     </p>
                   ) : (
                     SKIN_TYPES.map((type) => {
@@ -522,11 +511,7 @@ export function ReportSection({
                       );
                     })
                   )}
-                  <p className={styles.disclaimer}>
-                    일반적인 정보이며 의학적 조언이 아닙니다.
-                    <br />
-                    피부 질환이 의심되면 전문의와 상담하세요.
-                  </p>
+                  <AnalysisDisclaimer />
                 </>
               );
             })}
@@ -543,10 +528,7 @@ export function ReportSection({
                       <Icon name="warning" size="sm" filled />
                       같이 쓰면 주의
                     </h3>
-                    {pairList(
-                      conflicts,
-                      "보유 제품 사이에 충돌로 알려진 조합이 확인되지 않았어요.",
-                    )}
+                    {pairList(conflicts, "확인된 충돌 조합이 없어요.")}
                   </div>
 
                   <div className={styles.block}>
@@ -554,17 +536,14 @@ export function ReportSection({
                       <Icon name="handshake" size="sm" filled />
                       같이 쓰면 좋음
                     </h3>
-                    {pairList(
-                      synergies,
-                      "보유 제품 사이에 시너지로 알려진 조합이 확인되지 않았어요.",
-                    )}
+                    {pairList(synergies, "확인된 시너지 조합이 없어요.")}
                   </div>
 
                   {suggestions.length > 0 && (
                     <div className={styles.block}>
                       <h3 className={styles.blockTitle}>
                         <Icon name="add_circle" size="sm" filled />
-                        이런 성분을 더하면 좋아요
+                        더하면 좋은 성분
                       </h3>
                       <ul className={styles.suggestionList}>
                         {suggestions.map((item) => {
@@ -606,15 +585,37 @@ export function ReportSection({
                     </div>
                   )}
 
-                  <p className={styles.disclaimer}>
-                    일반적인 정보이며 의학적 조언이 아닙니다.
-                    <br />새 성분은 소량으로 먼저 테스트해 보세요.
+                  {/* 소량 테스트는 사용 시 주의라 ⓘ 로 숨기지 않는다. */}
+                  <p className={styles.caution}>
+                    새 성분은 소량으로 먼저 테스트해 보세요.
                   </p>
+                  <AnalysisDisclaimer />
                 </>
               );
             })}
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * 분석 탭(피부 타입별·시너지) 맨 아래 고지 — 진단으로 읽히지 않게 결과 아래 고정한다.
+ * 화면엔 짧은 한 줄, 근거·상담 권고는 ⓘ(요청 17 — ConcernSection 과 같은 얼개).
+ * div — InfoTip 이 열리면 창(div·h2)이 이 안에 그려져 p 로는 중첩 규칙 위반이다.
+ */
+function AnalysisDisclaimer() {
+  return (
+    <div className={styles.disclaimer}>
+      <span>AI 분석이며 의학적 조언이 아니에요.</span>
+      <InfoTip label="AI 분석 안내">
+        <p>
+          선반 제품의 성분 조합을 AI가 살펴본 일반 정보예요. 같은 선반이라도
+          결과가 달라질 수 있어요.
+        </p>
+        <p>처음 한 번은 1~2분 걸리고, 선반이 그대로면 다음부터 바로 열려요.</p>
+        <p>피부 질환이 의심되면 전문의와 상담하세요.</p>
+      </InfoTip>
+    </div>
   );
 }

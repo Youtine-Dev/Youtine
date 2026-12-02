@@ -179,7 +179,8 @@ export function ProductSearchModal({
             </p>
           )}
 
-          {/* 이미 담긴 제품을 다시 등록해도 개수는 그대로다 — 누르기 전에 알린다(m15). */}
+          {/* 이미 담긴 제품을 다시 등록해도 개수는 그대로다 — 누르기 전에 알린다(m15).
+              바뀐 것(성분 교체 여부)은 완료 화면이 말한다. */}
           {phase === "found" && existing && (
             <p className={styles.shelfNote}>
               <Icon
@@ -187,7 +188,7 @@ export function ProductSearchModal({
                 size="sm"
                 className={styles.shelfNoteIcon}
               />
-              이미 내 선반에 있는 제품이에요. 등록해도 개수는 늘지 않아요.
+              이미 내 선반에 있어요
             </p>
           )}
 
@@ -284,15 +285,8 @@ function CandidateList({
   if (candidates.length === 0) {
     return (
       <>
-        <p className={styles.empty}>
-          {!searchFailed && (
-            <>
-              검색 결과가 없어요.
-              <br />
-            </>
-          )}
-          더 깊게 찾아보거나, 성분표를 찍어 직접 읽을 수 있어요.
-        </p>
+        {/* 실패면 아래 오류가 사유를 말한다. 다음 행동은 두 버튼이 말한다. */}
+        {!searchFailed && <p className={styles.empty}>검색 결과가 없어요.</p>}
         {typedOption}
         {/* 안내만 하고 버튼이 없으면 막다른 길이다(m29) — 성분 0개 화면과 같은 촬영 흐름. */}
         <button
@@ -309,12 +303,7 @@ function CandidateList({
 
   return (
     <>
-      <p className={styles.lead}>
-        찾은 제품 {candidates.length}개예요.
-        <br />
-        담을 제품을 골라 주세요.
-      </p>
-
+      {/* 제목("어떤 제품인가요?")이 할 일을 말한다 — 안내 문장은 두지 않는다. */}
       <ul className={styles.candidates}>
         {candidates.map((candidate, index) => {
           const image = candidate.image_url;
@@ -424,7 +413,7 @@ function SavedView({
         {!before
           ? `내 선반에 총 ${shelfCount}개`
           : replaced
-            ? `성분 정보를 새로 읽은 ${product.ingredients.length}개로 바꿨어요`
+            ? `성분을 ${product.ingredients.length}개로 바꿨어요`
             : "선반은 그대로예요"}
       </p>
     </div>
@@ -500,10 +489,12 @@ function ResultView({
           {/* 사진으로 읽었는데 0개면 "사진을 올리라"는 안내는 방금 한 일이다(m9) — 다시 찍는 요령을 준다. */}
           <p className={styles.empty}>
             {photo ? "성분표를 읽지 못했어요." : "성분 정보를 찾지 못했어요."}
-            <br />
-            {photo
-              ? "성분표가 박스에 꽉 차게, 밝은 곳에서 가까이 다시 찍어 주세요."
-              : "성분표 사진을 올리면 정확히 읽을 수 있습니다."}
+            {photo && (
+              <>
+                <br />
+                밝은 곳에서 꽉 차게 다시 찍어 주세요.
+              </>
+            )}
           </p>
           {/* 문구로만 안내하면 막다른 길이다 — 바로 촬영으로 이어지는 버튼을 준다. */}
           {onRetakeLabel && (

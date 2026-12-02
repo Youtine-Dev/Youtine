@@ -110,11 +110,6 @@
   overflow-y: auto;
 }
 
-.lead {
-  color: var(--on-surface-variant);
-  font: var(--text-body-md);
-}
-
 /* ── 후보 목록 ─────────────────────────────────────────── */
 
 .candidates {

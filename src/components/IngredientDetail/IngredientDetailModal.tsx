@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
+import { InfoTip } from "@/components/InfoTip/InfoTip";
 import { IngredientChip } from "@/components/IngredientChip/IngredientChip";
 import { IngredientProducts } from "@/components/IngredientProducts/IngredientProducts";
 import { useIngredientKnowledge } from "@/lib/data";
@@ -120,11 +121,7 @@ export function IngredientDetailModal({
              * 빈 지식은 실패도, 나쁜 성분이라는 뜻도 아니다 — 아직 안 쌓였을 뿐이다.
              * 지식은 시드 + 리포트 수확으로 자라므로 그 사실을 그대로 말한다.
              */
-            <p className={styles.empty}>
-              아직 이 성분에 대해 쌓인 정보가 없어요.
-              <br />
-              분석 리포트가 만들어질 때마다 지식이 늘어납니다.
-            </p>
+            <p className={styles.empty}>아직 쌓인 정보가 없어요.</p>
           ) : (
             <>
               {value.helps.length > 0 && (
@@ -211,11 +208,19 @@ export function IngredientDetailModal({
             <IngredientProducts ingredient={current} />
           </section>
 
-          <p className={styles.disclaimer}>
-            일반적인 정보이며 의학적 조언이 아닙니다.
-            <br />
-            피부 질환이 의심되면 전문의와 상담하세요.
-          </p>
+          {/* div — InfoTip 창(div·h2)이 이 안에 그려져 p 로는 중첩 규칙 위반이다. */}
+          <div className={styles.disclaimer}>
+            {/* 상담 권고는 안전 안내라 ⓘ 안에 숨기지 않는다(InfoTip 규칙). */}
+            <span>
+              의학적 조언이 아니에요. 피부 질환이 의심되면 전문의와 상담하세요.
+            </span>
+            <InfoTip label="성분 정보 출처">
+              <p>
+                기본 자료와 분석 리포트에서 모은 성분 지식이에요. 리포트가
+                만들어질 때마다 늘어나요.
+              </p>
+            </InfoTip>
+          </div>
         </div>
       </div>
     </div>

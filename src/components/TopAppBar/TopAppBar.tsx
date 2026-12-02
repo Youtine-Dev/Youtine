@@ -115,10 +115,9 @@ function SettingsModal({ onClose }: { onClose: () => void }) {
             value={name}
             onChange={(event) => {
               setName(event.target.value);
-              // 입력 즉시 저장 — subscribe 로 상단바 인사말도 실시간 갱신된다.
+              // 입력 즉시 저장 — subscribe 로 상단바 이름도 실시간 갱신된다.
               save(NAME_KEY, event.target.value);
             }}
-            placeholder="어떻게 불러 드릴까요?"
             maxLength={20}
           />
           <p className={styles.fieldHint}>이 기기에만 저장돼요.</p>
@@ -167,9 +166,9 @@ export function TopAppBar({ title }: { title: string }) {
   const name = useStored<string>(NAME_KEY, "");
   const [open, setOpen] = useState(false);
 
-  // 이름이 없으면 이름 없이 인사한다 — 가짜 이름("Glow")으로 개인화를 흉내 내지 않는다(P14).
+  // 인사말("안녕하세요")은 뺐다(요청 17 — 글 줄이기). 이름을 정했을 때만 "OO님"을 보인다.
+  // 가짜 이름("Glow")으로 개인화를 흉내 내지 않는다(P14).
   const trimmed = name.ready ? name.value.trim() : "";
-  const greeting = trimmed ? `${trimmed}님, 안녕하세요` : "안녕하세요";
 
   return (
     <header className={styles.bar}>
@@ -180,7 +179,7 @@ export function TopAppBar({ title }: { title: string }) {
           <div className={styles.avatar} aria-hidden="true">
             <YoutineIcon size={40} />
           </div>
-          <p className={styles.title}>{greeting}</p>
+          {trimmed && <p className={styles.title}>{trimmed}님</p>}
         </div>
 
         <button

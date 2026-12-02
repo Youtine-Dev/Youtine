@@ -136,14 +136,10 @@ export function NextStepCard() {
       <section className={`${card.card} ${styles.empty}`}>
         <Icon name="inventory_2" filled className={styles.emptyIcon} />
         <h2 className={card.cardTitle}>다음 단계</h2>
-        <p className={styles.emptyText}>
-          루틴은 내 선반의 제품으로 만들어요.
-          <br />
-          쓰고 있는 제품부터 등록해 주세요.
-        </p>
+        <p className={styles.emptyText}>루틴은 내 선반 제품으로 만들어요</p>
         <Link className={styles.emptyCta} href="/scan">
           <Icon name="add_circle" filled size="sm" />
-          제품 먼저 등록하기
+          제품 등록하기
         </Link>
       </section>
     );
@@ -154,11 +150,7 @@ export function NextStepCard() {
       <section className={`${card.card} ${styles.empty}`}>
         <Icon name="auto_awesome" filled className={styles.emptyIcon} />
         <h2 className={card.cardTitle}>다음 단계</h2>
-        <p className={styles.emptyText}>
-          아직 만든 루틴이 없어요.
-          <br />
-          루틴을 만들면 다음에 할 일을 알려드려요.
-        </p>
+        <p className={styles.emptyText}>아직 루틴이 없어요</p>
         <Link className={styles.emptyCta} href="/routine/new">
           <Icon name="add_circle" filled size="sm" />
           루틴 만들기
@@ -172,7 +164,7 @@ export function NextStepCard() {
       <section className={`${card.card} ${styles.empty}`}>
         <Icon name="check_circle" filled className={styles.emptyIcon} />
         <h2 className={card.cardTitle}>다음 단계</h2>
-        <p className={styles.emptyText}>오늘 루틴을 모두 마쳤어요.</p>
+        <p className={styles.emptyText}>오늘 루틴 모두 완료</p>
         <Link className={styles.emptyCta} href="/routine#records">
           기록 보기
         </Link>
@@ -221,7 +213,7 @@ export function NextStepCard() {
               <li className={`${card.label} ${styles.tag}`}>
                 {inProgress
                   ? `${routine.steps.length}단계 중 ${step}번째`
-                  : `총 ${routine.steps.length}단계`}
+                  : `${routine.steps.length}단계`}
               </li>
             </ul>
           </div>

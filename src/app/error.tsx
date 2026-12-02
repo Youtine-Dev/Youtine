@@ -22,12 +22,8 @@ export default function Error({
 
   return (
     <main id="main" className={styles.container}>
-      <h1 className={styles.title}>문제가 발생했습니다</h1>
-      <p className={styles.description}>
-        잠시 후 다시 시도해 주세요.
-        <br />
-        문제가 계속되면 팀에 알려주세요.
-      </p>
+      {/* 다음 행동은 버튼이 말한다 — "잠시 후 다시 시도해 주세요"는 버튼과 같은 말이었다(요청 17). */}
+      <h1 className={styles.title}>화면을 표시하지 못했어요</h1>
       <button type="button" onClick={reset} className={styles.action}>
         다시 시도
       </button>

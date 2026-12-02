@@ -194,11 +194,7 @@ export function PopularProductModal({
           {/* 빈 배열은 "아직 성분을 못 찾은 제품"이다. 지어내지 않았다는 뜻이라 그대로 알린다. */}
           {product.ingredients.length === 0 ? (
             <>
-              <p className={styles.empty}>
-                아직 성분 정보가 없어요.
-                <br />
-                성분표를 촬영하면 AI 가 읽어 채워 드려요.
-              </p>
+              <p className={styles.empty}>성분 정보가 없어요.</p>
               {/* 안내만 있으면 막다른 길이고, 이름·브랜드를 손으로 다시 치면 글자가 달라 별도 행이
                   된다(m21) — 등록 폼을 이 제품으로 채워 카메라를 연다. 모달은 먼저 닫는다
                   (선반 탭은 detail 을 들고 있어 돌아오면 다시 뜬다). 담기 전이어도 등록이 담는다. */}
@@ -288,7 +284,7 @@ export function PopularProductModal({
                   className={styles.shelfNoteIcon}
                 />
                 {confirmingRemove
-                  ? "선반에서 뺄까요? 리포트 분석에서도 빠지고, 나중에 다시 담을 수 있어요."
+                  ? "선반에서 뺄까요? 리포트에서도 빠져요."
                   : "이미 내 선반에 있어요"}
               </p>
               <button
@@ -313,7 +309,7 @@ export function PopularProductModal({
                 ) : (
                   <>
                     <Icon name="delete" />
-                    {confirmingRemove ? "네, 선반에서 빼기" : "선반에서 빼기"}
+                    {confirmingRemove ? "빼기" : "선반에서 빼기"}
                   </>
                 )}
               </button>
@@ -458,7 +454,7 @@ function IngredientRoleModal({
           ) : (
             <p className={styles.roleText}>
               {/* null 은 실패가 아니라 "널리 알려진 역할을 확신할 수 없다"는 답이다(프롬프트 규칙 1·5). */}
-              {role.value ?? "널리 알려진 역할을 확인하지 못한 성분이에요."}
+              {role.value ?? "알려진 역할을 확인하지 못했어요."}
             </p>
           )}
 
@@ -476,7 +472,7 @@ function IngredientRoleModal({
           )}
 
           <p className={styles.roleDisclaimer}>
-            AI 가 정리한 일반적인 정보이며 의학적 조언이 아닙니다.
+            AI 요약이며 의학적 조언이 아니에요.
           </p>
         </div>
       </div>
@@ -498,7 +494,7 @@ function RoleWaiting() {
     <p className={styles.roleWaiting}>
       <Icon name="progress_activity" className={styles.spinner} />
       {/* 숫자는 매초 바뀐다 — 스크린리더가 매초 읽지 않게 문구만 알린다(RoutineForm N6). */}
-      <span role="status">성분 역할을 정리하는 중이에요…</span>
+      <span role="status">역할 정리 중…</span>
       <span aria-hidden="true">{Math.round((now - startedAt) / 1000)}초</span>
     </p>
   );
