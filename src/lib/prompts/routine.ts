@@ -19,8 +19,19 @@
  *     한국어 문장 분리는 마침표만으로 안 돼 프론트에서 쪼개면 취약하다.
  *   - 최상위에 `concern_summary` 를 추가했다 (사용자 요청 2026-08-20).
  *     루틴 이름을 "블랙헤드 - 저녁 루틴"처럼 짓기 위한 고민 요약 키워드다.
+ *   - 입력에 `skin_type`·`skin_concerns` 와 규칙 1-1 을 추가했다 (사용자 요청 2026-11-18, 결정 Q10).
+ *     '내 고민' 탭에서 고른 값이다. **값이 없으면 키와 규칙 1-1 을 통째로 뺀다** — 고르지 않은
+ *     사용자의 프롬프트는 예전과 같다. 출력 스키마는 그대로다.
  *   → **노션 기획서도 같이 갱신해야 한다.** 안 하면 두 문서가 갈라진다.
  */
+
+import {
+  isSkinConcern,
+  isSkinType,
+  SKIN_CONCERNS,
+  type SkinConcern,
+  type SkinType,
+} from "@/types/skincare";
 
 export type RoutineProductInput = {
   productName: string;
@@ -28,14 +39,55 @@ export type RoutineProductInput = {
   ingredients: string[];
 };
 
-export type RoutineInput = {
+export type SkinTraits = {
+  /** `null` = 미입력 */
+  skinType: SkinType | null;
+  /** 빈 배열 = 미입력 */
+  skinConcerns: SkinConcern[];
+};
+
+export type RoutineInput = SkinTraits & {
   /** 피부 고민 */
   wonder: string;
   usableTime: { morning: string; evening: string };
   products: RoutineProductInput[];
 };
 
+/**
+ * 요청 본문의 `skinType`·`skinConcerns` 좁히기 — `PATCH /api/profile`(저장)과
+ * `POST /api/ai/routine`(생성)이 **같은 규칙**을 쓴다.
+ *
+ * 없거나 `null` 이면 "미입력". 목록 밖 값이 **하나라도** 있으면 `null`(= 400) —
+ * 조용히 거르면 고른 고민이 빠진 채 저장·생성돼도 사용자가 모른다.
+ * 고민은 중복을 걷고 `SKIN_CONCERNS` 순서로 맞춘다(같은 선택이면 같은 프롬프트).
+ */
+export function narrowSkinTraits(
+  body: Record<string, unknown>,
+): SkinTraits | null {
+  const skinType = body.skinType ?? null;
+  if (skinType !== null && !isSkinType(skinType)) return null;
+
+  const concerns = body.skinConcerns ?? [];
+  if (
+    !Array.isArray(concerns) ||
+    concerns.length > SKIN_CONCERNS.length ||
+    !concerns.every(isSkinConcern)
+  )
+    return null;
+
+  return {
+    skinType,
+    skinConcerns: SKIN_CONCERNS.filter((concern) => concerns.includes(concern)),
+  };
+}
+
+/** 고른 값이 있을 때만 들어가는 규칙. 번호 1-1 — 뒤 규칙 번호(코드·문서가 "규칙 3" 등으로 부른다)를 밀지 않는다. */
+const SKIN_TRAITS_RULE = `1-1. 입력에 있는 skin_type(사용자가 고른 피부 타입)과 skin_concerns(사용자가 고른 피부 고민)를 wonder와 함께 고려해, 어떤 단계를 우선할지, 같은 카테고리 제품이 여럿이면 어느 제품을 아침/저녁 어느 단계에 쓸지, 어떤 tips와 warning을 줄지 정하세요. 단계 순서는 규칙 5를 따르고, 피부 타입·고민에 맞는 제품이 없어도 제공된 products 밖의 제품을 만들거나 권하지 마세요(규칙 3). 사용자가 스스로 고른 값이므로 진단처럼 단정하지 마세요.
+`;
+
 export function buildRoutinePrompt(input: RoutineInput): string {
+  const hasTraits = input.skinType !== null || input.skinConcerns.length > 0;
+
   const payload = JSON.stringify(
     {
       wonder: input.wonder,
@@ -43,6 +95,11 @@ export function buildRoutinePrompt(input: RoutineInput): string {
         morning: input.usableTime.morning,
         evening: input.usableTime.evening,
       },
+      // 미입력이면 키를 아예 뺀다 — null·[] 을 넣으면 모델이 "없음"을 해석하려 든다.
+      ...(input.skinType !== null && { skin_type: input.skinType }),
+      ...(input.skinConcerns.length > 0 && {
+        skin_concerns: input.skinConcerns,
+      }),
       products: input.products.map((product) => ({
         product_name: product.productName,
         category: product.category,
@@ -61,7 +118,7 @@ ${payload}
 
 규칙:
 1. wonder를 기반으로 어떤 케어에 우선순위를 둘지 결정하세요. 단, 의학적 진단(예: 여드름의 원인, 피부질환명 등)을 내리지 마세요. 증상이 심각해 보이면 tips 또는 warning에 "증상이 지속되면 피부과 상담을 권장합니다"를 포함하세요.
-2. 아침/저녁 각각 usable_time에 제시된 시간 범위를 초과하지 않도록 루틴의 개수와 단계를 조절하세요. estimated_time의 합이 usable_time을 넘지 않아야 합니다.
+${hasTraits ? SKIN_TRAITS_RULE : ""}2. 아침/저녁 각각 usable_time에 제시된 시간 범위를 초과하지 않도록 루틴의 개수와 단계를 조절하세요. estimated_time의 합이 usable_time을 넘지 않아야 합니다.
 3. 제공된 products만 사용하세요. 새로운 제품을 만들어내지 마세요.
 4. 같은 카테고리의 제품이 여러 개 있다면 아침/저녁에 다르게 배분해 재사용을 최소화하세요. 단, 필수 단계(클렌징, 보습 등)에 사용 가능한 제품이 하나뿐이라면 재사용해도 됩니다.
 5. 일반적인 스킨케어 순서를 따르세요: (아침) 클렌징 → 토너/스킨 → 에센스/세럼 → 로션/크림 → 자외선차단제, (저녁) 클렌징(이중 세안 필요 시 포함) → 토너 → 에센스/세럼 → 크림/영양크림.

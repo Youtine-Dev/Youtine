@@ -4,7 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 
 import { generateRoutine, type RoutineStepResponse } from "@/api/ai";
 import { ApiError } from "@/api/client";
-import { saveProfile, saveRoutines, useProducts } from "@/lib/data";
+import {
+  saveProfile,
+  saveRoutines,
+  useProducts,
+  useSkinProfile,
+} from "@/lib/data";
 import type {
   Routine,
   RoutineStep,
@@ -82,9 +87,9 @@ export function routineSummary(steps: readonly RoutineStep[]): string {
  *    (사용자 요청 2026-08-20). 요약이 없으면(LLM 계약 위반 → 라우트가 null 강등)
  *    시간대만 쓴다 — 요약 때문에 이름이 죽으면 안 된다.
  *  - `summary`: 단계 수·소요 시간에서 **파생**한다. 지어낸 문구가 아니라 실제 값이다.
- *  - `condition`: 호출자가 정한다(기본 / 기타). 프롬프트 입력은 `wonder` 하나뿐이라
- *    **결과가 갈리는 것도 `wonder` 때문이다.** 조건은 그 결과를 저장·표시할 칸을 정할 뿐,
- *    AI 에게 다른 지시를 넣지 않는다.
+ *  - `condition`: 호출자가 정한다(기본 / 기타). 결과를 가르는 입력은 `wonder`(+ 저장된
+ *    피부 타입·고민)뿐이고 **condition 은 프롬프트에 들어가지 않는다.** 조건은 그 결과를
+ *    저장·표시할 칸을 정할 뿐, AI 에게 다른 지시를 넣지 않는다.
  */
 function toRoutine(
   raws: RoutineStepResponse[],
@@ -96,7 +101,7 @@ function toRoutine(
   /*
    * 이름의 성격 접미는 두지 않는다 — "아침 기타 루틴"은 어색하고, 구명칭
    * "집중 케어"는 개명(기타 루틴)과 어긋난다(재검토 N7). 기본/기타 구분은
-   * 카드 칩(conditionLabel)과 섹션 헤딩이 이미 하고 있다.
+   * 섹션 헤딩이 이미 하고 있다.
    */
   const base = `${TIME_LABEL[time]} 루틴`;
 
@@ -116,15 +121,15 @@ function toRoutine(
  * 저장 단계의 503 은 DB 장애라 이 문구를 쓰면 안 된다.
  */
 const BUSY_TEXT: Partial<Record<number, string>> = {
-  429: "이전에 시작한 AI 작업(루틴 생성 등)이 아직 끝나지 않았어요. 잠시 후 다시 시도해 주세요.",
+  429: "다른 AI 작업이 아직 진행 중이에요. 끝난 뒤 다시 시도해 주세요.",
   503: "지금 AI 요청이 많아요. 잠시 후 다시 시도해 주세요.",
 };
 
 /** 만들었지만 저장하지 못한 결과 — '저장 다시 시도'는 AI 를 다시 부르지 않고 이것만 보낸다(r4 m27). */
 type Unsaved = {
   routines: Routine[];
-  /** 기본 세트일 때만 있다(r4 m28) */
-  profile: Omit<SkinProfile, "updatedAt"> | null;
+  /** 기본 세트일 때만 있다(r4 m28). 피부 타입·고민 선택은 PUT 이 건드리지 않는다 */
+  profile: Pick<SkinProfile, "wonder" | "usableTime"> | null;
 };
 
 function errorText(cause: unknown, generating: boolean): string {
@@ -157,6 +162,12 @@ export function useRoutineGenerate() {
    * 안 하면 로딩 중에 누른 사용자에게 "제품이 없어요"라고 잘못 안내한다.
    */
   const products = useProducts();
+  /*
+   * '내 고민'에서 고른 피부 타입·고민 — 사용자가 루틴마다 다시 고르지 않게 저장값을 그대로 쓴다.
+   * 아직 안 왔거나 못 불러왔으면 빼고 만든다(프롬프트가 "미입력"으로 처리). 프로필 조회가
+   * 실패했다고 루틴 생성까지 막지 않는다 — 폼의 요약 줄이 같은 값을 보여 줘 사용자가 안다.
+   */
+  const profile = useSkinProfile();
 
   /*
    * 생성 중 새로고침·탭 닫기 경고(m23) — 떠나면 서버가 claude 를 죽이므로(m3) 기다린 만큼이
@@ -233,6 +244,8 @@ export function useRoutineGenerate() {
         const raw = await generateRoutine({
           wonder,
           usableTime: input.usableTime,
+          skinType: profile.value?.skinType ?? null,
+          skinConcerns: profile.value?.skinConcerns ?? [],
           // 프롬프트 입력에 필요한 3개만 보낸다 — 썸네일까지 실으면 프롬프트가 불필요하게 커진다.
           products: items.map((product) => ({
             productName: product.productName,
@@ -272,7 +285,7 @@ export function useRoutineGenerate() {
             : null,
       });
     },
-    [products, persist],
+    [products, profile.value, persist],
   );
 
   const reset = useCallback(() => {

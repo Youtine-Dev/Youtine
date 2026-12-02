@@ -7,6 +7,7 @@ import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
 import { useProducts, useRoutines, useSkinProfile } from "@/lib/data";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
+import type { SkinProfile } from "@/types/skincare";
 
 import { ROUTINE_CONDITION } from "../../condition";
 import { useRoutineGenerate } from "../../hooks/useRoutineGenerate";
@@ -18,6 +19,18 @@ const TIME_OPTIONS = ["3분", "5분", "10분", "15분", "20분"] as const;
 /** 저장된 시간이 선택지에 있을 때만 쓴다 — 없는 값을 select 에 넣으면 화면과 제출값이 어긋난다. */
 function timeOption(saved: string | undefined, fallback: string): string {
   return TIME_OPTIONS.find((option) => option === saved) ?? fallback;
+}
+
+/**
+ * 루틴에 같이 들어갈 피부 타입·고민 요약 — "피부 타입: 지성 · 고민: 여드름, 모공".
+ * 고른 게 없으면 `null`. 값은 '내 고민'에서만 고친다(여기서 고치면 두 곳이 갈라진다).
+ */
+function traitsSummary(profile: SkinProfile | null): string | null {
+  const parts = [
+    profile?.skinType && `피부 타입: ${profile.skinType}`,
+    profile?.skinConcerns.length && `고민: ${profile.skinConcerns.join(", ")}`,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : null;
 }
 
 /** 실측 약 90초. 이 시점부터는 "정상입니다"라고 알려 줘야 사용자가 안 떠난다. */
@@ -237,6 +250,25 @@ export function RoutineForm({ focus = false }: { focus?: boolean }) {
       </div>
 
       <form className={styles.form} onSubmit={handleSubmit}>
+        {/*
+          저장된 피부 타입·고민은 useRoutineGenerate 가 그대로 보낸다 — 무엇이 들어가는지 보여 준다.
+          프로필을 아직 못 받았거나 실패했으면 숨긴다(그때는 빼고 만든다 — 보여 준 것과 보낸 것이 같다).
+        */}
+        {profile.ready && !profile.error && (
+          <p className={styles.traits}>
+            <Icon name="face" size="sm" className={styles.traitsIcon} />
+            <span className={styles.traitsText}>
+              {traitsSummary(profile.value) ??
+                "피부 타입·고민을 아직 고르지 않았어요."}
+            </span>
+            <Link className={styles.traitsLink} href="/concern">
+              {traitsSummary(profile.value)
+                ? "내 고민에서 바꾸기"
+                : "내 고민에서 고르기"}
+            </Link>
+          </p>
+        )}
+
         <div className={styles.field}>
           <label className={styles.label} htmlFor={wonderId}>
             피부 고민 <span className={styles.required}>필수</span>

@@ -81,8 +81,17 @@ stdout  =  { "session_id": "...", "is_error": false, "result": "…문자열…"
 
 #### ② 스킨케어 루틴 작성 — `POST /api/ai/routine`
 
-입력: `{ wonder, usable_time: { morning, evening }, products: [{ product_name, category, ingredients }] }`
+입력: `{ wonder, usable_time: { morning, evening }, skin_type?, skin_concerns?, products: [{ product_name, category, ingredients }] }`
 도구: 없음. 타임아웃 600초.
+
+| 입력 필드       | 타입                            | 출처 (요청 본문 camelCase)     | 비고                                                                                                                              |
+| --------------- | ------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `skin_type`     | `string` — `SKIN_TYPES` 중      | `skinType` (`null` = 미입력)   | **2026-11-18 추가**(결정 Q10, 규칙 1-1). '내 고민'에 저장된 값을 클라이언트가 보낸다                                              |
+| `skin_concerns` | `string[]` — `SKIN_CONCERNS` 중 | `skinConcerns` (`[]` = 미입력) | 같은 날 추가. 라우트가 `narrowSkinTraits` 로 좁힌다 — 목록 밖 값이 하나라도 있으면 400(조용히 거르지 않는다). 중복 제거·목록 순서 |
+
+**미입력이면 키와 규칙 1-1 을 통째로 뺀다** — `null`·`[]` 을 넣지 않는다(모델이 "없음"을 해석하려 든다). 고르지 않은 사용자의 프롬프트는 추가 전과 글자 하나 다르지 않다.
+규칙 1-1 은 "피부 타입·고민을 wonder 와 함께 고려해 단계 우선순위·제품 배분·tips/warning 을 정하되, products 밖 제품 금지(규칙 3)·진단처럼 단정 금지"다. 번호를 1-1 로 둔 이유: 코드·문서가 "규칙 3·5-2"처럼 번호로 부른다. **출력 스키마는 바뀌지 않았다.**
+값 목록의 정본은 `src/types/skincare.ts` 의 `SKIN_TYPES`·`SKIN_CONCERNS` 하나다(저장 `PATCH /api/profile` 과 같은 검증).
 
 출력: `{ "concern_summary": string, "morning": [단계…], "evening": [단계…] }` — 단계 1개는 아래 구조다.
 

@@ -3,6 +3,10 @@
  *
  * 여러 루틴이 같은 입력에서 나오므로 루틴마다 중복 저장하지 않고 따로 둔다.
  * 재생성 화면의 프리필과 프로필 화면의 "피부 프로필" 표시가 이걸 함께 쓴다.
+ *
+ * 쓰기는 둘이다 — 칸이 겹치지 않는다:
+ *  - PUT   : 고민(wonder)·가용 시간. 루틴 생성·'내 고민' 고민 등록이 쓴다.
+ *  - PATCH : 피부 타입·고민 선택(009). '내 고민'의 '내 피부' 카드가 쓴다.
  */
 
 import { currentUserId } from "@/lib/auth/anonUser";
@@ -14,13 +18,15 @@ import {
 } from "@/lib/db/pool";
 import { LIMITS, readJsonObject, text } from "@/lib/db/input";
 import { toSkinProfile } from "@/lib/db/rows";
+import { narrowSkinTraits } from "@/lib/prompts/routine";
+import { SKIN_CONCERNS, SKIN_TYPES } from "@/types/skincare";
 
 export const runtime = "nodejs";
 
 export async function GET() {
   try {
     const rows = await selectRows(
-      `SELECT wonder, usable_morning, usable_evening, updated_at
+      `SELECT wonder, usable_morning, usable_evening, skin_type, concerns, updated_at
          FROM skin_profiles WHERE user_id = ?`,
       [await currentUserId()],
     );
@@ -82,6 +88,7 @@ export async function PUT(request: Request) {
      *    (MariaDB 는 SET 절을 왼쪽부터 순서대로 평가한다).
      * ⚠️ `VALUES()` 를 함수 인자로 넣지 않는다 — `JSON_LENGTH(VALUES(...))` 가
      *    MariaDB 에서 오작동한 실측(2026-08-19)이 있어 placeholder 로 비교한다.
+     * `skin_type`·`concerns` 는 일부러 UPDATE 에 없다 — PATCH 의 칸이라 여기서 지우면 안 된다.
      */
     await execute(
       `INSERT INTO skin_profiles (user_id, wonder, usable_morning, usable_evening)
@@ -97,5 +104,55 @@ export async function PUT(request: Request) {
     return Response.json({ ok: true });
   } catch (error) {
     return dbErrorResponse("api/profile PUT", error);
+  }
+}
+
+/**
+ * 피부 타입·고민만 저장한다 — **두 값을 함께 덮는다**(화면이 늘 둘을 같이 보낸다).
+ * 고민(wonder)·가용 시간은 건드리지 않는다. 그래서 PUT(행 전체)과 따로 둔다 — PUT 에 합치면
+ * 루틴 생성의 프로필 저장이 고른 피부 타입을 지우거나, 여기서 wonder 를 같이 보내야 한다.
+ */
+export async function PATCH(request: Request) {
+  const body = await readJsonObject(request);
+  if (!body) {
+    return Response.json(
+      { message: "JSON 객체 본문이 아닙니다." },
+      { status: 400 },
+    );
+  }
+
+  const traits = narrowSkinTraits(body);
+  if (!traits) {
+    return Response.json(
+      {
+        message: `skinType 은 ${SKIN_TYPES.join("·")} 중 하나(또는 null), skinConcerns 는 ${SKIN_CONCERNS.join(", ")} 중에서 고른 배열이어야 합니다.`,
+      },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const userId = await currentUserId();
+    await ensureUser(userId);
+
+    /*
+     * 아직 행이 없으면(루틴·고민 등록 전) NOT NULL 칸을 '' 로 채워 만든다 — 피부 타입만 먼저
+     * 고르는 사용자도 저장돼야 한다. '' 는 이미 "미입력"으로 읽힌다('내 고민'은 입력 화면,
+     * 루틴 폼은 기본 시간으로 시작). 이후 PUT 이 그 칸을 채워도 여기 두 칸은 남는다.
+     * `[]` 도 그대로 저장한다 — NULL(한 번도 안 고름)과 "다 뺐음"은 다르다.
+     */
+    await execute(
+      `INSERT INTO skin_profiles
+         (user_id, wonder, usable_morning, usable_evening, skin_type, concerns)
+       VALUES (?, '', '', '', ?, ?)
+       ON DUPLICATE KEY UPDATE
+         skin_type = VALUES(skin_type),
+         concerns  = VALUES(concerns)`,
+      [userId, traits.skinType, JSON.stringify(traits.skinConcerns)],
+    );
+
+    return Response.json({ ok: true });
+  } catch (error) {
+    return dbErrorResponse("api/profile PATCH", error);
   }
 }

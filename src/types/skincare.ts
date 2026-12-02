@@ -94,14 +94,48 @@ export type Routine = {
 };
 
 /**
+ * 피부 타입·피부 고민 선택지 — **이 두 배열이 유일한 목록이다**(결정 Q10, 2026-11-18).
+ * 서버 검증(`PATCH /api/profile`·`POST /api/ai/routine`)·DB 읽기·'내 고민' 화면이 모두 이걸 쓴다.
+ * 피부 타입 이름은 선반 리포트의 타입별 주의(건성·지성·복합성·민감성)와 같은 말을 쓴다.
+ * 순서가 곧 화면 순서이자 프롬프트에 넣는 순서다.
+ */
+export const SKIN_TYPES = ["건성", "지성", "복합성", "민감성", "중성"] as const;
+export type SkinType = (typeof SKIN_TYPES)[number];
+
+export const SKIN_CONCERNS = [
+  "여드름",
+  "모공",
+  "건조",
+  "민감·홍조",
+  "색소·잡티",
+  "주름·탄력",
+  "각질",
+  "피지",
+] as const;
+export type SkinConcern = (typeof SKIN_CONCERNS)[number];
+
+export const isSkinType = (value: unknown): value is SkinType =>
+  SKIN_TYPES.some((type) => type === value);
+
+export const isSkinConcern = (value: unknown): value is SkinConcern =>
+  SKIN_CONCERNS.some((concern) => concern === value);
+
+/**
  * 루틴 생성 입력 — 재생성 프리필과 프로필 "피부 프로필" 표시에 함께 쓴다.
  * 루틴 여러 벌이 같은 입력에서 나오므로 루틴에 중복 저장하지 않고 따로 둔다.
  */
 export type SkinProfile = {
-  /** 피부 고민 (프롬프트 `wonder`) */
+  /**
+   * 피부 고민 (프롬프트 `wonder`). **빈 문자열일 수 있다** — 피부 타입만 먼저 저장하면
+   * (`PATCH /api/profile`) 행이 생기고 NOT NULL 칸이 '' 로 채워진다.
+   */
   wonder: string;
-  /** 투자 가능 시간 (프롬프트 `usable_time`) */
+  /** 투자 가능 시간 (프롬프트 `usable_time`). 위와 같은 이유로 '' 일 수 있다 */
   usableTime: { morning: string; evening: string };
+  /** 피부 타입 하나 (프롬프트 `skin_type`). `null` = 미입력 */
+  skinType: SkinType | null;
+  /** 피부 고민 여러 개 (프롬프트 `skin_concerns`), `SKIN_CONCERNS` 순서. 빈 배열 = 미입력 */
+  skinConcerns: SkinConcern[];
   /** ISO 8601 */
   updatedAt: string;
 };

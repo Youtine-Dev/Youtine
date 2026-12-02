@@ -9,6 +9,8 @@
  * 이 파일과 화면 코드는 그대로다.
  */
 
+import type { SkinConcern, SkinType } from "@/types/skincare";
+
 import { api } from "./client";
 
 /** 후보 1건 — 프롬프트 출력 스키마 그대로 */
@@ -154,6 +156,9 @@ export function extractIngredients(
 export function generateRoutine(input: {
   wonder: string;
   usableTime: { morning: string; evening: string };
+  /** '내 고민'에서 고른 값(009). 미입력이면 null·[] — 프롬프트에서 키·규칙 1-1 이 빠진다 */
+  skinType: SkinType | null;
+  skinConcerns: SkinConcern[];
   products: { productName: string; category: string; ingredients: string[] }[];
 }) {
   return api.post<RoutineResponse>("/ai/routine", input);

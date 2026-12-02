@@ -42,7 +42,11 @@ import {
   type ConcernKnowledge,
   type IngredientKnowledge,
 } from "@/api/knowledge";
-import { fetchSkinProfile, saveSkinProfile } from "@/api/profile";
+import {
+  fetchSkinProfile,
+  saveSkinProfile,
+  saveSkinTraits as saveSkinTraitsRequest,
+} from "@/api/profile";
 import {
   deleteRoutines as deleteRoutinesRequest,
   fetchRoutines,
@@ -450,8 +454,16 @@ export async function appendRun(
 }
 
 export async function saveProfile(
-  input: Omit<SkinProfile, "updatedAt">,
+  input: Pick<SkinProfile, "wonder" | "usableTime">,
 ): Promise<void> {
   await saveSkinProfile(input);
+  await mutate(KEYS.profile);
+}
+
+/** 피부 타입·고민 선택 저장. 루틴 생성이 같은 프로필 키에서 읽으므로 그 키만 다시 받는다. */
+export async function saveSkinTraits(
+  input: Pick<SkinProfile, "skinType" | "skinConcerns">,
+): Promise<void> {
+  await saveSkinTraitsRequest(input);
   await mutate(KEYS.profile);
 }
