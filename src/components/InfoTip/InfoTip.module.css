@@ -1,0 +1,114 @@
+/* ⓘ 버튼 — 눈에 보이는 건 작은 아이콘, 누르는 자리는 44px(음수 여백으로 주변 배치를 밀지 않는다). */
+.trigger {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -12px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--on-surface-variant);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -8px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover {
+    color: var(--primary);
+  }
+}
+
+/* 아이콘 폰트 CSS 의 24px 가 size="sm" 을 덮는다 — 명시도를 올려 18px */
+.trigger > span {
+  font-size: 18px;
+}
+
+/* 다른 모달(z-index 100) 위에 뜬다 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--scrim) 60%, transparent);
+  animation: fade var(--dur-fast) var(--ease-out);
+}
+
+.sheet {
+  width: 100%;
+  max-width: 400px;
+  max-height: min(80dvh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-xl);
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-card-hover);
+  animation: pop var(--dur-base) var(--ease-out);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 12px 0 24px;
+}
+
+.title {
+  font: var(--text-body-lg);
+  font-weight: 700;
+  color: var(--on-surface);
+}
+
+.close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 24px 24px;
+  color: var(--on-surface-variant);
+  font: var(--text-body-md);
+  word-break: keep-all;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 커지며 나타난다 — 0 이 아니라 0.95 에서(emil-design-eng: 없던 데서 튀어나오지 않게) */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .sheet {
+    animation: none;
+  }
+}
