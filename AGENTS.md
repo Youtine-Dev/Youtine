@@ -40,7 +40,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ```bash
 npm ci               # 의존성 설치 (package-lock 기준)
-npm run dev          # 개발 서버 http://localhost:3000 (Turbopack)
+npm run dev          # 개발 서버 http://localhost:3000 (Turbopack) — 시작 전에 DB 터널을 자동으로 연다(predev)
+npm run db:tunnel    # DB 터널만 열기(dev 가 이미 떠 있을 때)
 npm run check        # 타입 + 린트 + 포맷 + 테스트 일괄 검사  ← 커밋 전 필수
 npm run build        # 프로덕션 빌드
 npm run test         # Vitest 1회 실행 (check 에 포함돼 있다)
@@ -55,6 +56,14 @@ npm run format       # Prettier 자동 정렬
 - **`npm run dev`는 백그라운드로만 실행**하고, 이미 떠 있으면 다시 띄우지 않는다.
   포그라운드로 띄우면 세션이 멈춘다. 확인이 끝나면 반드시 종료한다.
 - Turbopack 관련 문제가 나면 `npm run dev:webpack` / `npm run build:webpack`으로 우회한다.
+- **DB 터널은 `npm run dev` 가 연다**(`predev` → `scripts/db-tunnel.mjs`, 2026-11-18). 예전엔 따로 띄운 창이
+  맡아서 재부팅·창 닫힘 뒤 `npm run dev` 를 다시 해도 DB 가 안 붙었다. 이제 dev 시작이 감시 프로세스(이름 있는 파이프로
+  하나만 뜬다, ssh 가 끊기면 다시 연다, dev 를 꺼도 남는다)에게 묻고, 없거나 설정·스크립트 판이 다르면 새로 띄운다.
+  성공 판정은 포트가 아니라 **DB 의 첫 응답 패킷**이다. 설정은 `.env.local` 의 `DB_TUNNEL_SSH`(~/.ssh/config Host 별칭)·
+  `DB_TUNNEL_REMOTE`(비우면 안 연다). 셸에서 `DB_HOST`/`DB_PORT` 를 넘긴 실행(미리보기·QA)은 건드리지 않는다.
+  전제: 키 인증(패스프레이즈 없는 키 또는 ssh-agent), 처음 PC 는 `ssh <별칭>` 한 번으로 호스트 키 등록.
+  **"DB 가 안 붙는다"면 먼저 `npm run db:tunnel`** — 출력이 원인을 말한다. 자세한 원인은 OS 임시 폴더의
+  `youtine-db-tunnel.log`. ⚠️ 그 로그에는 서버 주소가 찍힌다 — 읽기만 하고 문서·커밋·PR 에 옮기지 않는다.
 
 ### 테스트 (Vitest + Testing Library, 2026-08-21 사용자 합의 후 도입)
 

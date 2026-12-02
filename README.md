@@ -281,7 +281,7 @@ docs/plans/                  설계 결정 기록
 git config core.hooksPath .githooks   # ⛔ 보안 훅. clone 마다 1회, 반드시 먼저
 npm ci
 cp .env.example .env.local            # PowerShell: Copy-Item .env.example .env.local
-npm run dev                           # http://localhost:3000
+npm run dev                           # http://localhost:3000 (.env.local 에 DB_TUNNEL_SSH 가 있으면 DB 터널부터 연다)
 ```
 
 > 시드(`db/seeds/001_ingredient_knowledge.sql`)를 넣지 않으면 성분 상성·고민별 추천 화면이 빈 상태로 보입니다 — 고장이 아니라 지식이 없는 것입니다.

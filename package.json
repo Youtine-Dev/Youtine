@@ -8,10 +8,13 @@
     "node": ">=20.9.0"
   },
   "scripts": {
+    "predev": "node scripts/db-tunnel.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "predev:webpack": "node scripts/db-tunnel.mjs",
     "dev:webpack": "next dev --webpack",
+    "db:tunnel": "node scripts/db-tunnel.mjs",
     "build:webpack": "next build --webpack",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
