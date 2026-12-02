@@ -83,19 +83,16 @@ function countSteps(
   return sum;
 }
 
-export function weeklyAchievement(
+/**
+ * 예정 단계 수 계산기 — 주간 달성률과 잔디가 **같은 분모**를 쓰게 한 곳에 둔다
+ * (같은 기록을 두 카드가 다르게 말하면 안 된다).
+ */
+function plannerFor(
   runs: readonly RoutineRun[],
   routines: readonly Routine[],
-  now: Date = new Date(),
-): Achievement {
-  const thisWeek = startOfWeek(now);
-  const lastWeek = thisWeek - WEEK_MS;
+  now: Date,
+): (from: number, to: number) => number {
   const startOfToday = localDay(now.getTime());
-  const tomorrow = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() + 1,
-  ).getTime();
   /*
    * 예정 루틴 — **기본 세트**를 매일 1회씩 한다고 본다(Q1).
    * 기본 세트가 없으면(기타만 있음) 있는 세트로 센다 — 분모 0 이면 화면이
@@ -135,11 +132,26 @@ export function weeklyAchievement(
    * 아직 오지 않은 요일을 미완료로 치면 주 초마다 달성률이 거짓으로 낮아진다(리뷰 m7).
    * DST 가 있는 시간대에서 하루가 23/25시간일 수 있어 round 로 나눈다.
    */
-  const plannedIn = (from: number, to: number) =>
+  return (from, to) =>
     scheduled.reduce((sum, routine) => {
       const days = Math.round((to - Math.max(from, since(routine))) / DAY_MS);
       return sum + routine.steps.length * Math.max(0, days);
     }, 0);
+}
+
+export function weeklyAchievement(
+  runs: readonly RoutineRun[],
+  routines: readonly Routine[],
+  now: Date = new Date(),
+): Achievement {
+  const thisWeek = startOfWeek(now);
+  const lastWeek = thisWeek - WEEK_MS;
+  const tomorrow = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1,
+  ).getTime();
+  const plannedIn = plannerFor(runs, routines, now);
   const planned = plannedIn(thisWeek, tomorrow);
   // 지난주는 완결된 주 — 생성 이후 7일 전체가 분모다. 지난주에 루틴이 없었으면 0 → 델타 null.
   const lastPlanned = plannedIn(lastWeek, thisWeek);
@@ -188,4 +200,74 @@ export function weeklyAchievement(
         : percent - lastPercent,
     hasRuns: done > 0,
   };
+}
+
+/** 잔디 한 칸 — 하루. */
+export type GrassDay = {
+  /** 그날 로컬 00:00 (epoch ms) */
+  day: number;
+  /** 0 = 안 함 · 1–4 = 진하기(완료 ÷ 예정). `null` = 아직 오지 않은 날(그리지 않는다) */
+  level: 0 | 1 | 2 | 3 | 4 | null;
+  /** 0~100. 그날 예정이 없었는데 했으면(루틴 생성 전·기타 세트만) 한 일이 있는 만큼 100 */
+  percent: number;
+  isToday: boolean;
+};
+
+/** 진하기 경계 — 깃허브 잔디처럼 4단계. 조금이라도 했으면 1단계(0 과 구분된다). */
+function grassLevel(ratio: number): 0 | 1 | 2 | 3 | 4 {
+  if (ratio <= 0) return 0;
+  if (ratio < 0.34) return 1;
+  if (ratio < 0.67) return 2;
+  if (ratio < 1) return 3;
+  return 4;
+}
+
+/**
+ * 루틴 잔디(요청 16, 2026-11-18) — 최근 `weeks` 주를 월요일 시작 열로 돌려준다(가장 오래된 주가 앞).
+ * 칸 진하기는 **그날 완료 단계 ÷ 그날 예정 단계** — 주간 달성률과 같은 분자(현재 루틴, 루틴·하루당 1회분)와
+ * 같은 분모(기본 세트, 생성일부터)다. 그래서 '이번 주 80%'인데 이번 주 칸이 비어 보이는 모순이 없다.
+ */
+export function routineGrass(
+  runs: readonly RoutineRun[],
+  routines: readonly Routine[],
+  now: Date = new Date(),
+  weeks = 26,
+): GrassDay[][] {
+  const plannedIn = plannerFor(runs, routines, now);
+  const stepsById = new Map(
+    routines.map((routine) => [routine.id, routine.steps.length]),
+  );
+  const today = localDay(now.getTime());
+  const firstMonday = startOfWeek(now) - (weeks - 1) * WEEK_MS;
+
+  return Array.from({ length: weeks }, (_, week) =>
+    Array.from({ length: 7 }, (_, weekday) => {
+      // 날짜는 달력으로 더한다 — DST 가 있는 시간대에서 ms 를 더하면 자정이 어긋난다.
+      const base = new Date(firstMonday);
+      const day = new Date(
+        base.getFullYear(),
+        base.getMonth(),
+        base.getDate() + week * 7 + weekday,
+      ).getTime();
+      if (day > today) {
+        return { day, level: null, percent: 0, isToday: false };
+      }
+      const next = new Date(day);
+      const tomorrow = new Date(
+        next.getFullYear(),
+        next.getMonth(),
+        next.getDate() + 1,
+      ).getTime();
+      const done = countSteps(runs, stepsById, day, tomorrow);
+      const planned = plannedIn(day, tomorrow);
+      const ratio =
+        planned > 0 ? Math.min(1, done / planned) : done > 0 ? 1 : 0;
+      return {
+        day,
+        level: grassLevel(ratio),
+        percent: Math.round(ratio * 100),
+        isToday: day === today,
+      };
+    }),
+  );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { weeklyAchievement } from "./achievement";
+import { routineGrass, weeklyAchievement } from "./achievement";
 import type { Routine, RoutineRun } from "@/types/skincare";
 
 /**
@@ -250,5 +250,47 @@ describe("weeklyAchievement", () => {
     );
     expect(result.planned).toBe(4);
     expect(result.percent).toBe(0);
+  });
+});
+
+describe("routineGrass — 잔디(요청 16)", () => {
+  const grass = (runs: RoutineRun[], routines: Routine[], weeks = 2) =>
+    routineGrass(runs, routines, WEDNESDAY, weeks);
+
+  it("열은 월요일 시작 7칸, 마지막 열이 이번 주이고 오늘 뒤는 그리지 않는다", () => {
+    const columns = grass([], [routine("a", 2)]);
+    expect(columns).toHaveLength(2);
+    const thisWeek = columns[1];
+    expect(new Date(thisWeek[0].day).getDay()).toBe(1); // 월요일
+    expect(thisWeek[2].isToday).toBe(true); // 수요일
+    expect(thisWeek[3].level).toBeNull(); // 목요일 — 아직 안 옴
+    expect(thisWeek[1].level).toBe(0); // 화요일 — 안 함
+  });
+
+  it("진하기 = 그날 완료 ÷ 예정 — 반쯤 하면 2단계, 다 하면 4단계", () => {
+    const columns = grass(
+      [run("a", MONDAY, 1), run("a", TUESDAY, 2)],
+      [routine("a", 2)],
+    );
+    expect(columns[1][0]).toMatchObject({ level: 2, percent: 50 });
+    expect(columns[1][1]).toMatchObject({ level: 4, percent: 100 });
+  });
+
+  it("주간 달성률과 같은 기준 — 같은 날 두 번 해도 한 번으로 센다", () => {
+    const columns = grass(
+      [run("a", MONDAY, 1), run("a", new Date(2026, 7, 17, 20), 1)],
+      [routine("a", 2)],
+    );
+    expect(columns[1][0].percent).toBe(50);
+  });
+
+  it("예정이 없던 날(생성 전)에 한 기록도 칸에 남는다", () => {
+    const created = new Date(2026, 7, 19, 9);
+    const columns = grass(
+      [run("a", MONDAY, 1)],
+      [routine("a", 2, "", created)],
+    );
+    // 첫 수행일이 생성일보다 이르면 그날부터 예정으로 본다(주간과 같은 규칙)
+    expect(columns[1][0].level).toBeGreaterThan(0);
   });
 });
