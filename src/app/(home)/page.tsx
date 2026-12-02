@@ -2,6 +2,7 @@ import { IngredientAlerts } from "./components/IngredientAlerts";
 import { NextStepCard } from "./components/NextStepCard";
 import { ScanCard } from "./components/ScanCard";
 import { SkinHealthCard } from "./components/SkinHealthCard";
+import { YoutineCat } from "./components/YoutineCat";
 
 import { TopAppBar } from "@/components/TopAppBar/TopAppBar";
 
@@ -14,6 +15,11 @@ export default function Home() {
       <TopAppBar title="홈" />
 
       <main id="main" className={styles.main}>
+        {/* 홈의 얼굴 — 루틴을 안 할수록 더러워지는 고양이(2026-11-11). 맨 위 전폭. */}
+        <div className={styles.full}>
+          <YoutineCat />
+        </div>
+
         <div className={styles.wide}>
           <SkinHealthCard />
         </div>
