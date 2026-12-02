@@ -7,7 +7,13 @@
  * --------------------------------------------------------------- */
 
 :root {
-  /* ── 색 (DESIGN.md frontmatter 그대로) ───────────────────────────
+  /* ── 색 — 2026-11-18 개편 '그루밍 코너'(사용자: "딱딱하다 → 세련되고 귀엽게") ──────
+     고양이 '유틴' 그림의 색에서 뽑았다: 세이지 모자 → primary, 버터색 머리띠 → secondary,
+     하늘색 눈 → tertiary, 분홍 귀 → accent. 바탕은 세이지가 아주 옅게 도는 안개색.
+     토큰 이름(역할)은 그대로 두고 값만 바꿨다 — 모든 화면이 var() 로 따라온다.
+     대비 검산: 글자 쌍 전부 4.5:1 이상(라이트·다크), 카드/바탕 1.15(라이트).
+     아래 옛 설명(Material 3 톤 도출)은 구조 설명으로만 남긴다. */
+  /* ── 색 (옛 DESIGN.md frontmatter 기반 구조) ──────────────────────
      이 :root 블록은 라이트 팔레트다. 다크 팔레트는 DESIGN.md에 별도로 정의돼 있지
      않지만, Material 3 톤 체계상 -fixed 계열 토큰(톤 10/30/80/90)이 다크에 필요한
      값을 대부분 이미 담고 있어 새로 지어내지 않고 도출했다(R-Step 6, 파일 하단
@@ -15,58 +21,64 @@
      docs/plans/2026-08-18-skincare-core/responsive.md "다크 팔레트 도출(Q-R2)" 절). */
 
   /* surface / 배경 계층 */
-  --surface: #f8f9fa;
-  --surface-dim: #d9dadb;
-  --surface-bright: #f8f9fa;
+  --surface: #f5f9f6;
+  --surface-dim: #d5ded8;
+  --surface-bright: #f5f9f6;
   --surface-container-lowest: #ffffff;
-  --surface-container-low: #f3f4f5;
-  --surface-container: #edeeef;
-  --surface-container-high: #e7e8e9;
-  --surface-container-highest: #e1e3e4;
-  --surface-variant: #e1e3e4;
-  --surface-tint: #496455;
-  --on-surface: #191c1d;
-  --on-surface-variant: #424844;
-  --inverse-surface: #2e3132;
-  --inverse-on-surface: #f0f1f2;
+  --surface-container-low: #f0f5f1;
+  --surface-container: #e6eee8;
+  --surface-container-high: #dfe8e2;
+  --surface-container-highest: #d8e2db;
+  --surface-variant: #d8e2db;
+  --surface-tint: #3b6b53;
+  --on-surface: #1a2520;
+  --on-surface-variant: #45524b;
+  --inverse-surface: #2c3631;
+  --inverse-on-surface: #eef4f0;
   /* 모달 스크림 — **모드와 무관하게 검은 계통**이어야 한다. inverse-surface 를 쓰면
      다크에서 밝은 색으로 뒤집혀 흰 오버레이가 된다(사용자 보고 2026-08-20). */
-  --scrim: #191c1d;
+  --scrim: #1a2520;
   /* 원래 #727973 — 흰 바탕 12px 면책 문구가 4.47:1 로 AA(4.5) 미달이었다(4라운드 m41).
      한 단계 진하게 4.67:1. 테두리·아이콘 용도는 더 진해져 손해가 없다. */
-  --outline: #6f766f;
-  --outline-variant: #c2c8c2;
+  --outline: #66746b;
+  --outline-variant: #c1cec5;
 
   /* primary — Sage Green: 주요 액션·성공·진행 표시 */
-  --primary: #466253;
+  --primary: #3b6b53;
   --on-primary: #ffffff;
-  --primary-container: #5f7b6b;
-  --on-primary-container: #f5fff6;
-  --inverse-primary: #afcebb;
-  --primary-fixed: #cbead6;
-  --primary-fixed-dim: #afcebb;
-  --on-primary-fixed: #052014;
-  --on-primary-fixed-variant: #314c3e;
+  --primary-container: #4c7c63;
+  --on-primary-container: #f4fff7;
+  --inverse-primary: #a6d3b6;
+  --primary-fixed: #d2ebdb;
+  --primary-fixed-dim: #a6d3b6;
+  --on-primary-fixed: #0a2617;
+  --on-primary-fixed-variant: #2c5340;
 
   /* secondary — Warm Sand: 보조 UI·칩 배경 */
-  --secondary: #705b43;
+  --secondary: #7a6020;
   --on-secondary: #ffffff;
-  --secondary-container: #fbdec0;
-  --on-secondary-container: #766149;
-  --secondary-fixed: #fbdec0;
-  --secondary-fixed-dim: #ddc2a5;
-  --on-secondary-fixed: #271907;
-  --on-secondary-fixed-variant: #56432e;
+  --secondary-container: #f7eabf;
+  --on-secondary-container: #5f4b12;
+  --secondary-fixed: #f7eabf;
+  --secondary-fixed-dim: #e6d18c;
+  --on-secondary-fixed: #261d02;
+  --on-secondary-fixed-variant: #5f4b12;
 
   /* tertiary — Deep Navy: 정보·인증 배지 */
-  --tertiary: #4c5d78;
+  --tertiary: #4660b0;
   --on-tertiary: #ffffff;
-  --tertiary-container: #657592;
-  --on-tertiary-container: #fefcff;
-  --tertiary-fixed: #d5e3ff;
-  --tertiary-fixed-dim: #b6c7e7;
-  --on-tertiary-fixed: #091c34;
-  --on-tertiary-fixed-variant: #374762;
+  --tertiary-container: #e1e8fe;
+  --on-tertiary-container: #2b3f86;
+  --tertiary-fixed: #e1e8fe;
+  --tertiary-fixed-dim: #b5c5ff;
+  --on-tertiary-fixed: #0c1a4a;
+  --on-tertiary-fixed-variant: #2b3f86;
+
+  /* accent — Blush(고양이 분홍 귀): 애정·캐릭터 반응·배지. 정보·경고에 쓰지 않는다(의미가 섞인다). */
+  --accent: #b0466c;
+  --on-accent: #ffffff;
+  --accent-container: #fde2eb;
+  --on-accent-container: #86304f;
 
   --error: #ba1a1a;
   --on-error: #ffffff;
@@ -78,10 +90,10 @@
      흰 카드(--surface-container-lowest)와 대비가 1.05 라 섹션 구분이 안 보였다(2026-11-02
      사용자 보고) → 1.16. 다크는 아래 블록이 따로 정한다.
      manifest.ts 의 background_color(PWA 스플래시)도 이 값이다 — 바꾸면 같이 바꾼다. */
-  --background: #edeeef;
-  --foreground: #191c1d;
-  --muted: #424844;
-  --border: #c2c8c2;
+  --background: #eaf1ec;
+  --foreground: #1a2520;
+  --muted: #45524b;
+  --border: #c1cec5;
 
   /* ── 타이포그래피 ────────────────────────────────────────────────
      DESIGN.md는 Inter를 명시하지만 이 앱은 한글이 주 언어라 Pretendard를 유지한다.
@@ -91,6 +103,8 @@
     "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
     system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR",
     "Segoe UI", Roboto, sans-serif;
+  /* 손글씨 — 고양이 '유틴'의 말에만 쓴다(캐릭터 목소리). 본문·제목에 번지면 유치해진다. */
+  --font-hand: "Gaegu", var(--font-sans);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* 제목 계열은 clamp()로 유동화한다 — 뷰포트가 좁아지면 자동으로 줄어든다.
@@ -114,12 +128,13 @@
   --tracking-headline-lg: -0.01em;
   --tracking-label-sm: 0.05em;
 
-  /* ── 모서리 ──────────────────────────────────────────────────── */
-  --radius-sm: 0.25rem;
-  --radius: 0.5rem; /* 기본 — 버튼·인풋 등 표준 컴포넌트 */
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem; /* 카드·모달 등 주요 컨테이너 */
+  /* ── 모서리 — 개편 때 한 단계씩 둥글게(딱딱함의 큰 원인이 8px 모서리였다).
+     위계: 카드·모달 xl(28) > 안쪽 블록 lg(20)·md(16) > 컨트롤 기본(12) > 알약 full. ─────── */
+  --radius-sm: 0.375rem;
+  --radius: 0.75rem; /* 기본 — 버튼·인풋 등 표준 컴포넌트 */
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem; /* 카드·모달 등 주요 컨테이너 */
   --radius-full: 9999px;
 
   /* ── 간격 ────────────────────────────────────────────────────── */
@@ -137,6 +152,21 @@
        md   768px   태블릿 세로 — 벤토 그리드 시작
        lg  1024px   태블릿 가로·노트북 — 좌측 사이드바 등장, 하단 탭바 사라짐
        xl  1280px   데스크톱 — 여백 최대, --container-max 도달                */
+
+  /* ── 움직임 (2026-11-18, emil-design-eng·mobile-native skill) ──────────────
+     딱딱함의 큰 원인이 '눌러도 반응이 없는 버튼'이었다. 곡선·시간을 토큰으로 한 벌만 둔다 —
+     화면마다 다른 곡선을 지어내면 앱 전체 리듬이 갈라진다.
+       ease-out    기본(누름·등장). 빨리 반응하고 부드럽게 멈춘다
+       ease-spring 통통 튐 — 고양이·루틴 완료 같은 '귀여운 순간'에만(남발하면 장난감이 된다)
+       퇴장은 등장보다 짧게(--dur-exit) — 사라지는 걸 기다리게 하지 않는다 */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-press: 120ms;
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-exit: 180ms;
+  --press-scale: 0.97;
 
   /* ── 셸 치수 ──────────────────────────────────────────────────
      페이지마다 88px·96px·120px·180px 같은 매직 넘버로 고정 헤더/탭바를 피하고 있었다.
@@ -163,9 +193,10 @@
 
   /* ── 그림자 ──────────────────────────────────────────────────── */
   /* 예전 단일 4% 그림자는 흰 바탕에서 거의 안 보였다 — 가장자리를 잡는 짧은 그림자를 더한다 */
-  --shadow-card: 0 1px 3px rgb(26 43 68 / 6%), 0 4px 16px rgb(26 43 68 / 6%);
+  --shadow-card:
+    0 1px 2px rgb(35 64 48 / 6%), 0 10px 28px -12px rgb(35 64 48 / 24%);
   --shadow-card-hover:
-    0 2px 6px rgb(26 43 68 / 8%), 0 8px 24px rgb(26 43 68 / 8%);
+    0 2px 4px rgb(35 64 48 / 8%), 0 16px 36px -14px rgb(35 64 48 / 30%);
   --glass-blur: 12px;
   --glass-fill: rgb(255 255 255 / 85%);
 
@@ -200,41 +231,47 @@
  * --------------------------------------------------------------- */
 :root[data-theme="dark"] {
   /* surface / 배경 계층 — 대응표 값 + 새로 계산한 중성 표면 단계 */
-  --surface: #101415; /* 신규 계산 (t6) */
-  --surface-dim: #101415; /* 신규 계산 — 다크 스킴에서는 dim이 base와 같다 (M3) */
-  --surface-bright: #363a3b; /* 신규 계산 (t24) */
-  --surface-container-lowest: #0b0f10; /* 신규 계산 (t4) */
-  --surface-container-low: #191c1d; /* 대응표 = 라이트 --on-surface(10) */
-  --surface-container: #1d2021; /* 신규 계산 (t12) */
-  --surface-container-high: #272b2c; /* 신규 계산 (t17) */
-  --surface-container-highest: #323637; /* 신규 계산 (t22) */
-  --surface-variant: #424844; /* 신규 계산 */
-  --on-surface: #e1e3e4; /* 대응표 = 라이트 --surface-container-highest(90) */
-  --on-surface-variant: #c2c8c2; /* 대응표 = 라이트 --outline-variant(80) */
-  --inverse-surface: #e1e3e4; /* 대응표 = 라이트 --surface-container-highest(90) */
-  --inverse-on-surface: #2e3132; /* 대응표 = 라이트 --inverse-surface(20) */
+  --surface: #121915; /* 신규 계산 (t6) */
+  --surface-dim: #121915; /* 신규 계산 — 다크 스킴에서는 dim이 base와 같다 (M3) */
+  --surface-bright: #333d37; /* 신규 계산 (t24) */
+  --surface-container-lowest: #0b100d; /* 신규 계산 (t4) */
+  --surface-container-low: #171f1b; /* 대응표 = 라이트 --on-surface(10) */
+  --surface-container: #1b241f; /* 신규 계산 (t12) */
+  --surface-container-high: #242e28; /* 신규 계산 (t17) */
+  --surface-container-highest: #2f3a33; /* 신규 계산 (t22) */
+  --surface-variant: #3e4a43; /* 신규 계산 */
+  --on-surface: #e1e9e3; /* 대응표 = 라이트 --surface-container-highest(90) */
+  --on-surface-variant: #bfccc3; /* 대응표 = 라이트 --outline-variant(80) */
+  --inverse-surface: #e1e9e3; /* 대응표 = 라이트 --surface-container-highest(90) */
+  --inverse-on-surface: #2c3631; /* 대응표 = 라이트 --inverse-surface(20) */
   --scrim: #000000; /* 다크에서는 더 깊은 검정 — 뒤 화면과 확실히 분리된다 */
-  --outline: #8c928c; /* 신규 계산 (t60) */
-  --outline-variant: #424844; /* 대응표 = 라이트 --on-surface-variant(30) */
+  --outline: #899790; /* 신규 계산 (t60) */
+  --outline-variant: #3e4a43; /* 대응표 = 라이트 --on-surface-variant(30) */
 
   /* primary */
-  --primary: #afcebb; /* 대응표 = 라이트 --inverse-primary(80) */
-  --on-primary: #1b3527; /* 신규 계산 — 톤10~30 사이 보간 */
-  --primary-container: #314c3e; /* 대응표 = 라이트 --on-primary-fixed-variant(30) */
-  --on-primary-container: #cbead6; /* 대응표 = 라이트 --primary-fixed(90) */
-  --inverse-primary: #466253; /* 대응표 = 라이트 --primary(40) */
+  --primary: #a6d3b6; /* 대응표 = 라이트 --inverse-primary(80) */
+  --on-primary: #0f3520; /* 신규 계산 — 톤10~30 사이 보간 */
+  --primary-container: #2d5a42; /* 대응표 = 라이트 --on-primary-fixed-variant(30) */
+  --on-primary-container: #cdeedb; /* 대응표 = 라이트 --primary-fixed(90) */
+  --inverse-primary: #3b6b53; /* 대응표 = 라이트 --primary(40) */
 
   /* secondary */
-  --secondary: #ddc2a5; /* 대응표 = 라이트 --secondary-fixed-dim(80) */
-  --on-secondary: #3e2d18; /* 신규 계산 — 톤10~30 사이 보간 */
-  --secondary-container: #56432e; /* 대응표 = 라이트 --on-secondary-fixed-variant(30) */
-  --on-secondary-container: #fbdec0; /* 대응표 = 라이트 --secondary-fixed(90) */
+  --secondary: #e6d18c; /* 대응표 = 라이트 --secondary-fixed-dim(80) */
+  --on-secondary: #3a2f08; /* 신규 계산 — 톤10~30 사이 보간 */
+  --secondary-container: #4d4012; /* 대응표 = 라이트 --on-secondary-fixed-variant(30) */
+  --on-secondary-container: #f7eabf; /* 대응표 = 라이트 --secondary-fixed(90) */
 
   /* tertiary */
-  --tertiary: #b6c7e7; /* 대응표 = 라이트 --tertiary-fixed-dim(80) */
-  --on-tertiary: #20304a; /* 신규 계산 — 톤10~30 사이 보간 */
-  --tertiary-container: #374762; /* 대응표 = 라이트 --on-tertiary-fixed-variant(30) */
-  --on-tertiary-container: #d5e3ff; /* 대응표 = 라이트 --tertiary-fixed(90) */
+  --tertiary: #b5c5ff; /* 대응표 = 라이트 --tertiary-fixed-dim(80) */
+  --on-tertiary: #172a68; /* 신규 계산 — 톤10~30 사이 보간 */
+  --tertiary-container: #33468c; /* 대응표 = 라이트 --on-tertiary-fixed-variant(30) */
+  --on-tertiary-container: #e1e8fe; /* 대응표 = 라이트 --tertiary-fixed(90) */
+
+  /* accent — Blush */
+  --accent: #ffafc6;
+  --on-accent: #5a1730;
+  --accent-container: #682942;
+  --on-accent-container: #ffd9e4;
 
   /* error — 대응표에 없어 M3 표준 톤 80/20을 그대로 쓴다 */
   --error: #ffb4ab;
@@ -243,14 +280,14 @@
   --on-error-container: #ffdad6; /* 대응표 = 라이트 --error-container(90) */
 
   /* 기존 화면이 쓰는 별칭 4개 — 빠뜨리면 그 화면만 라이트로 남는다 */
-  --background: #101415;
-  --foreground: #e1e3e4;
-  --muted: #c2c8c2;
-  --border: #424844;
+  --background: #0f1512;
+  --foreground: #e1e9e3;
+  --muted: #bfccc3;
+  --border: #3e4a43;
 
   /* BottomNav·StepActions의 backdrop-filter 배경. 라이트 값(흰 85%)을 그대로 두면
        다크에서 "흰 판"이 뜬다. */
-  --glass-fill: rgb(29 32 33 / 85%);
+  --glass-fill: rgb(27 36 31 / 85%);
 
   /* 그림자는 어두운 배경에서 거의 안 보인다(라이트 값은 불투명도 4~8%라 다크에서는
        사실상 무효). elevation의 주 표현은 --surface-container-* 단계 차이이고,
@@ -308,6 +345,45 @@ ol {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* ── 터치 기본기 (mobile-native skill, 2026-11-18) ──────────────────────
+   폰에서 '웹페이지 같다'는 느낌을 지우는 기본값. 컴포넌트 모양이 아니라 요소의 행동이라 여기 둔다. */
+html {
+  /* 탭할 때 브라우저가 칠하는 회색·파란 번쩍임 — 아래 :active 누름 반응이 대신한다 */
+  -webkit-tap-highlight-color: transparent;
+  /* 가로로 돌렸을 때 글자를 멋대로 키우지 않게 */
+  -webkit-text-size-adjust: 100%;
+}
+
+/* 더블탭 확대를 기다리느라 생기는 탭 지연을 없앤다(확대 자체는 막지 않는다 — 접근성) */
+:where(button, a, summary, [role="button"], label) {
+  touch-action: manipulation;
+}
+
+/* 길게 누르면 버튼 글자가 선택되거나 링크 메뉴가 뜨는 것 — 컨트롤에만. 본문 글자는 복사할 수 있어야 한다 */
+:where(button, [role="button"]) {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/*
+ * 누르는 순간 살짝 작아진다 — 손가락이 닿자마자 반응해야 '눌렸다'고 느낀다(떼었을 때 반응하면 굼뜨다).
+ * :where 로 명시도를 0 에 두어 컴포넌트가 끄거나(scale: none) 바꿀 수 있다. transform 이 아니라
+ * 개별 속성 scale 이라 컴포넌트의 transform 과 겹치지 않는다. 인라인 글자 링크에는 적용되지 않는다(변형 불가).
+ * 컴포넌트가 자기 transition 을 두면 이 transition 은 덮인다 — 그때 누름은 즉시 적용된다.
+ */
+:where(button, a, [role="button"]) {
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+:where(
+  button:not(:disabled, [aria-disabled="true"]),
+  a,
+  [role="button"]
+):active {
+  scale: var(--press-scale);
 }
 
 button {

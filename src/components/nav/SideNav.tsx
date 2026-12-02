@@ -27,7 +27,7 @@ export function SideNav() {
   return (
     <nav className={styles.nav} aria-label="주요 메뉴">
       <span className={styles.brand}>
-        {/* 브랜드 아이콘 — 파비콘(src/app/icon.svg)과 같은 아트워크 */}
+        {/* 브랜드 아이콘 — 파비콘(src/app/icon.png)과 같은 그림 */}
         <YoutineIcon size={30} className={styles.brandIcon} />
         <span className={styles.brandName}>유틴</span>
       </span>

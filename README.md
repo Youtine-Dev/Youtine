@@ -197,7 +197,7 @@ src/
 │  │  ├─ health/ai/          AI 인증·응답 상태 점검(운영)
 │  │  └─ products/ routines/ runs/ profile/ knowledge/ migrate/
 │  ├─ globals.css            전역 리셋 + 디자인 토큰(라이트/다크)
-│  └─ icon.svg               파비콘
+│  └─ icon.png·apple-icon.png 파비콘·홈 화면 아이콘(고양이 유틴)
 ├─ components/               여러 라우트가 공유하는 UI
 ├─ lib/
 │  ├─ prompts/               ⭐ 프롬프트 원문 = AI 계약의 정본
