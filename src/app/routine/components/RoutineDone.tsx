@@ -7,6 +7,7 @@ import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
 import { InfoTip } from "@/components/InfoTip/InfoTip";
 import { appendRun, useRoutines, useRuns } from "@/lib/data";
+import { completedStepIds } from "@/lib/meds/insert";
 import {
   clearRunStart,
   consumeRunStart,
@@ -78,12 +79,13 @@ export function RoutineDone({ routineId }: { routineId: string }) {
   const sendRun = useCallback(() => {
     if (!routine) return;
     if (sentRef.current) return;
-    const skippedIds = new Set(start?.skippedStepIds ?? []);
-    const completedStepIds = routine.steps
-      .filter((step) => !skippedIds.has(step.id))
-      .map((step) => step.id);
+    // 약 단계(수행 화면이 끼운 'med:…')는 기록에 넣지 않는다 — 달성률·남은 양 계산의 입력이다.
+    const completed = completedStepIds(
+      routine.steps,
+      new Set(start?.skippedStepIds ?? []),
+    );
     // 전부 건너뜀(Q2) — 기록 없이 시작 표시를 '소비됨'으로 바꾼다(지우면 새로고침 때 수동 기록이 뜬다).
-    if (completedStepIds.length === 0) {
+    if (completed.length === 0) {
       if (start) consumeRunStart(start);
       return;
     }
@@ -96,7 +98,7 @@ export function RoutineDone({ routineId }: { routineId: string }) {
       // 시작 표시가 없으면 사용자가 '기록 남기기'를 고른 경우다 — 카드 '완료'와 같은 규칙.
       startedAt: start?.startedAt ?? finishedAt,
       finishedAt,
-      completedStepIds,
+      completedStepIds: completed,
     })
       .then(() => {
         setSaveFailed(false);

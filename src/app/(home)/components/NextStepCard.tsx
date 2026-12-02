@@ -8,8 +8,11 @@ import { TIME_ICON, TIME_LABEL } from "@/app/routine/routineTime";
 import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
 import { useProducts, useRoutines, useRuns } from "@/lib/data";
+import { localToday, medsFor, withMedSteps } from "@/lib/meds/insert";
+import { useMeds } from "@/lib/meds/useMeds";
 import { stepIcon } from "@/lib/stepIcon";
 import {
+  frozenRunMeds,
   isSameLocalDay,
   liveRunStart,
   RUN_START_KEY,
@@ -46,6 +49,8 @@ export function pickSuggestion(
   runs: readonly RoutineRun[],
   runStart: RunStart | null,
   now: Date,
+  /** 수행 화면이 약 단계를 끼운 뒤의 단계 수 — 저장된 단계 번호가 그 목록 기준이다. */
+  stepCount: (routine: Routine) => number = (routine) => routine.steps.length,
 ): Suggestion {
   if (routines.length === 0) return { kind: "empty" };
 
@@ -65,7 +70,7 @@ export function pickSuggestion(
         routine: active,
         // 단계 편집으로 줄었을 수 있다 — 범위를 벗어나면 처음부터.
         step:
-          Number.isInteger(step) && step >= 1 && step <= active.steps.length
+          Number.isInteger(step) && step >= 1 && step <= stepCount(active)
             ? step
             : 1,
       };
@@ -101,6 +106,9 @@ export function NextStepCard() {
   // 오늘 한 루틴(m24①)·진행 중 판정(m14)은 기록에서, 빈 선반 안내(I4)는 선반에서 나온다.
   const runsRes = useRuns();
   const productsRes = useProducts();
+  // 수행 화면과 같은 단계 목록(약 포함)으로 번호를 읽는다 — 아니면 약 단계에서 나온 '이어서 하기'가
+  // 1단계로 돌아가거나 다른 단계를 보여 줬다(P4 검토 확정). 실패해도 카드는 그린다(약 없이).
+  const meds = useMeds();
   /*
    * 수행 중 표시는 **기기별 임시 상태**라 서버에 테이블이 없다(계획서 Step 3 메모).
    * 다른 기기에서 이어서 하기를 원하는 게 아니므로 localStorage 그대로 둔다.
@@ -112,18 +120,26 @@ export function NextStepCard() {
 
   // 기록·선반까지 기다린다 — 먼저 그리면 오늘 한 루틴이 한 번 제안됐다가 바뀐다.
   // 둘의 실패는 카드를 막지 않는다: 기록 실패면 예전처럼 전부 후보, 선반 실패면 루틴 만들기.
-  if (!ready || !runsRes.ready || !productsRes.ready)
+  if (!ready || !runsRes.ready || !productsRes.ready || !meds.ready)
     return <DataState loading label="루틴" />;
   if (error)
     return (
       <DataState error onRetry={retry} label="루틴" message={errorMessage} />
     );
 
+  const today = localToday();
+  const runSteps = (routine: Routine) =>
+    withMedSteps(
+      routine.steps,
+      frozenRunMeds(runStart, routine.id) ??
+        medsFor(meds.value, routine.time, today),
+    );
   const suggestion = pickSuggestion(
     routines,
     runsRes.value,
     runStart,
     new Date(),
+    (routine) => runSteps(routine).length,
   );
 
   // 신규 사용자 — 루틴을 만들려 해도 "먼저 제품을 등록"으로 튕기므로 그 단계를 바로 준다(I4).
@@ -176,7 +192,8 @@ export function NextStepCard() {
   const inProgress = suggestion.kind === "in-progress";
   const step = inProgress ? suggestion.step : 1;
   // 이어서 하기면 마지막으로 연 단계를, 아니면 첫 단계를 보여 준다.
-  const shown = routine.steps[step - 1];
+  const steps = runSteps(routine);
+  const shown = steps[step - 1];
 
   return (
     <section className={card.card}>
@@ -194,7 +211,10 @@ export function NextStepCard() {
       {shown && (
         <div className={styles.product}>
           <div className={styles.thumb} aria-hidden="true">
-            <Icon name={stepIcon(shown.routineName)} filled />
+            <Icon
+              name={shown.med ? "medication" : stepIcon(shown.routineName)}
+              filled
+            />
           </div>
 
           <div className={styles.detail}>
@@ -212,8 +232,8 @@ export function NextStepCard() {
               </li>
               <li className={`${card.label} ${styles.tag}`}>
                 {inProgress
-                  ? `${routine.steps.length}단계 중 ${step}번째`
-                  : `${routine.steps.length}단계`}
+                  ? `${steps.length}단계 중 ${step}번째`
+                  : `${steps.length}단계`}
               </li>
             </ul>
           </div>

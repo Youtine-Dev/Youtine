@@ -84,6 +84,14 @@ export const serverEnv = {
       : null;
   },
   /**
+   * 식약처 의약품 제품 허가정보 API(data.go.kr 15095677) 인증키 — **Decoding 키**를 넣는다
+   * (요청에서 다시 인코딩하므로 Encoding 키를 넣으면 이중 인코딩돼 거부된다).
+   * 없으면 `null` — 약 검색만 꺼지고 직접 입력 등록은 동작한다(계획서 '외부 대기').
+   */
+  get mfdsApiKey(): string | null {
+    return process.env.MFDS_API_KEY?.trim() || null;
+  },
+  /**
    * 알림 스케줄러를 이 프로세스에서 돌릴지. 기본은 **프로덕션만** 켠다.
    * dev 3000 은 운영 DB 에 붙어 있어서, 거기서도 돌면 운영 컨테이너와 같은 알림을 두고 경쟁한다 —
    * INSERT 를 먼저 한 쪽만 푸시를 보내는데 dev 의 VAPID 키로는 운영 구독에 못 보낸다(알림 유실).

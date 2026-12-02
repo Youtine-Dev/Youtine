@@ -2,9 +2,12 @@
 // markRunStep 이 localStorage 를 쓴다 — 저장소가 window 없이는 아무것도 저장하지 않는다.
 import { beforeEach, describe, expect, it } from "vitest";
 
+import type { Medication } from "@/api/meds";
+
 import { load } from "./local";
 import {
   consumeRunStart,
+  frozenRunMeds,
   liveRunStart,
   markRunStep,
   RUN_START_KEY,
@@ -51,5 +54,33 @@ describe("markRunStep — 소비 표시", () => {
     markRunStep("r1", 1);
     expect(stored()).toMatchObject({ routineId: "r1", step: 1 });
     expect(stored()?.consumed).toBeUndefined();
+  });
+});
+
+describe("markRunStep — 수행 중 약 목록 고정(P4 검토 확정)", () => {
+  const stored = () => load<RunStart | null>(RUN_START_KEY, null);
+  const med = (id: string) => ({ id }) as unknown as Medication;
+
+  beforeEach(() => localStorage.clear());
+
+  it("1단계에서 찍은 약 목록이 다음 단계에도 남는다", () => {
+    markRunStep("r1", 1, [med("a")]);
+    markRunStep("r1", 2);
+    expect(frozenRunMeds(stored(), "r1")?.map((m) => m.id)).toEqual(["a"]);
+    // 다른 루틴에는 적용하지 않는다
+    expect(frozenRunMeds(stored(), "r2")).toBeUndefined();
+  });
+
+  it("1단계로 다시 서면 새로 찍는다 — 실패 뒤 다시 시도가 반영된다", () => {
+    markRunStep("r1", 1, []);
+    markRunStep("r1", 2);
+    markRunStep("r1", 1, [med("a")]);
+    expect(frozenRunMeds(stored(), "r1")?.map((m) => m.id)).toEqual(["a"]);
+    expect(stored()?.step).toBe(1);
+  });
+
+  it("옛 표시(약 목록 없음)는 고정하지 않는다", () => {
+    markRunStep("r1", 1);
+    expect(frozenRunMeds(stored(), "r1")).toBeUndefined();
   });
 });

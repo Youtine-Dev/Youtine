@@ -8,6 +8,8 @@ import { ApiError } from "@/api/client";
 import { Icon } from "@/components/Icon";
 import { InfoTip } from "@/components/InfoTip/InfoTip";
 import { appendRun, saveRoutines, useRoutines } from "@/lib/data";
+import { localToday, medsFor } from "@/lib/meds/insert";
+import { useMeds } from "@/lib/meds/useMeds";
 import { stepIcon } from "@/lib/stepIcon";
 import type { Routine, RoutineStep } from "@/types/skincare";
 
@@ -74,6 +76,8 @@ export function RoutineCard({
 
   const steps = draft ?? routine.steps;
   const minutes = totalMinutes(steps);
+  const meds = useMeds();
+  const medCount = medsFor(meds.value, routine.time, localToday()).length;
 
   /** 러너 완주(RoutineDone)와 같은 규칙 — 전 단계를 완료로 기록한다. */
   async function markDone() {
@@ -188,6 +192,8 @@ export function RoutineCard({
               {/* LLM 이 estimated_time 을 안 준 경우 "약 0분"은 거짓말이라 아예 생략한다 */}
               {minutes !== null && ` · 약 ${minutes}분`}
               {done && " · 오늘 완료"}
+              {/* 수행 때 끼울 바르는 약(오늘·이 시간대). '약 N분'과 헷갈리지 않게 '바르는 약'으로. */}
+              {medCount > 0 && ` · 바르는 약 ${medCount}개`}
             </span>
           </span>
 

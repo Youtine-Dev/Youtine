@@ -4,6 +4,7 @@ import { TopAppBar } from "@/components/TopAppBar/TopAppBar";
 
 import { ConcernDictionary } from "./components/ConcernDictionary";
 import { ConcernSection } from "./components/ConcernSection";
+import { MedsCard } from "./components/MedsCard";
 import { SkinTraitsCard } from "./components/SkinTraitsCard";
 import styles from "./page.module.css";
 
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
  * ([계획서](../../../docs/plans/2026-08-19-concern-flow/README.md) Step 6).
  *
  * 흐름 전체가 한 컴포넌트 안에서 이어지므로(고민이 있어야 성분이, 성분을 눌러야 제품이
- * 나온다) 페이지는 껍데기만 남는다. `"use client"` 는 `ConcernSection`·`SkinTraitsCard` leaf 에 있다.
+ * 나온다) 페이지는 껍데기만 남는다. `"use client"` 는 `ConcernSection`·`SkinTraitsCard`·`MedsCard` leaf 에 있다.
  */
 export default function ConcernPage() {
   return (
@@ -34,6 +35,9 @@ export default function ConcernPage() {
           저장할 수 있다(요청 12). 루틴 생성이 이 값을 그대로 읽는다.
         */}
         <SkinTraitsCard />
+
+        {/* 바르는 약(요청 11) — 피부 정보 옆에 둔다. 루틴 수행 화면이 이 목록으로 약 단계를 끼운다. */}
+        <MedsCard />
 
         {/* 제목을 컴포넌트가 직접 갖는다 — 입력 화면과 결과 화면의 제목이 다르다. */}
         <ConcernSection />

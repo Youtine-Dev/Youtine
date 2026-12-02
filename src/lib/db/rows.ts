@@ -48,7 +48,7 @@ function iso(value: unknown): string {
  * 보장이 없다. 파싱된 배열로 올 수도, 문자열로 올 수도 있어 **둘 다 받는다.**
  * 깨진 값이면 빈 배열로 떨어뜨린다 — 성분이 없는 것과 화면이 죽는 것 중에는 전자가 낫다.
  */
-function strArray(value: unknown): string[] {
+export function strArray(value: unknown): string[] {
   if (Array.isArray(value)) {
     return value.filter((item): item is string => typeof item === "string");
   }

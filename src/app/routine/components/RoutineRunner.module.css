@@ -275,6 +275,53 @@
   color: var(--on-surface);
 }
 
+/* 바르는 약 단계 — 팁(버터)·주의(빨강)와 갈리게 하늘색(tertiary). 지침은 사용자가 적은 줄바꿈 그대로. */
+.med {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+}
+
+.medText {
+  font: var(--text-body-lg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.medNotice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--text-body-md);
+  font-weight: 600;
+}
+
+.medLoadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--radius);
+  background: var(--error-container);
+  color: var(--on-error-container);
+  font: var(--text-body-md);
+}
+
+.medLoadError button {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 /* ── 루틴/단계를 못 찾은 경우 ─────────────────────────────────────
    루틴이 localStorage 로 옮겨가 서버가 notFound() 로 잡을 수 없다.
    조용히 리다이렉트하지 않고 이유를 보여 준다 — 사용자가 주소를 고쳤는지

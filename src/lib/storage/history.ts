@@ -6,6 +6,8 @@
  * 다른 기기에서 이어서 하기를 지원하지도 않으므로 옮길 이유가 없다.
  */
 
+import type { Medication } from "@/api/meds";
+
 import { load, remove, save } from "./local";
 
 /** `useStored` 로 같은 값을 구독하는 화면이 있어 키를 노출한다. */
@@ -27,6 +29,12 @@ export type RunStart = {
    * 완료 화면을 새로고침해도 '시작 표시 없음'의 수동 기록(전 단계 완료)이 뜨지 않게 하려는 것.
    */
   consumed?: boolean;
+  /**
+   * 이 수행에 끼운 바르는 약 — 첫 단계에서 찍는다. 단계 번호는 약을 끼운 목록 기준이라, 수행 도중
+   * 약 목록이 바뀌면(실패 뒤 재시도 성공·다른 탭에서 수정·자정) 같은 번호가 다른 단계를 가리켰다(P4 검토 확정).
+   * 단계마다 라우트가 바뀌어 메모리로는 못 넘긴다.
+   */
+  meds?: Medication[];
 };
 
 /**
@@ -71,6 +79,17 @@ function persist(start: RunStart): void {
   }
 }
 
+/** 이 수행에 고정된 약 목록. 시작 표시가 없거나 옛 표시면 undefined — 그때는 지금 목록을 쓴다. */
+export function frozenRunMeds(
+  start: RunStart | null,
+  routineId: string,
+): Medication[] | undefined {
+  const live = liveRunStart(start);
+  return live?.routineId === routineId && Array.isArray(live.meds)
+    ? live.meds
+    : undefined;
+}
+
 /**
  * 지금 연 단계를 기록한다. 시작 표시는 **첫 단계에서만** 새로 만든다 —
  * 중간 단계로 바로 들어온 경우 시작 시각을 지어내지 않는다(완료 화면이 따로 묻는다, m24③).
@@ -78,10 +97,16 @@ function persist(start: RunStart): void {
  * 같은 루틴이 이미 진행 중이면 시작 시각을 유지한다(단계를 앞뒤로 오갈 수 있다).
  * 만료된 표시는 없는 것으로 보고 새로 시작한다 — 며칠 전 시각이 기록에 남지 않게(m14).
  */
-export function markRunStep(routineId: string, step: number): void {
+export function markRunStep(
+  routineId: string,
+  step: number,
+  /** 첫 단계에서만 넘긴다 — 1단계에 (다시) 서면 그 수행의 약 목록을 새로 찍는다. */
+  meds?: Medication[],
+): void {
   const live = liveFor(routineId);
   if (live) {
-    if (live.step !== step) persist({ ...live, step });
+    if (step === 1 && meds) persist({ ...live, step, meds });
+    else if (live.step !== step) persist({ ...live, step });
     return;
   }
   if (step !== 1) {
@@ -95,6 +120,7 @@ export function markRunStep(routineId: string, step: number): void {
     startedAt: new Date().toISOString(),
     step,
     skippedStepIds: [],
+    ...(meds && { meds }),
   });
 }
 
