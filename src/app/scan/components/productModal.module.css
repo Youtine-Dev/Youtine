@@ -412,6 +412,176 @@
   }
 }
 
+/* ── 남은 양 (내 선반 제품, 2026-11-18) ─────────────────────────────
+   병 그림(ProductCard 의 RemainingBottle)이 이 칸의 주인공이다. 재구매를 권할 때는 칸 전체가
+   고양이 귀 분홍(accent-container)으로 바뀐다 — 주의사항(버터 노랑)·오류(빨강)와 다른 색이라
+   "성분 주의"와 "다 써 감"이 섞여 보이지 않는다. */
+.level {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+}
+
+.levelAlert {
+  background: var(--accent-container);
+  color: var(--on-accent-container);
+}
+
+.levelHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* flex: 1 — 뒤따르는 ⓘ(계산 방법)를 칸 오른쪽 끝으로 민다 */
+.levelText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.levelMain {
+  font: var(--text-body-lg);
+  font-weight: 600;
+}
+
+.levelSub {
+  font: var(--text-body-md);
+  font-size: 14px;
+  word-break: keep-all;
+}
+
+.levelActions,
+.levelFormActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.levelButton {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  /* 터치 타깃 44px */
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  font: var(--text-body-md);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.levelButton:hover:not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.levelButton:disabled,
+.levelButton[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* 주 동작(저장·재구매를 권할 때의 재구매) — 칠한 알약 */
+.levelStrong {
+  border-color: transparent;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.levelStrong:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.levelAlert .levelStrong {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.levelAlert .levelStrong:hover:not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--accent) 85%, var(--on-accent));
+  color: var(--on-accent);
+}
+
+/* 용량·개봉일 인라인 폼 — 둘 다 짧은 입력이라 한 줄에 둘(등록 폼의 용량·제조사와 같은 배치). */
+.levelForm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.levelForm .levelError,
+.levelForm .levelFormActions {
+  grid-column: 1 / -1;
+}
+
+.levelField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.levelLabel {
+  font: var(--text-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+/* 등록 폼 .input 과 같은 결 — 칸 배경 위라 표면색 한 단계 위로 띄운다. */
+.levelInput {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius);
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  /* 16px 미만이면 iOS 사파리가 포커스 때 화면을 확대한다 */
+  font: var(--text-body-md);
+}
+
+.levelInput::placeholder {
+  color: var(--on-surface-variant);
+}
+
+.levelInput:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.levelError {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--error-container);
+  color: var(--on-error-container);
+  font: var(--text-body-md);
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .levelButton {
+    transition: none;
+  }
+}
+
 /* ── 주의사항 (인기 제품 모달) ─────────────────────────── */
 
 .warnings {

@@ -1,11 +1,14 @@
 "use client";
 
+import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 
+import type { ShelfUsage } from "@/api/shelf";
 import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
+import { InfoTip } from "@/components/InfoTip/InfoTip";
 import {
   addProduct,
   removeProduct,
@@ -16,10 +19,13 @@ import {
 import { stepIcon } from "@/lib/stepIcon";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 import { useModalFocus } from "@/lib/useModalFocus";
+import { CAPACITY_LIMIT_ML, LOW_RATIO } from "@/lib/capacity";
 import { realWarnings } from "@/lib/warnings";
 import type { Product } from "@/types/skincare";
 
 import { toMessage } from "../hooks/useProductRegister";
+import { saveShelfItem, useShelfUsage } from "../hooks/useShelfUsage";
+import { RemainingBottle } from "./ProductCard";
 // 검색 결과 모달(`ProductSearchModal`)과 같은 껍데기를 쓴다 — 한 파일을 함께 import 한다.
 import styles from "./productModal.module.css";
 import { labelCaptureHref } from "./ScanTabs";
@@ -60,6 +66,7 @@ export function PopularProductModal({
   const [roleOf, setRoleOf] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const shelf = useProducts();
+  const { usage } = useShelfUsage();
 
   // 모달 뒤 화면이 스크롤되면 안 된다(사용자 요청 2026-08-20).
   useBodyScrollLock();
@@ -181,6 +188,14 @@ export function PopularProductModal({
               )}
             </div>
           </div>
+
+          {/* 남은 양은 내 선반 제품만 — 성분·주의사항보다 위(매일 보는 정보), 주의 문구와는 다른 칸. */}
+          {onShelf && (
+            <ShelfLevel
+              productId={product.id}
+              level={usage.find((item) => item.productId === product.id)}
+            />
+          )}
 
           <h3 className={styles.sectionTitle}>
             성분
@@ -357,6 +372,197 @@ export function PopularProductModal({
         />
       )}
     </div>
+  );
+}
+
+/** `<input type="date">` 값(기기 날짜). ISO 를 그대로 자르면 UTC 날짜라 한국 오전 9시 전엔 하루 밀린다. */
+function toDateInput(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/**
+ * 제품 모달의 남은 양 칸 — 큰 병 + 추정 문구 + 용량·개봉일 고치기 + 재구매(상점 상세).
+ *
+ * 숫자는 전부 **루틴 기록으로 어림한 값**이라 "약"을 붙이고, 근거(용량·개봉일)는 ⓘ 에 둔다(요청 17).
+ * 아직 못 받았거나 실패했으면(011 전 DB) 칸을 그리지 않는다 — 보조 정보라 모달을 막지 않는다.
+ */
+function ShelfLevel({
+  productId,
+  level,
+}: {
+  productId: string;
+  level: ShelfUsage | undefined;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const formId = useId();
+
+  if (!level) return null;
+
+  const percent = Math.round(level.ratio * 100);
+  const opened = new Date(level.openedAt);
+  const initialDate = toDateInput(opened);
+
+  function closeForm() {
+    setEditing(false);
+    setError(null);
+    // 폼이 사라지면 그 안의 포커스가 body 로 빠진다 — 연 버튼으로 돌려준다.
+    toggleRef.current?.focus();
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+    const data = new FormData(event.currentTarget);
+    const capacity = String(data.get("capacity") ?? "").trim();
+    const date = String(data.get("opened") ?? "");
+
+    setSaving(true);
+    setError(null);
+    try {
+      await saveShelfItem({
+        productId,
+        // 비우면 "모름" → 카테고리 기본값으로 돌아간다. 범위는 입력창(min·max·step)이 먼저 막는다.
+        capacityMl: capacity === "" ? null : Number(capacity),
+        // 날짜를 안 건드렸으면 보내지 않는다 — 담은 시각이 그날 자정으로 바뀌지 않게.
+        ...(date !== initialDate && {
+          openedAt: date ? new Date(`${date}T00:00:00`).toISOString() : null,
+        }),
+      });
+      closeForm();
+    } catch (cause: unknown) {
+      setError(toMessage(cause, "저장하지 못했어요"));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section
+      className={`${styles.level} ${level.needsRefill ? styles.levelAlert : ""}`}
+      aria-label="남은 양"
+    >
+      <div className={styles.levelHead}>
+        <RemainingBottle ratio={level.ratio} alert={level.needsRefill} large />
+        <div className={styles.levelText}>
+          <p className={styles.levelMain}>
+            {level.ratio <= LOW_RATIO
+              ? // 0% 는 추정이 바닥에 닿은 것이지 '비었다'는 단정이 아니다 — 숫자를 빼고 말한다(실측 지적)
+                percent > 0
+                ? `거의 다 썼어요 (약 ${percent}%)`
+                : "거의 다 썼어요"
+              : `약 ${percent}% 남았어요`}
+          </p>
+          <p className={styles.levelSub}>
+            {level.daysLeft === null
+              ? "남은 날은 아직 몰라요"
+              : level.daysLeft === 0
+                ? "곧 떨어져요"
+                : `약 ${level.daysLeft}일 더 쓸 수 있어요`}
+          </p>
+        </div>
+        <InfoTip label="남은 양 계산 방법">
+          <p>
+            {opened.toLocaleDateString("ko-KR", {
+              month: "long",
+              day: "numeric",
+            })}
+            에 연 {level.capacityMl}ml
+            {level.capacityKnown ? "" : "(카테고리 기본값)"} 기준으로, 루틴
+            기록을 보고 어림한 값이에요.
+          </p>
+          <p>
+            남은 날은 최근 2주 사용 속도로 셈해요. 그동안 기록이 없으면 비워
+            둬요.
+          </p>
+          <p>실제와 다르면 용량·개봉일을 고쳐 주세요.</p>
+        </InfoTip>
+      </div>
+
+      <div className={styles.levelActions}>
+        <button
+          ref={toggleRef}
+          type="button"
+          className={styles.levelButton}
+          onClick={() => (editing ? closeForm() : setEditing(true))}
+          aria-expanded={editing}
+          aria-controls={formId}
+        >
+          <Icon name="edit" size="sm" />
+          용량·개봉일 고치기
+        </button>
+        {/* 상점 상세(/store/[productId] — 상점 쪽 라우트). 선반 id 가 곧 카탈로그 id 다.
+            상점에서 파는 제품일 때만 — 안 파는 상품 상세는 막다른 길이다. */}
+        {level.inStore && (
+          <Link
+            href={`/store/${productId}` as Route}
+            className={`${styles.levelButton} ${level.needsRefill ? styles.levelStrong : ""}`}
+          >
+            <Icon name="shopping_bag" size="sm" filled={level.needsRefill} />
+            재구매하기
+          </Link>
+        )}
+      </div>
+
+      {editing && (
+        <form id={formId} className={styles.levelForm} onSubmit={handleSubmit}>
+          <label className={styles.levelField}>
+            <span className={styles.levelLabel}>용량 (ml·g)</span>
+            <input
+              name="capacity"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={CAPACITY_LIMIT_ML}
+              step={1}
+              defaultValue={level.capacityKnown ? level.capacityMl : ""}
+              placeholder={`모름 (기본 ${level.capacityMl})`}
+              className={styles.levelInput}
+              readOnly={saving}
+              autoFocus
+            />
+          </label>
+          <label className={styles.levelField}>
+            <span className={styles.levelLabel}>개봉일</span>
+            <input
+              name="opened"
+              type="date"
+              max={toDateInput(new Date())}
+              defaultValue={initialDate}
+              className={styles.levelInput}
+              readOnly={saving}
+            />
+          </label>
+          {error && (
+            <p className={styles.levelError} role="alert">
+              <Icon name="error" size="sm" />
+              {error}
+            </p>
+          )}
+          <div className={styles.levelFormActions}>
+            <button
+              type="button"
+              className={styles.levelButton}
+              onClick={closeForm}
+              disabled={saving}
+            >
+              취소
+            </button>
+            {/* disabled 대신 aria-disabled — 누른 순간 비활성이면 포커스가 body 로 빠진다(m23 과 같은 이유). */}
+            <button
+              type="submit"
+              className={`${styles.levelButton} ${styles.levelStrong}`}
+              aria-disabled={saving}
+            >
+              {saving ? "저장 중…" : "저장"}
+            </button>
+          </div>
+        </form>
+      )}
+    </section>
   );
 }
 

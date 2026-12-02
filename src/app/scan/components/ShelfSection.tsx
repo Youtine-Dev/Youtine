@@ -10,6 +10,7 @@ import { useProducts } from "@/lib/data";
 import { realWarnings } from "@/lib/warnings";
 import type { Product } from "@/types/skincare";
 
+import { useShelfUsage } from "../hooks/useShelfUsage";
 import { PopularProductModal } from "./PopularProductModal";
 import { ProductCard } from "./ProductCard";
 import styles from "./ShelfSection.module.css";
@@ -36,6 +37,8 @@ export function ShelfSection({
   const { ready, value: products, error, errorMessage, retry } = useProducts();
   /** 카드를 누르면 상세 모달(인기 탭과 같은 모달, 담기 버튼만 없음). */
   const [detail, setDetail] = useState<Product | null>(null);
+  /* 남은 양은 보조 정보 — 실패하면 게이지만 빠지고 선반은 그대로다(011 전 DB 는 503). */
+  const { usage } = useShelfUsage();
 
   if (!ready) return <DataState loading label="제품" />;
   if (error)
@@ -84,6 +87,7 @@ export function ShelfSection({
             note={shelfNote(product, flagged)}
             flagged={flagged}
             onSelect={() => setDetail(product)}
+            level={usage.find((item) => item.productId === product.id)}
           />
         );
       })}

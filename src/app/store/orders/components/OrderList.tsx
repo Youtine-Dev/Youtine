@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import type { StoreOrder, StoreOrderItem } from "@/api/store";
 import { toMessage } from "@/app/scan/hooks/useProductRegister";
+import { startNewBottle } from "@/app/scan/hooks/useShelfUsage";
 import { DataState } from "@/components/DataState/DataState";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { Icon } from "@/components/Icon";
@@ -195,6 +196,56 @@ function ShelfAddButton({ item }: { item: StoreOrderItem }) {
           : state === "pending"
             ? "담는 중…"
             : "선반에 담기"}
+      </button>
+      {error && (
+        <span className={styles.shelfError} role="alert">
+          {error}
+        </span>
+      )}
+      {/* 다시 산 제품 — 새 병을 열면 남은 양을 새로 센다(요청 4). 자동으로 하지 않는다:
+          사는 날과 새 병을 여는 날은 다르다. */}
+      {/* 이 화면에서 방금 담은 제품은 새 병이 아니다 — 담자마자 선반 목록이 갱신돼 wasOnShelf 가 켜진다. */}
+      {wasOnShelf && state !== "done" && (
+        <NewBottleButton productId={item.productId} />
+      )}
+    </>
+  );
+}
+
+function NewBottleButton({ productId }: { productId: string }) {
+  const [state, setState] = useState<"idle" | "pending" | "done">("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  async function start() {
+    setState("pending");
+    setError(null);
+    try {
+      await startNewBottle(productId);
+      setState("done");
+    } catch (cause: unknown) {
+      setError(toMessage(cause, "새 병으로 바꾸지 못했어요"));
+      setState("idle");
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className={state === "done" ? styles.shelfDone : styles.shelfAdd}
+        onClick={state === "idle" ? start : undefined}
+        aria-disabled={state !== "idle"}
+      >
+        <Icon
+          name={state === "done" ? "check" : "autorenew"}
+          size="sm"
+          filled={state !== "done"}
+        />
+        {state === "done"
+          ? "새 병으로 셀게요"
+          : state === "pending"
+            ? "바꾸는 중…"
+            : "새 병 시작"}
       </button>
       {error && (
         <span className={styles.shelfError} role="alert">

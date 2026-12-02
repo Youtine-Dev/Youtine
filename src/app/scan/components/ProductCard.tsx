@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { useState } from "react";
 
+import type { ShelfUsage } from "@/api/shelf";
 import { Icon } from "@/components/Icon";
+import { LOW_RATIO } from "@/lib/capacity";
 import { stepIcon } from "@/lib/stepIcon";
 
 import card from "../../(home)/components/card.module.css";
@@ -35,7 +37,51 @@ type Props = {
   flagged?: boolean;
   /** 없으면 누를 수 없는 카드다(내 선반). 있으면 버튼이 된다. */
   onSelect?: () => void;
+  /** 내 선반 전용 — 남은 양 추정. 없으면(다른 목록·불러오기 실패) 게이지를 그리지 않는다. */
+  level?: Level | null;
 };
+
+type Level = Pick<ShelfUsage, "ratio" | "daysLeft" | "needsRefill">;
+
+/**
+ * 게이지 옆 짧은 문구. 15% 이하면 "거의 다 썼어요", 양은 남았지만 7일 안에 떨어질 속도면
+ * 남은 날을, 그 밖엔 비율을 보인다. 전부 추정이라 "약"을 붙인다.
+ */
+function levelLabel(level: Level): string {
+  if (level.ratio <= LOW_RATIO) return "거의 다 썼어요";
+  if (level.needsRefill && level.daysLeft !== null) {
+    // 0일이면 "약 0일 남음"이 된다 — 모달("곧 떨어져요")과 같은 말로.
+    return level.daysLeft >= 1 ? `약 ${level.daysLeft}일 남음` : "곧 떨어져요";
+  }
+  return `약 ${Math.round(level.ratio * 100)}% 남음`;
+}
+
+/**
+ * 남은 양 병 — 선반 카드(작게)와 제품 모달(크게)이 같이 쓴다. 장식이라 스크린리더에서 숨기고,
+ * 뜻은 옆 문구가 전한다. 조금이라도 남았으면 바닥에 한 줄은 보이게 한다(1% 를 빈 병으로 보이지 않게).
+ */
+export function RemainingBottle({
+  ratio,
+  alert,
+  large = false,
+}: {
+  ratio: number;
+  alert: boolean;
+  large?: boolean;
+}) {
+  const percent = Math.round(Math.min(1, Math.max(0, ratio)) * 100);
+  return (
+    <span
+      className={`${styles.bottle} ${large ? styles.bottleLarge : ""} ${alert ? styles.bottleAlert : ""}`}
+      aria-hidden="true"
+    >
+      <span
+        className={styles.bottleFill}
+        style={{ height: ratio > 0 ? `max(2px, ${percent}%)` : 0 }}
+      />
+    </span>
+  );
+}
 
 export function ProductCard({
   name,
@@ -44,6 +90,7 @@ export function ProductCard({
   note,
   flagged = false,
   onSelect,
+  level,
 }: Props) {
   /*
    * 로드에 실패한 src 를 기억해 아이콘으로 폴백한다(m26) — 깨진 값이면 브라우저
@@ -84,6 +131,17 @@ export function ProductCard({
             <Icon name="warning" size="sm" filled className={styles.flag} />
           )}
           {note}
+        </span>
+      )}
+      {/* 카드 바닥에 붙인다 — 주의 문구(위)와 섞이지 않게 줄을 따로 쓴다. */}
+      {level && (
+        <span className={styles.levelSlot}>
+          <span
+            className={`${styles.level} ${level.needsRefill ? styles.levelAlert : ""}`}
+          >
+            <RemainingBottle ratio={level.ratio} alert={level.needsRefill} />
+            {levelLabel(level)}
+          </span>
         </span>
       )}
     </>
