@@ -1,0 +1,203 @@
+/* 주문 내역·장바구니 버튼 — 제목 없이 오른쪽에 붙인다. */
+/* ── 검색 ─────────────────────────────────────────────────────── */
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 18px;
+  color: var(--on-surface-variant);
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  /* 14 + 24 + 14 = 52px. 오른쪽은 검색 버튼(44px) 자리 */
+  padding: 14px 84px 14px 50px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-card);
+  color: var(--on-surface);
+  font: var(--text-body-md);
+}
+
+.input::placeholder {
+  color: var(--on-surface-variant);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 0;
+}
+
+/* 브라우저 기본 지우기(×)는 작고 모양이 제각각이라 감춘다 — 글자는 키보드로 지운다. */
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.searchButton {
+  position: absolute;
+  right: 4px;
+  min-width: 64px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+
+.searchButton:hover {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+/* ── 칩 줄 ─────────────────────────────────────────────────────── */
+.chipRow {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  /* 화면 끝까지 흘려 보낸다 — 잘린 칩이 "옆으로 더 있다"를 알려 준다 */
+  margin-inline: calc(var(--page-inline) * -1);
+  /* 위아래 4px 은 칩 누름 영역(::after)이 스크롤 상자에 잘리지 않게 */
+  padding: 4px var(--page-inline);
+  scroll-padding-inline: var(--page-inline);
+  scrollbar-width: none;
+}
+
+.chipRow::-webkit-scrollbar {
+  display: none;
+}
+
+/* 보이는 높이 36px + 위아래 4px 누름 영역 = 44px */
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 4px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-card);
+  color: var(--on-surface);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.chipCategory {
+  background: var(--surface-container);
+  box-shadow: none;
+}
+
+.chip[aria-current="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.chipCount {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+/* ── 개수 · 정렬 ───────────────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: -8px;
+}
+
+.count {
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+}
+
+.sort {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.select {
+  min-height: 44px;
+  padding: 0 28px 0 12px;
+  border: none;
+  border-radius: var(--radius);
+  appearance: none;
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--primary);
+}
+
+.selectIcon {
+  position: absolute;
+  right: 6px;
+  color: var(--on-surface-variant);
+  pointer-events: none;
+}
+
+/* ── 그리드 ────────────────────────────────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    transition: none;
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { Icon } from "@/components/Icon";
@@ -162,7 +162,14 @@ function SettingsModal({ onClose }: { onClose: () => void }) {
  * @param title 페이지 주제. 화면에는 안 보이는 h1 로만 쓴다 — 예전엔 인사말이 네 페이지
  *   공통 h1 이라 스크린리더 제목 목록이 전부 "안녕하세요"였다(3라운드 I14).
  */
-export function TopAppBar({ title }: { title: string }) {
+export function TopAppBar({
+  title,
+  actions,
+}: {
+  title: string;
+  /** 화면 전용 버튼 — 종 앞에 붙는다(예: 상점의 주문 내역·장바구니). 44px 아이콘 버튼으로 맞출 것. */
+  actions?: ReactNode;
+}) {
   const name = useStored<string>(NAME_KEY, "");
   const [open, setOpen] = useState(false);
 
@@ -182,14 +189,18 @@ export function TopAppBar({ title }: { title: string }) {
           {trimmed && <p className={styles.title}>{trimmed}님</p>}
         </div>
 
-        <button
-          type="button"
-          className={styles.gear}
-          onClick={() => setOpen(true)}
-          aria-label="설정"
-        >
-          <Icon name="settings" />
-        </button>
+        {/* [화면 전용] · 설정(톱니). 설정은 원래 자리(맨 끝)를 지킨다 — 익숙한 위치를 옮기지 않는다. */}
+        <div className={styles.actions}>
+          {actions}
+          <button
+            type="button"
+            className={styles.gear}
+            onClick={() => setOpen(true)}
+            aria-label="설정"
+          >
+            <Icon name="settings" />
+          </button>
+        </div>
       </div>
 
       {/*

@@ -24,6 +24,8 @@ export const NAV_TABS: readonly NavTab[] = [
   { icon: "center_focus_strong", label: "스캔", href: "/scan" },
   { icon: "psychology", label: "내 고민", href: "/concern" },
   { icon: "event_repeat", label: "루틴", href: "/routine" },
+  // 맨 오른쪽 — 사용 흐름(고민 → 제품 → 루틴)이 끝난 뒤 다 쓴 제품을 다시 사는 곳(요청 5, 2026-11-18)
+  { icon: "storefront", label: "상점", href: "/store" },
 ];
 
 /**

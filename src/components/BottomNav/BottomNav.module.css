@@ -25,12 +25,16 @@
   box-shadow: 0 -4px 20px color-mix(in srgb, var(--scrim) 40%, transparent);
 }
 
+/* 탭 5개(상점 추가, 2026-11-18) — 좌우 16px 고정 여백이면 360px 에서 넘친다. 칸을 균등하게 나눈다. */
 .item {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 6px 16px;
+  min-width: 0;
+  max-width: 88px;
+  padding: 6px 4px;
   border-radius: var(--radius-md);
   color: var(--on-surface-variant);
   transition:

@@ -8,7 +8,7 @@
  */
 
 /** 코드가 기대하는 마지막 마이그레이션. `db/migrations/` 에 파일을 추가하면 같이 올린다. */
-const EXPECTED_SCHEMA_VERSION = "009";
+const EXPECTED_SCHEMA_VERSION = "010";
 
 export function register() {
   /*

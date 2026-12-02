@@ -1,0 +1,41 @@
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface-container);
+}
+
+/* 터치 타깃 44px */
+.button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  color: var(--on-surface);
+  transition: background 0.15s ease;
+}
+
+.button:hover:not([aria-disabled="true"]) {
+  background: var(--surface-container-high);
+}
+
+.button[aria-disabled="true"] {
+  color: var(--outline);
+  cursor: default;
+}
+
+.value {
+  min-width: 24px;
+  color: var(--on-surface);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

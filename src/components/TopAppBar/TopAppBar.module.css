@@ -59,6 +59,14 @@
   white-space: nowrap;
 }
 
+/* 우측 버튼 묶음(알림 종 · 설정). 버튼마다 44px 라 간격은 좁게 둔다. */
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
+
 /* 우측 끝 설정 진입점 — 10 + 24 + 10 = 44px 터치 타깃. */
 .gear {
   display: grid;
