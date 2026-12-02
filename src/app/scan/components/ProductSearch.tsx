@@ -4,7 +4,12 @@ import { useEffect, useState } from "react";
 
 import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
-import { useCatalogSearch, usePopularProducts } from "@/lib/data";
+import {
+  useCatalogSearch,
+  useHwahaeSearch,
+  usePopularProducts,
+} from "@/lib/data";
+import { candidateKey } from "@/lib/searchMatch";
 import type { Product } from "@/types/skincare";
 
 import { POPULAR_PRODUCTS, searchProducts } from "../products";
@@ -77,6 +82,64 @@ export function ProductSearch({
     : [];
   const hitCount = catalogHits.length + seedHits.length;
 
+  /*
+   * 카탈로그·시드에 없으면 화해에서 찾는다(2026-11-11) — 카탈로그는 누군가 담은 제품만이라
+   * 다이소처럼 아직 아무도 안 담은 브랜드는 검색해도 "결과 없음"이었다. 결과가 있으면
+   * 버튼을 눌렀을 때만 부른다(화해 레이트 리밋 — 검색마다 외부를 치지 않는다).
+   * 한 글자 검색은 화해 결과가 무의미하게 넓어 2글자부터. 화해 후보엔 성분이 없어
+   * 시드처럼 등록 폼을 채운다.
+   */
+  const [moreFor, setMoreFor] = useState<string | null>(null);
+  const canAskHwahae = settled && !found.error && trimmed.length >= 2;
+  const hwahae = useHwahaeSearch(
+    canAskHwahae && (hitCount === 0 || moreFor === trimmed) ? trimmed : null,
+  );
+  // 이미 위에 보이는 제품은 빼고 붙인다 — 카탈로그 카드가 성분까지 있어 더 낫다.
+  // 판정은 서버 병합과 같은 키(브랜드 접두·공백 무시): "토리든 다이브인…" = "다이브인…".
+  const shownKeys = new Set([
+    ...catalogHits.map((product) =>
+      candidateKey({
+        product_name: product.productName,
+        brand: product.productCompany || null,
+      }),
+    ),
+    ...seedHits.map((product) =>
+      candidateKey({ product_name: product.name, brand: product.brand }),
+    ),
+  ]);
+  const hwahaeHits =
+    hitCount === 0 || moreFor === trimmed
+      ? hwahae.value.filter(
+          (candidate) => !shownKeys.has(candidateKey(candidate)),
+        )
+      : [];
+  const shownCount = hitCount + hwahaeHits.length;
+
+  const hwahaeList = (
+    <>
+      {/* 카탈로그 카드와 누른 뒤 동작이 달라(상세 → 등록) 그것만 한 줄로 알린다. */}
+      <p className={styles.hwahaeNote}>누르면 등록 화면으로 가요.</p>
+      <ul className={styles.grid}>
+        {hwahaeHits.map((candidate, index) => (
+          <ProductCard
+            // 이름이 겹치는 후보가 올 수 있어 index 를 함께 쓴다(검색 모달과 같음).
+            key={`hwahae-${candidate.product_name}-${index}`}
+            name={candidate.product_name}
+            note={candidate.brand}
+            // 화해 CDN 썸네일 — 서버가 허용 호스트인지 이미 걸렀다.
+            image={candidate.image_url ?? undefined}
+            onSelect={() =>
+              onSelect({
+                name: candidate.product_name,
+                brand: candidate.brand ?? "",
+              })
+            }
+          />
+        ))}
+      </ul>
+    </>
+  );
+
   return (
     <>
       {/* active 일 때만 렌더(M6) — hidden 뒤에 남으면 useBodyScrollLock 이 페이지 전체를 잠근다.
@@ -100,8 +163,8 @@ export function ProductSearch({
       <section className={styles.results}>
         <h2 className={styles.heading}>
           {searching ? "검색 결과" : "인기 제품"}
-          {searching && settled && !found.error && (
-            <span className={styles.status}>{hitCount}개</span>
+          {searching && settled && !found.error && hwahae.ready && (
+            <span className={styles.status}>{shownCount}개</span>
           )}
         </h2>
 
@@ -119,37 +182,64 @@ export function ProductSearch({
               label="검색 결과"
               message={found.errorMessage}
             />
+          ) : hitCount === 0 && !hwahae.ready ? (
+            <DataState loading label="제품" />
+          ) : hitCount === 0 && hwahaeHits.length > 0 ? (
+            hwahaeList
           ) : hitCount === 0 ? (
+            // 화해가 일시 실패해도 같은 안내다 — 등록 탭은 카탈로그·AI 폴백까지 가진다.
             <p className={styles.empty}>
               검색 결과가 없습니다. &lsquo;등록&rsquo; 탭에서 이름으로
               찾아보세요.
             </p>
           ) : (
-            <ul className={styles.grid}>
-              {/* 카탈로그 히트 — 성분이 저장돼 있으니 그리드 카드와 같이 상세 모달을 연다. */}
-              {catalogHits.map((product) => (
-                <ProductCard
-                  key={`catalog-${product.id}`}
-                  name={product.productName}
-                  note={product.productCompany}
-                  image={product.image}
-                  category={product.category}
-                  onSelect={() => setDetail(product)}
-                />
-              ))}
-              {/* 시드 히트 — 성분이 없어 상세를 열 수 없다. 등록 폼을 채운다. */}
-              {seedHits.map((product) => (
-                <ProductCard
-                  key={`seed-${product.id}`}
-                  name={product.name}
-                  note={product.brand}
-                  category={product.category}
-                  onSelect={() =>
-                    onSelect({ name: product.name, brand: product.brand })
-                  }
-                />
-              ))}
-            </ul>
+            <>
+              <ul className={styles.grid}>
+                {/* 카탈로그 히트 — 성분이 저장돼 있으니 그리드 카드와 같이 상세 모달을 연다. */}
+                {catalogHits.map((product) => (
+                  <ProductCard
+                    key={`catalog-${product.id}`}
+                    name={product.productName}
+                    note={product.productCompany}
+                    image={product.image}
+                    category={product.category}
+                    onSelect={() => setDetail(product)}
+                  />
+                ))}
+                {/* 시드 히트 — 성분이 없어 상세를 열 수 없다. 등록 폼을 채운다. */}
+                {seedHits.map((product) => (
+                  <ProductCard
+                    key={`seed-${product.id}`}
+                    name={product.name}
+                    note={product.brand}
+                    category={product.category}
+                    onSelect={() =>
+                      onSelect({ name: product.name, brand: product.brand })
+                    }
+                  />
+                ))}
+              </ul>
+              {moreFor !== trimmed ? (
+                canAskHwahae && (
+                  <button
+                    type="button"
+                    className={styles.more}
+                    onClick={() => setMoreFor(trimmed)}
+                  >
+                    <Icon name="travel_explore" size="sm" />
+                    화해에서 더 찾아보기
+                  </button>
+                )
+              ) : !hwahae.ready ? (
+                <DataState loading label="제품" />
+              ) : hwahaeHits.length > 0 ? (
+                <div className={styles.moreResults}>{hwahaeList}</div>
+              ) : (
+                <p className={`${styles.empty} ${styles.moreResults}`}>
+                  화해에서 더 찾은 제품이 없어요.
+                </p>
+              )}
+            </>
           )
         ) : !popular.ready ? (
           <DataState loading label="인기 제품" />

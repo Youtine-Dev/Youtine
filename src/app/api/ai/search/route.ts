@@ -421,6 +421,15 @@ export async function POST(request: Request) {
       );
     }
 
+    /*
+     * 인기 탭의 지나가는 검색(`aiFallback: false`)은 여기서 멈춘다 — 화해 구조가 바뀐 날
+     * 검색마다 18~37초 Claude 호출이 사용자당 1건 슬롯을 잡으면 다른 AI 기능이 429 가 된다.
+     * 캐시하지 않는다(등록 탭이 같은 검색어로 AI 폴백을 받아야 한다).
+     */
+    if (body.aiFallback === false) {
+      return Response.json({ candidates: local });
+    }
+
     // 여기서부터가 claude 프로세스를 띄우는 구간이다 — 사용자당 동시 1건 + 전역 상한.
     const userId = await currentUserId();
     const busy = acquireOrBusy(userId);

@@ -20,7 +20,9 @@ import {
   fetchIngredientRole,
   fetchShelfReport,
   recommendConcernIngredients,
+  searchProductCandidates,
   type ConcernIngredient,
+  type ProductCandidate,
   type ShelfReportResponse,
 } from "@/api/ai";
 import { ApiError } from "@/api/client";
@@ -68,6 +70,8 @@ const KEYS = {
   shelfReport: "/ai/report",
   /** 성분으로 찾은 제품. 실제 키에는 성분명이 붙는다. */
   byIngredient: "/products/by-ingredient",
+  /** 화해 후보(인기 탭, AI 폴백 없음). 실제 키에는 검색어가 붙는다. */
+  hwahaeSearch: "/ai/search",
   /** 성분 하나의 공유 지식. 실제 키에는 성분명이 붙는다. DB 읽기라 AI 옵션이 아니다. */
   ingredientKnowledge: "/knowledge/ingredient",
   /** 성분 역할 한두 문장(AI, 성분 단위 공유 캐시). 실제 키에는 성분명이 붙는다. */
@@ -192,6 +196,25 @@ export const useCatalogSearch = (query: string | null) =>
     () => searchCatalogProducts({ query: query ?? "" }),
     NO_PRODUCTS,
   );
+
+const NO_CANDIDATES: ProductCandidate[] = [];
+
+/**
+ * 화해 후보 — 인기 탭 검색이 카탈로그·시드에서 못 찾았을 때만 부른다. 다이소처럼 아직
+ * 아무도 담지 않은 제품도 보이게 하려는 것(2026-11-11). `query` 가 비면 호출하지 않는다.
+ * 외부 사이트라 자동 재검증·재시도를 끈다(AI 옵션과 같은 이유 — 레이트 리밋).
+ */
+export function useHwahaeSearch(
+  query: string | null,
+): Resource<ProductCandidate[]> {
+  const res = useResource(
+    query ? `${KEYS.hwahaeSearch}?q=${encodeURIComponent(query)}` : null,
+    () => searchProductCandidates({ query: query ?? "", aiFallback: false }),
+    null,
+    AI_SWR_OPTIONS,
+  );
+  return { ...res, value: res.value?.candidates ?? NO_CANDIDATES };
+}
 
 /**
  * 인기 목록 + 검색 결과 키 전부. 담기·빼기 뒤 같이 무효화한다 — 검색 키를 빠뜨리면
