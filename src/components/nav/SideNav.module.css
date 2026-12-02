@@ -60,9 +60,11 @@
       color 0.2s ease;
   }
 
-  .item:hover {
-    background: var(--surface-container);
-    color: var(--on-surface);
+  @media (hover: hover) and (pointer: fine) {
+    .item:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
   }
 
   .active {
@@ -71,9 +73,11 @@
     font-weight: 600;
   }
 
-  .active:hover {
-    background: var(--primary-container);
-    color: var(--on-primary-container);
+  @media (hover: hover) and (pointer: fine) {
+    .active:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
   }
 
   .label {

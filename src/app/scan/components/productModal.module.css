@@ -86,9 +86,11 @@
   cursor: pointer;
 }
 
-.back:hover,
-.close:hover:not(:disabled) {
-  background: var(--surface-container-high);
+@media (hover: hover) and (pointer: fine) {
+  .back:hover,
+  .close:hover:not(:disabled) {
+    background: var(--surface-container-high);
+  }
 }
 
 .close:disabled {
@@ -108,6 +110,8 @@
   gap: 16px;
   padding: 8px var(--modal-pad) var(--modal-pad);
   overflow-y: auto;
+  /* 끝까지 스크롤해도 뒤 화면이 따라 굴러가지 않게(배경 잠금과 별개로 iOS 고무줄 스크롤) */
+  overscroll-behavior: contain;
 }
 
 /* ── 후보 목록 ─────────────────────────────────────────── */
@@ -136,8 +140,10 @@
   transition: background 0.15s ease;
 }
 
-.candidate:hover {
-  background: var(--surface-container-low);
+@media (hover: hover) and (pointer: fine) {
+  .candidate:hover {
+    background: var(--surface-container-low);
+  }
 }
 
 .candidate:active {
@@ -215,8 +221,10 @@
   transition: background 0.15s ease;
 }
 
-.typedOption:hover {
-  background: var(--surface-container-low);
+@media (hover: hover) and (pointer: fine) {
+  .typedOption:hover {
+    background: var(--surface-container-low);
+  }
 }
 
 .typedOption strong {
@@ -347,8 +355,10 @@
   inset: -4px 0;
 }
 
-.ingredientButton:hover {
-  background: var(--surface-container-low);
+@media (hover: hover) and (pointer: fine) {
+  .ingredientButton:hover {
+    background: var(--surface-container-low);
+  }
 }
 
 /* 제품 모달 위에 한 겹 더 — 같은 72% 스크림·블러를 또 깔면 아래 제품 모달이 거의 검게 묻힌다.
@@ -484,8 +494,10 @@
   transition: background 0.2s ease;
 }
 
-.levelButton:hover:not(:disabled, [aria-disabled="true"]) {
-  background: color-mix(in srgb, currentColor 8%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .levelButton:hover:not(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
 }
 
 .levelButton:disabled,
@@ -501,9 +513,11 @@
   color: var(--on-primary);
 }
 
-.levelStrong:hover:not(:disabled, [aria-disabled="true"]) {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .levelStrong:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .levelAlert .levelStrong {
@@ -511,9 +525,11 @@
   color: var(--on-accent);
 }
 
-.levelAlert .levelStrong:hover:not(:disabled, [aria-disabled="true"]) {
-  background: color-mix(in srgb, var(--accent) 85%, var(--on-accent));
-  color: var(--on-accent);
+@media (hover: hover) and (pointer: fine) {
+  .levelAlert .levelStrong:hover:not(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, var(--accent) 85%, var(--on-accent));
+    color: var(--on-accent);
+  }
 }
 
 /* 용량·개봉일 인라인 폼 — 둘 다 짧은 입력이라 한 줄에 둘(등록 폼의 용량·제조사와 같은 배치). */
@@ -687,9 +703,11 @@
   transition: background 0.2s ease;
 }
 
-.submit:hover:not(:disabled, [aria-disabled="true"]) {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .submit:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 /* aria-disabled 는 포커스를 지키려고 disabled 대신 쓰는 진행 상태다(인기 모달 담기, m23). */
@@ -718,8 +736,10 @@
   transition: background 0.2s ease;
 }
 
-.secondary:hover:not(:disabled) {
-  background: var(--surface-container-low);
+@media (hover: hover) and (pointer: fine) {
+  .secondary:hover:not(:disabled) {
+    background: var(--surface-container-low);
+  }
 }
 
 .secondary:disabled {
@@ -733,9 +753,11 @@
   color: var(--error);
 }
 
-.danger:hover:not(:disabled) {
-  background: var(--error-container);
-  color: var(--on-error-container);
+@media (hover: hover) and (pointer: fine) {
+  .danger:hover:not(:disabled) {
+    background: var(--error-container);
+    color: var(--on-error-container);
+  }
 }
 
 /* 이미 담긴 제품 안내 / 빼기 확인 문구 (인기 제품 모달) */
@@ -816,9 +838,11 @@
     color 0.2s ease;
 }
 
-.emptyAction:hover {
-  background: var(--secondary);
-  color: var(--on-secondary);
+@media (hover: hover) and (pointer: fine) {
+  .emptyAction:hover {
+    background: var(--secondary);
+    color: var(--on-secondary);
+  }
 }
 
 .spinner {

@@ -78,8 +78,16 @@
   transition: background 0.2s ease;
 }
 
-.gear:hover {
-  background: var(--surface-container);
+@media (hover: hover) and (pointer: fine) {
+  .gear:hover {
+    background: var(--surface-container);
+  }
+}
+
+/* 옆 버튼(상점 버튼·종)과 같은 포커스 링 — 브라우저 기본 링이면 상단바에서 이것만 달라 보인다. */
+.gear:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* ── 설정 모달 (이름·화면 모드) — 공통 스크림 규칙 ─────────────── */
@@ -129,8 +137,10 @@
   color: var(--on-surface-variant);
 }
 
-.close:hover {
-  background: var(--surface-container-high);
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: var(--surface-container-high);
+  }
 }
 
 .field {
@@ -199,8 +209,10 @@
 }
 
 /* :not() — 특이도에서 호버가 활성 배경을 이겨 흰 글자+연회색 배경이 되는 사고 방지(실측). */
-.segmentItem:not(.segmentActive):hover {
-  background: var(--surface-container-low);
+@media (hover: hover) and (pointer: fine) {
+  .segmentItem:not(.segmentActive):hover {
+    background: var(--surface-container-low);
+  }
 }
 
 /* 라이트·다크 모두 대비가 확실한 primary/on-primary 조합을 쓴다. */

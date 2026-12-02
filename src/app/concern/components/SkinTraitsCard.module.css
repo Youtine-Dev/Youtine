@@ -77,8 +77,10 @@
 }
 
 /* 고른 알약은 제외 — 아니면 hover 배경이 채운 색을 덮어 흰 글자가 사라진다. */
-.option:hover .input:not(:checked, :disabled) + .pill {
-  background: var(--surface-container-low);
+@media (hover: hover) and (pointer: fine) {
+  .option:hover .input:not(:checked, :disabled) + .pill {
+    background: var(--surface-container-low);
+  }
 }
 
 .input:focus-visible + .pill {

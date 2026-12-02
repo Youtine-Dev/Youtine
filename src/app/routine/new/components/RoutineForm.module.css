@@ -146,9 +146,11 @@
   white-space: nowrap;
 }
 
-.traitsLink:hover {
-  background: var(--surface-container-lowest);
-  color: var(--on-surface);
+@media (hover: hover) and (pointer: fine) {
+  .traitsLink:hover {
+    background: var(--surface-container-lowest);
+    color: var(--on-surface);
+  }
 }
 
 .traitsLink:focus-visible {
@@ -178,10 +180,12 @@
     transform 0.2s ease;
 }
 
-.submit:hover,
-.cta:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .submit:hover,
+  .cta:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .submit:active,
@@ -368,8 +372,10 @@
   transition: color 0.2s ease;
 }
 
-.again:hover {
-  color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .again:hover {
+    color: var(--primary);
+  }
 }
 
 @media (min-width: 768px) {

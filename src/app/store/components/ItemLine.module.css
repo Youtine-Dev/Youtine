@@ -42,8 +42,10 @@
   overflow: hidden;
 }
 
-.link:hover .name {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .link:hover .name {
+    text-decoration: underline;
+  }
 }
 
 .meta {

@@ -43,9 +43,11 @@
   transition: color 0.3s ease;
 }
 
-.item:hover .mark {
-  /* 반투명(50%)이면 실효색이 뒤 배경에 끌려간다 — 완료 상태와 같은 --primary 를 쓴다 */
-  color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .item:hover .mark {
+    /* 반투명(50%)이면 실효색이 뒤 배경에 끌려간다 — 완료 상태와 같은 --primary 를 쓴다 */
+    color: var(--primary);
+  }
 }
 
 .text {
@@ -54,8 +56,10 @@
   transition: color 0.2s ease;
 }
 
-.item:hover .text {
-  color: var(--on-surface);
+@media (hover: hover) and (pointer: fine) {
+  .item:hover .text {
+    color: var(--on-surface);
+  }
 }
 
 .itemDone .mark {

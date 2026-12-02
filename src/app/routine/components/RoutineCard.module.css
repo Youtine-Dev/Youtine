@@ -105,9 +105,11 @@
   transition: background 0.2s ease;
 }
 
-.quickStart:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .quickStart:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 /* 펼치면 아래 버튼 줄에 같은 '시작하기'가 있다 — 중복을 숨긴다 */
@@ -227,8 +229,10 @@
   color: var(--on-surface-variant);
 }
 
-.stepButton:hover:not(:disabled) {
-  background: var(--surface-container-high);
+@media (hover: hover) and (pointer: fine) {
+  .stepButton:hover:not(:disabled) {
+    background: var(--surface-container-high);
+  }
 }
 
 .stepButton:disabled {
@@ -270,9 +274,11 @@
     transform 0.15s ease;
 }
 
-.start:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .start:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .start:active {
@@ -307,8 +313,10 @@
   transition: background 0.2s ease;
 }
 
-.markDone:hover:not(:disabled) {
-  background: var(--surface-container-low);
+@media (hover: hover) and (pointer: fine) {
+  .markDone:hover:not(:disabled) {
+    background: var(--surface-container-low);
+  }
 }
 
 .markDone:disabled {

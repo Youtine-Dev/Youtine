@@ -92,8 +92,10 @@
   cursor: pointer;
 }
 
-.more:hover {
-  background: var(--surface-container);
+@media (hover: hover) and (pointer: fine) {
+  .more:hover {
+    background: var(--surface-container);
+  }
 }
 
 .moreResults {

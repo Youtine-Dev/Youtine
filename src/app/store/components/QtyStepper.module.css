@@ -17,8 +17,10 @@
   transition: background 0.15s ease;
 }
 
-.button:hover:not([aria-disabled="true"]) {
-  background: var(--surface-container-high);
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not([aria-disabled="true"]) {
+    background: var(--surface-container-high);
+  }
 }
 
 .button[aria-disabled="true"] {

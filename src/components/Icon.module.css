@@ -1,4 +1,16 @@
+/* Google 보조 클래스 .material-symbols-outlined 와 같은 선언(크기 제외) — Icon.tsx 주석 참고. */
 .icon {
+  display: inline-block;
+  direction: ltr;
+  font-family: "Material Symbols Outlined";
+  font-style: normal;
+  font-weight: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
   /* 폰트 로딩 전에는 아이콘 이름이 그대로 보이므로 넘치지 않게 잘라둔다 */
   overflow: hidden;
   line-height: 1;

@@ -74,8 +74,10 @@
   transition: color 0.2s ease;
 }
 
-.delete:hover {
-  color: var(--error);
+@media (hover: hover) and (pointer: fine) {
+  .delete:hover {
+    color: var(--error);
+  }
 }
 
 /* ── 삭제 확인 모달 (사용자 요청 2026-08-20) ─────────────────── */
@@ -161,8 +163,10 @@
   color: var(--on-surface);
 }
 
-.confirmCancel:hover:not(:disabled) {
-  background: var(--surface-container-low);
+@media (hover: hover) and (pointer: fine) {
+  .confirmCancel:hover:not(:disabled) {
+    background: var(--surface-container-low);
+  }
 }
 
 .confirmDelete {
@@ -170,9 +174,11 @@
   color: var(--on-error);
 }
 
-.confirmDelete:hover:not(:disabled) {
-  background: var(--error-container);
-  color: var(--on-error-container);
+@media (hover: hover) and (pointer: fine) {
+  .confirmDelete:hover:not(:disabled) {
+    background: var(--error-container);
+    color: var(--on-error-container);
+  }
 }
 
 .confirmCancel:disabled,
@@ -203,8 +209,10 @@
   font-weight: 500;
 }
 
-.proButton:hover {
-  background: var(--surface-container-low);
+@media (hover: hover) and (pointer: fine) {
+  .proButton:hover {
+    background: var(--surface-container-low);
+  }
 }
 
 .proNotice {
@@ -236,9 +244,11 @@
     color 0.2s ease;
 }
 
-.regenerate:hover {
-  border-color: var(--primary);
-  color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .regenerate:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
 }
 
 /* ── 빈 상태 ────────────────────────────────────────────────────
@@ -281,9 +291,11 @@
   font-weight: 600;
 }
 
-.emptyCta:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .emptyCta:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

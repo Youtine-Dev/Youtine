@@ -98,9 +98,11 @@
   transition: background 0.2s ease;
 }
 
-.submit:hover:not(:disabled) {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .submit:hover:not(:disabled) {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .submit:disabled {
@@ -127,9 +129,11 @@
   transition: background 0.2s ease;
 }
 
-.cta:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 /* 줄지 않는다 — 한글은 음절마다 줄바꿈 지점이라 flex 가 줄이면 360–390px 에서 '수/정'이
@@ -151,8 +155,10 @@
   cursor: pointer;
 }
 
-.ghost:hover:not(:disabled) {
-  background: var(--surface-container);
+@media (hover: hover) and (pointer: fine) {
+  .ghost:hover:not(:disabled) {
+    background: var(--surface-container);
+  }
 }
 
 /* --on-surface-variant 는 라이트에서 --primary 와 명도가 거의 같아 비활성이 티가 안 난다. */

@@ -31,9 +31,11 @@
     opacity 0.2s ease;
 }
 
-.back:hover {
-  background: var(--surface-container);
-  opacity: 0.8;
+@media (hover: hover) and (pointer: fine) {
+  .back:hover {
+    background: var(--surface-container);
+    opacity: 0.8;
+  }
 }
 
 .title {

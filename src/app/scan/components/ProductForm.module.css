@@ -117,9 +117,11 @@
   letter-spacing: var(--tracking-label-sm);
 }
 
-.camera:hover:not(:disabled) {
-  background: var(--primary);
-  color: var(--on-primary);
+@media (hover: hover) and (pointer: fine) {
+  .camera:hover:not(:disabled) {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
 }
 
 .camera:disabled {
@@ -183,9 +185,11 @@
     transform 0.15s ease;
 }
 
-.submit:hover:not(:disabled) {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .submit:hover:not(:disabled) {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .submit:active:not(:disabled) {

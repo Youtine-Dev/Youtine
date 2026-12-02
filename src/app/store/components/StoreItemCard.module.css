@@ -16,8 +16,10 @@
     transform 0.15s ease;
 }
 
-.card:hover {
-  box-shadow: var(--shadow-card-hover);
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
 }
 
 /* 누른 것에 답하는 움직임만 둔다 — 살짝 눌린다. */

@@ -70,9 +70,11 @@
   transition: transform 0.15s ease;
 }
 
-.pay:hover:not([aria-disabled="true"]) {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .pay:hover:not([aria-disabled="true"]) {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .pay:active:not([aria-disabled="true"]) {

@@ -37,9 +37,11 @@
   color: var(--on-surface-variant);
 }
 
-.iconButton:hover {
-  background: var(--surface-container);
-  color: var(--error);
+@media (hover: hover) and (pointer: fine) {
+  .iconButton:hover {
+    background: var(--surface-container);
+    color: var(--error);
+  }
 }
 
 .gone {
@@ -103,9 +105,11 @@
   transition: transform 0.15s ease;
 }
 
-.cta:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .cta:active {

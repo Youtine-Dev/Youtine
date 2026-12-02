@@ -72,7 +72,12 @@ export function ScanTabs({ active }: { active: ScanTab }) {
             }
             aria-current={current ? "page" : undefined}
           >
-            <Icon name={icon} filled={current} size="sm" />
+            <Icon
+              name={icon}
+              filled={current}
+              size="sm"
+              className={styles.icon}
+            />
             {label}
           </Link>
         );

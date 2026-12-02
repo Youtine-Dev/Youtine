@@ -217,9 +217,11 @@
   transition: background 0.2s ease;
 }
 
-.emptyCta:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .emptyCta:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

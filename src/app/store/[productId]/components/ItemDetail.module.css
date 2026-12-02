@@ -42,8 +42,10 @@
   font-weight: 700;
 }
 
-.brand:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover {
+    text-decoration: underline;
+  }
 }
 
 .name {
@@ -251,9 +253,11 @@
   color: var(--on-primary);
 }
 
-.primary:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .secondary {
@@ -261,12 +265,14 @@
   color: var(--on-secondary-container);
 }
 
-.secondary:hover {
-  background: color-mix(
-    in srgb,
-    var(--secondary) 24%,
-    var(--secondary-container)
-  );
+@media (hover: hover) and (pointer: fine) {
+  .secondary:hover {
+    background: color-mix(
+      in srgb,
+      var(--secondary) 24%,
+      var(--secondary-container)
+    );
+  }
 }
 
 .primary:active,

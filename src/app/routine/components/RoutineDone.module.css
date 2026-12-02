@@ -147,9 +147,11 @@
   font-weight: 600;
 }
 
-.cta:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .secondary {
@@ -164,6 +166,8 @@
   font-weight: 500;
 }
 
-.secondary:hover {
-  color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .secondary:hover {
+    color: var(--primary);
+  }
 }

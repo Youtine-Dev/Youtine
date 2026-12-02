@@ -11,8 +11,10 @@
   transition: background 0.2s ease;
 }
 
-.bell:hover {
-  background: var(--surface-container);
+@media (hover: hover) and (pointer: fine) {
+  .bell:hover {
+    background: var(--surface-container);
+  }
 }
 
 .bell:focus-visible {
@@ -133,8 +135,10 @@
   color: var(--on-surface-variant);
 }
 
-.close:hover {
-  background: var(--surface-container-high);
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: var(--surface-container-high);
+  }
 }
 
 /* ── 설정 줄 ── */
@@ -279,8 +283,10 @@
   transition: background 0.2s ease;
 }
 
-a.item:hover {
-  background: var(--surface-container-low);
+@media (hover: hover) and (pointer: fine) {
+  a.item:hover {
+    background: var(--surface-container-low);
+  }
 }
 
 a.item:focus-visible {
@@ -293,8 +299,10 @@ a.item:focus-visible {
   background: color-mix(in srgb, var(--accent-container) 45%, transparent);
 }
 
-a.unread:hover {
-  background: var(--accent-container);
+@media (hover: hover) and (pointer: fine) {
+  a.unread:hover {
+    background: var(--accent-container);
+  }
 }
 
 /* 종류 방울 — 고양이 그림의 색: 하늘 눈(루틴), 버터 머리띠(재구매), 세이지 모자(안내). */
@@ -389,8 +397,10 @@ a.unread:hover {
   font-weight: 600;
 }
 
-.textButton:hover {
-  background: var(--surface-container-low);
+@media (hover: hover) and (pointer: fine) {
+  .textButton:hover {
+    background: var(--surface-container-low);
+  }
 }
 
 @media (min-width: 768px) {

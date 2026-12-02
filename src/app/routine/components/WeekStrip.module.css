@@ -37,8 +37,10 @@
   transition: background 0.2s ease;
 }
 
-.more:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .more:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
+  }
 }
 
 .more:disabled {
@@ -152,8 +154,10 @@
   color: var(--on-surface-variant);
 }
 
-.close:hover {
-  background: var(--surface-container);
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: var(--surface-container);
+  }
 }
 
 .summary {

@@ -119,8 +119,10 @@
   pointer-events: auto;
 }
 
-.heroSkip:hover {
-  color: var(--secondary);
+@media (hover: hover) and (pointer: fine) {
+  .heroSkip:hover {
+    color: var(--secondary);
+  }
 }
 
 /* 한국 화장품명은 40~60자가 흔하다 — 2줄에서 자른다(전체 이름은 DOM 에 그대로 있다). */
@@ -186,9 +188,11 @@
     transform 0.15s ease;
 }
 
-.heroNext:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .heroNext:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .heroNext:active {

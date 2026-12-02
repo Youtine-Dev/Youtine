@@ -199,8 +199,10 @@
   cursor: pointer;
 }
 
-.name:hover {
-  background: var(--surface-container);
+@media (hover: hover) and (pointer: fine) {
+  .name:hover {
+    background: var(--surface-container);
+  }
 }
 
 .nameInput {

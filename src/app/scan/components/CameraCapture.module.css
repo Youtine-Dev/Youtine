@@ -20,6 +20,8 @@
   background: #000;
   color: rgb(255 255 255 / 92%);
   overflow-y: auto;
+  /* 끝까지 스크롤해도 뒤 화면이 따라 굴러가지 않게(배경 잠금과 별개로 iOS 고무줄 스크롤) */
+  overscroll-behavior: contain;
 }
 
 .bar {
@@ -43,8 +45,10 @@
   color: inherit;
 }
 
-.close:hover {
-  background: rgb(255 255 255 / 16%);
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: rgb(255 255 255 / 16%);
+  }
 }
 
 .stage {

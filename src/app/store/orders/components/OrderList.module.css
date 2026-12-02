@@ -51,9 +51,11 @@
   font-weight: 700;
 }
 
-.more:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .more:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 /* ── 지난 주문 ─────────────────────────────────────────────────── */
@@ -145,12 +147,14 @@
   color: var(--on-secondary-container);
 }
 
-.shelfAdd:hover:not([aria-disabled="true"]) {
-  background: color-mix(
-    in srgb,
-    var(--secondary) 24%,
-    var(--secondary-container)
-  );
+@media (hover: hover) and (pointer: fine) {
+  .shelfAdd:hover:not([aria-disabled="true"]) {
+    background: color-mix(
+      in srgb,
+      var(--secondary) 24%,
+      var(--secondary-container)
+    );
+  }
 }
 
 .shelfAdd[aria-disabled="true"] {

@@ -24,9 +24,11 @@ div.card {
   cursor: default;
 }
 
-button.card:hover {
-  box-shadow: var(--shadow-card-hover);
-  transform: translateY(-4px);
+@media (hover: hover) and (pointer: fine) {
+  button.card:hover {
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-4px);
+  }
 }
 
 .thumb {
@@ -192,6 +194,7 @@ button.card:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* 움직임을 끄는 규칙이라 hover 미디어로 감싸지 않는다 — 터치에서 hover 가 붙어도 해가 없다. */
   .card,
   button.card:hover {
     transition: none;
