@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { Icon } from "@/components/Icon";
+import { NotificationBell } from "@/components/Notifications/NotificationBell";
 import { YoutineIcon } from "@/components/YoutineIcon";
 import { load, remove, save } from "@/lib/storage/local";
 import { useStored } from "@/lib/storage/useStored";
@@ -157,7 +158,7 @@ function SettingsModal({ onClose }: { onClose: () => void }) {
 }
 
 /**
- * 홈·스캔·내 고민·루틴 상단 바 — 인사말(저장된 이름) + 설정(이름·화면 모드) 진입점.
+ * 홈·스캔·내 고민·루틴 상단 바 — 저장된 이름 + 알림함(종) + 설정(이름·화면 모드) 진입점.
  *
  * @param title 페이지 주제. 화면에는 안 보이는 h1 로만 쓴다 — 예전엔 인사말이 네 페이지
  *   공통 h1 이라 스크린리더 제목 목록이 전부 "안녕하세요"였다(3라운드 I14).
@@ -189,9 +190,10 @@ export function TopAppBar({
           {trimmed && <p className={styles.title}>{trimmed}님</p>}
         </div>
 
-        {/* [화면 전용] · 설정(톱니). 설정은 원래 자리(맨 끝)를 지킨다 — 익숙한 위치를 옮기지 않는다. */}
+        {/* [화면 전용] · 알림(종) · 설정(톱니). 설정은 원래 자리(맨 끝)를 지킨다 — 익숙한 위치를 옮기지 않는다. */}
         <div className={styles.actions}>
           {actions}
+          <NotificationBell />
           <button
             type="button"
             className={styles.gear}

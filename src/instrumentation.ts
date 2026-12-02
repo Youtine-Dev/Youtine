@@ -8,7 +8,7 @@
  */
 
 /** 코드가 기대하는 마지막 마이그레이션. `db/migrations/` 에 파일을 추가하면 같이 올린다. */
-const EXPECTED_SCHEMA_VERSION = "011";
+const EXPECTED_SCHEMA_VERSION = "012";
 
 export function register() {
   /*
@@ -26,6 +26,16 @@ export function register() {
       .catch((error: unknown) => {
         // 앱 기동은 막지 않는다. DB 가 아직 안 떴을 수 있다 — 실제 요청에서 다시 드러난다.
         console.warn("[schema] 스키마 버전을 확인하지 못했습니다:", error);
+      });
+
+    /*
+     * 알림 스케줄러(1분 주기 — 루틴 시각·재구매). 위 주석대로 빌드 중엔 register 가 안 불려 돌지 않는다.
+     * 기본은 프로덕션만(`serverEnv.notifyScheduler` — 운영 DB 에 붙은 dev 와의 경쟁 방지).
+     */
+    void import("@/lib/notify/scheduler")
+      .then(({ startNotifyScheduler }) => startNotifyScheduler())
+      .catch((error: unknown) => {
+        console.warn("[notify] 알림 스케줄러를 시작하지 못했습니다:", error);
       });
   }
 }
