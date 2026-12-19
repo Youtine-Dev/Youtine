@@ -6,6 +6,8 @@
  * 다른 기기에서 이어서 하기를 지원하지도 않으므로 옮길 이유가 없다.
  */
 
+import type { Medication } from "@/api/meds";
+
 import { load, remove, save } from "./local";
 
 /** `useStored` 로 같은 값을 구독하는 화면이 있어 키를 노출한다. */
@@ -27,6 +29,12 @@ export type RunStart = {
    * 완료 화면을 새로고침해도 '시작 표시 없음'의 수동 기록(전 단계 완료)이 뜨지 않게 하려는 것.
    */
   consumed?: boolean;
+  /**
+   * 이 수행에 끼운 바르는 약 — 첫 단계에서 찍는다. 단계 번호는 약을 끼운 목록 기준이라, 수행 도중
+   * 약 목록이 바뀌면(실패 뒤 재시도 성공·다른 탭에서 수정·자정) 같은 번호가 다른 단계를 가리켰다(P4 검토 확정).
+   * 단계마다 라우트가 바뀌어 메모리로는 못 넘긴다.
+   */
+  meds?: Medication[];
 };
 
 /**
@@ -43,6 +51,30 @@ export function liveRunStart(
   if (!start || start.consumed) return null;
   const at = Date.parse(start.startedAt);
   return Number.isFinite(at) && now - at < RUN_START_TTL_MS ? start : null;
+}
+
+/**
+ * 지금 진행 중인 수행: 시작 표시가 살아 있고, 그 루틴이 아직 있고, 시작 뒤 완료 기록이 없다.
+ * 카드 '완료'로 끝낸 수행은 시작 표시를 지우지 않으므로 기록으로 판정한다(m14).
+ * 홈 '이어서 하기'와 루틴 탭 미니 플레이어가 같이 쓴다. 둘이 다르게 판정하면 한쪽만 '진행 중'이 된다.
+ * `step` 은 저장된 값 그대로다(범위 확인은 단계 목록을 아는 쪽이 한다).
+ */
+export function activeRun<R extends { id: string }>(
+  runStart: RunStart | null,
+  routines: readonly R[],
+  runs: readonly { routineId: string; finishedAt: string }[],
+  now: number = Date.now(),
+): { routine: R; step: number } | null {
+  const start = liveRunStart(runStart, now);
+  // 시작 표시가 가리키는 루틴이 재생성으로 사라졌을 수 있다. 그때는 진행 중이 아니다.
+  const routine = start && routines.find((r) => r.id === start.routineId);
+  if (!start || !routine) return null;
+  const startedAt = Date.parse(start.startedAt);
+  const finished = runs.some(
+    (run) =>
+      run.routineId === routine.id && Date.parse(run.finishedAt) >= startedAt,
+  );
+  return finished ? null : { routine, step: start.step ?? 1 };
 }
 
 /** 같은 날인가 — 기록은 ISO 문자열이라 기기 로컬 시간대로 비교한다. */
@@ -71,6 +103,17 @@ function persist(start: RunStart): void {
   }
 }
 
+/** 이 수행에 고정된 약 목록. 시작 표시가 없거나 옛 표시면 undefined — 그때는 지금 목록을 쓴다. */
+export function frozenRunMeds(
+  start: RunStart | null,
+  routineId: string,
+): Medication[] | undefined {
+  const live = liveRunStart(start);
+  return live?.routineId === routineId && Array.isArray(live.meds)
+    ? live.meds
+    : undefined;
+}
+
 /**
  * 지금 연 단계를 기록한다. 시작 표시는 **첫 단계에서만** 새로 만든다 —
  * 중간 단계로 바로 들어온 경우 시작 시각을 지어내지 않는다(완료 화면이 따로 묻는다, m24③).
@@ -78,10 +121,16 @@ function persist(start: RunStart): void {
  * 같은 루틴이 이미 진행 중이면 시작 시각을 유지한다(단계를 앞뒤로 오갈 수 있다).
  * 만료된 표시는 없는 것으로 보고 새로 시작한다 — 며칠 전 시각이 기록에 남지 않게(m14).
  */
-export function markRunStep(routineId: string, step: number): void {
+export function markRunStep(
+  routineId: string,
+  step: number,
+  /** 첫 단계에서만 넘긴다 — 1단계에 (다시) 서면 그 수행의 약 목록을 새로 찍는다. */
+  meds?: Medication[],
+): void {
   const live = liveFor(routineId);
   if (live) {
-    if (live.step !== step) persist({ ...live, step });
+    if (step === 1 && meds) persist({ ...live, step, meds });
+    else if (live.step !== step) persist({ ...live, step });
     return;
   }
   if (step !== 1) {
@@ -95,6 +144,7 @@ export function markRunStep(routineId: string, step: number): void {
     startedAt: new Date().toISOString(),
     step,
     skippedStepIds: [],
+    ...(meds && { meds }),
   });
 }
 

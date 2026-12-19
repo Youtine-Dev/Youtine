@@ -27,7 +27,7 @@ export function StepActions({
     <div className={styles.bar}>
       <div className={styles.inner}>
         <Link href={nextHref} className={styles.primary} onClick={onNext}>
-          <span>{nextLabel ? `다음: ${nextLabel}` : "루틴 완료하기"}</span>
+          <span>{nextLabel ? `다음: ${nextLabel}` : "루틴 마치기"}</span>
           <Icon name={nextLabel ? "arrow_forward" : "check"} />
         </Link>
 

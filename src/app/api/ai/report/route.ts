@@ -359,16 +359,21 @@ export async function POST(request: Request) {
 
     const parsed = parseJsonObject(raw) as Record<string, unknown>;
 
-    // 네 배열 중 하나라도 있으면 계약을 지킨 응답으로 본다. 전부 없으면 형식 실패다.
-    const hasAny = [
-      "skin_type_cautions",
-      "conflicts",
-      "synergies",
-      "suggestions",
-    ].some((key) => Array.isArray(parsed[key]));
-    if (!hasAny) {
+    /*
+     * 조합 분석의 본체인 conflicts·synergies 가 둘 다 배열이어야 계약을 지킨 응답으로 본다(규칙 2:
+     * 없으면 빈 배열). 네 배열 중 하나만 있어도 통과시키던 때는 skin_type_cautions 하나만 온 깨진
+     * 응답이 빈 리포트로 캐시됐다. 레티놀 크림 + 비타민C 세럼 선반에서 실제로 났고(2026-12-19 QA),
+     * 지문이 같아 분석하기 버튼도 다시 뜨지 않았다. 실패로 돌려야 캐시되지 않고 다시 누를 수 있다.
+     */
+    const complete = ["conflicts", "synergies"].every((key) =>
+      Array.isArray(parsed[key]),
+    );
+    if (!complete) {
       // AI 응답 원문은 응답 본문이 아니라 로그로만 남긴다.
-      console.error("[api/ai/report] 출력 배열 없음:", raw.slice(0, 500));
+      console.error(
+        "[api/ai/report] conflicts·synergies 배열 없음:",
+        raw.slice(0, 500),
+      );
       return Response.json(
         { message: "AI 응답 형식이 올바르지 않습니다." },
         { status: 502 },

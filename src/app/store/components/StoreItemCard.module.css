@@ -1,0 +1,101 @@
+.cell {
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 8px 8px 14px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-card);
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+/* 누른 것에 답하는 움직임만 둔다 — 살짝 눌린다. */
+.card:active {
+  transform: scale(0.98);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 6px;
+}
+
+.brand {
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.name {
+  margin-bottom: 4px;
+  color: var(--on-surface);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  /* 두 줄로 잘라 카드 높이를 맞춘다 */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* 가격 줄을 카드 바닥에 — 이름이 한 줄인 카드와 두 줄인 카드가 한 행에서 가격 높이가 같다.
+   이름에 flex:1 을 주면 line-clamp 상자가 늘어나 셋째 줄이 비친다. */
+.price {
+  margin-top: auto;
+}
+
+/*
+ * '내 고민 성분' 칸: 든 성분(primary), 주의 성분(accent). 두 줄까지(폰 카드 164px 에서 한 줄이면
+ * "○○ · ○○ 포함"의 '포함'이 잘렸다. 실측).
+ */
+.note,
+.warn {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 4px;
+  font: var(--text-label-sm);
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.note {
+  color: var(--primary);
+}
+
+.warn {
+  margin-top: 0;
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card:active {
+    transition: none;
+    transform: none;
+  }
+}

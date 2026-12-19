@@ -5,10 +5,10 @@ import { AppShell } from "@/components/AppShell/AppShell";
 import "./globals.css";
 import { MigrateLocalData } from "./MigrateLocalData";
 
-// 서비스명 "유틴"(youtine) — 사용자 결정 2026-08-20. 아이콘은 src/app/icon.svg (파일 컨벤션).
+// 서비스명 "유틴"(youtine) — 사용자 결정 2026-08-20. 아이콘은 src/app/icon.png·apple-icon.png (파일 컨벤션, 고양이 '유틴').
 const SITE_NAME = "유틴";
 const SITE_DESCRIPTION =
-  "제품 등록부터 AI 루틴 생성·수행 기록까지 — 나만의 스킨케어 루틴, 유틴(youtine)";
+  "제품 등록부터 AI 루틴 생성·수행 기록까지, 나만의 스킨케어 루틴 유틴(youtine)";
 
 export const metadata: Metadata = {
   title: {
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 /** 각 스킴의 `--surface` — globals.css 의 라이트/다크 값과 반드시 같게 유지한다(manifest.ts 도). */
-const SURFACE = { light: "#f8f9fa", dark: "#101415" } as const;
+const SURFACE = { light: "#f2f2f7", dark: "#000000" } as const;
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -83,7 +83,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
 
         {/*
-          Material Symbols — 아이콘. @/components/Icon 이 이 폰트를 쓴다.
+          Material Symbols Rounded: 아이콘. @/components/Icon 이 이 폰트를 쓴다.
+          둥근 끝이라 SF Symbols 와 가깝다(웹에는 SF Symbols 를 쓸 수 없다, web-build.md › Limits). 2026-12-19 Outlined 에서 바꿈.
           아이콘 폰트라 next/font/google 목록에 없어서 CDN으로 불러온다.
           display=block: swap 이면 폰트 로딩 동안 "notifications_active" 같은
           리거처 원문이 그대로 노출된다. 아이콘은 잠깐 비는 편이 낫다.
@@ -102,7 +103,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* eslint-disable-next-line @next/next/google-font-display, @next/next/no-page-custom-font -- 위 주석 참고. no-page-custom-font 는 App Router 루트 레이아웃에는 해당하지 않는다 */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block"
+        />
+        {/* 손글씨 Gaegu(OFL) — 고양이 '유틴'의 말풍선 전용(--font-hand). 늦게 와도 본문 폰트로 먼저 그린다(swap). */}
+        {/* eslint-disable-next-line @next/next/no-page-custom-font -- 루트 레이아웃이라 해당 없음(위와 같음) */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap"
         />
       </head>
       <body>

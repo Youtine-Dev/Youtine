@@ -1,0 +1,424 @@
+/* 홈 캐릭터 '유틴'. 움직임은 전부 transform 계열이라 레이아웃을 다시 계산하지 않는다(60fps).
+   계층마다 다른 속성을 써서 겹쳐도 서로 덮지 않는다:
+   둥실 translate · 흔들림 rotate · 숨쉬기 scale · 화남 진동 translate+rotate(개별 속성)
+   · 터치 눌림 transform(Web Animations API, YoutineCat.tsx). */
+
+/* 고양이가 카드 폭을 가득 채운 정사각형, 그 아래 이름·말풍선(사용자 요청 2026-11-18).
+   넓은 화면(768↑ 전폭 카드)에서 1,000px 짜리 고양이가 되지 않게 상한을 둔다. */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 이름·한마디·버튼 칸. 폰은 고양이 아래, 넓은 화면은 고양이 오른쪽(2026-12-19 홈 개편). */
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .card {
+    display: grid;
+    grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 32px;
+  }
+
+  .side .text {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* 고양이 + 그 위에 겹친 말풍선의 정사각 무대. 크기 기준(cqi)도 여기다. */
+.stage {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 1;
+}
+
+.cat {
+  /* 단계별 기운 — 더러울수록 느리고 낮게 뜬다(data-level 0–4).
+     움직임 크기는 고양이 크기 비례(cqi) — px 로 두면 큰 고양이에서 떨림·둥실이 안 보인다. */
+  --idle-s: 3.2s;
+  --float: -4cqi;
+
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-xl);
+  background: transparent;
+  cursor: pointer;
+  /* 연타가 확대(더블탭 줌)로 먹히지 않게 */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  /* 단계를 알기 전(서버 렌더·기록 로딩)엔 숨겼다가 맞는 그림으로 나타난다 */
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.cat[data-level="1"] {
+  --idle-s: 3.65s;
+  --float: -3.25cqi;
+}
+
+.cat[data-level="2"] {
+  --idle-s: 4.1s;
+  --float: -2.5cqi;
+}
+
+.cat[data-level="3"] {
+  --idle-s: 4.55s;
+  --float: -1.75cqi;
+}
+
+.cat[data-level="4"] {
+  --idle-s: 5s;
+  --float: -1cqi;
+}
+
+.shown {
+  opacity: 1;
+}
+
+/* 자기 눌림(납작→튀어 오름)이 있다 — 전역 누름 반응(globals.css)과 겹치면 두 번 줄어든다 */
+.cat:active {
+  scale: none;
+}
+
+.cat:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.float,
+.sway,
+.breathe,
+.body {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.float {
+  position: absolute;
+  inset: 0 0 4%;
+  animation: float var(--idle-s) ease-in-out infinite;
+}
+
+.sway {
+  transform-origin: 50% 100%;
+  animation: sway calc(var(--idle-s) * 2) ease-in-out infinite;
+}
+
+.breathe {
+  transform-origin: 50% 100%;
+  animation: breathe calc(var(--idle-s) * 0.75) ease-in-out infinite;
+}
+
+.body {
+  position: relative;
+  /* 눌림(납작→튀어 오름)이 바닥을 기준으로 일어나게 */
+  transform-origin: 50% 100%;
+}
+
+/* 상태별 그림 7장을 겹쳐 두고 투명도만 넘긴다 — 바뀔 때 로딩 깜빡임이 없다 */
+.frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  /* 들어오는 그림과 나가는 그림이 같은 시간·선형이어야 겹쳐 보이지 않는다(합이 늘 1).
+     예전엔 단계 0.9초·화남 0.15초로 나눠 화날 때 두 그림이 0.9초 동안 겹쳤다. */
+  transition: opacity 0.25s linear;
+}
+
+.active {
+  opacity: 1;
+}
+
+.shake {
+  animation: shake 0.32s linear infinite;
+}
+
+.heart {
+  --hx: 0cqi;
+
+  position: absolute;
+  /* 떠오르다 말풍선 뒤로 숨지 않게 */
+  z-index: 2;
+  top: 14%;
+  left: 50%;
+  margin-left: -0.5em;
+  /* 애정 = accent(분홍 귀). 경고색(--error)을 쓰면 하트가 '오류'처럼 읽힌다. */
+  color: var(--accent);
+  font-size: 12cqi;
+  pointer-events: none;
+  animation: heart 0.9s ease-out forwards;
+}
+
+/* 아이콘 폰트 CSS 의 font-size: 24px 가 모듈보다 늦게 와 이긴다 — 명시도를 올려 고양이 크기를 따른다 */
+.heart > span {
+  font-size: inherit;
+}
+
+.heart[data-slot="0"] {
+  --hx: -20cqi;
+}
+
+.heart[data-slot="1"] {
+  --hx: 15cqi;
+}
+
+.heart[data-slot="2"] {
+  --hx: -6cqi;
+}
+
+.heart[data-slot="3"] {
+  --hx: 24cqi;
+}
+
+.heart[data-slot="4"] {
+  --hx: 4cqi;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+/* 이름 — 누르면 입력칸이 된다. 터치 타깃 44px. */
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--primary);
+  font: var(--text-headline-md);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .name:hover {
+    background: var(--surface-container);
+  }
+}
+
+.nameInput {
+  width: 12ch;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  font: var(--text-headline-md);
+  text-align: center;
+}
+
+/* 저장된 이름을 읽기 전 — 버튼과 같은 높이로 자리만 잡는다 */
+.namePlaceholder {
+  display: block;
+  height: 44px;
+}
+
+/* 말풍선 — 터치하면 고양이 머리 위에 톡 튀어나왔다 사라진다. 꼬리가 고양이(아래)를 가리킨다.
+   터치는 통과시켜 말풍선 자리를 눌러도 쓰다듬기가 된다. */
+.bubble {
+  position: absolute;
+  top: 2%;
+  left: 50%;
+  z-index: 1;
+  width: max-content;
+  max-width: 88%;
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  /* 고양이의 목소리 — 손글씨(--font-hand). Gaegu 는 같은 크기에서 작아 보여 한 단계 키운다. */
+  font: 700 clamp(19px, 5.2cqi, 24px) / 1.3 var(--font-hand);
+  text-align: center;
+  word-break: keep-all;
+  /* 320px 처럼 풍선이 아주 좁으면 7자 어절이 풍선 밖으로 넘친다 — 그때만 어절 안에서 끊는다 */
+  overflow-wrap: anywhere;
+  /* 그림 위에 떠 있어 카드와 같은 그림자로 떼어 낸다 */
+  box-shadow: var(--shadow-card);
+  pointer-events: none;
+  opacity: 0;
+  /* 꼬리 끝을 기준으로 작았다 커진다 — 고양이가 말을 '내뱉는' 느낌 */
+  transform: translateX(-50%) scale(0.8);
+  transform-origin: 50% calc(100% + 5px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bubbleShown {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* 화면에는 안 보이고 스크린리더만 읽는다 — 터치했을 때의 대사(StepTimer 와 같은 규칙) */
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bubble::before {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.sub {
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+@keyframes float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 var(--float);
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    rotate: -1.6deg;
+  }
+
+  50% {
+    rotate: 1.6deg;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+
+  50% {
+    scale: 1.025 0.975;
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  25% {
+    translate: -1.6cqi 0;
+    rotate: -2.5deg;
+  }
+
+  50% {
+    translate: 1.2cqi 0;
+    rotate: 2deg;
+  }
+
+  75% {
+    translate: -0.8cqi 0;
+    rotate: -1.5deg;
+  }
+}
+
+@keyframes heart {
+  0% {
+    opacity: 0;
+    transform: translate(var(--hx), 0) scale(0.5);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translate(var(--hx), -5cqi) scale(1.1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--hx) * 1.3), -26cqi) scale(0.9);
+  }
+}
+
+@keyframes heart-fade {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--hx), -10cqi);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translate(var(--hx), -10cqi);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float,
+  .sway,
+  .breathe,
+  .shake {
+    animation: none;
+  }
+
+  /* 튀어나오기만 끄고 나타났다 사라지는 건 남긴다 */
+  .bubble {
+    transform: translateX(-50%);
+    transition: opacity 0.3s ease;
+  }
+
+  /*
+   * 움직임만 끈다. 하트까지 없애면 1~5번째 터치에 아무 반응이 없다가 6번째에 갑자기 화낸다.
+   * 길이에 !important 가 필요하다: 전역 움직임 줄이기 규칙(0.01ms !important)이 페이드를 지운다.
+   */
+  .heart {
+    animation-name: heart-fade;
+    animation-duration: 0.6s !important;
+  }
+}

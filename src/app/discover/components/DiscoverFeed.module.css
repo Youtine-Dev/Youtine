@@ -1,0 +1,293 @@
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.heading {
+  font: var(--text-title2);
+  letter-spacing: -0.01em;
+  color: var(--label);
+}
+
+.headRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.headHint {
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+/* 가로로 넘기는 칸(App Store 투데이·Music 둘러보기와 같은 문법). 넘침은 칸 안에서만. */
+.eventRail,
+.shelf {
+  display: flex;
+  gap: 14px;
+  margin: 12px calc(-1 * var(--page-inline)) 0;
+  padding: 2px var(--page-inline) 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--page-inline);
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.eventRail::-webkit-scrollbar,
+.shelf::-webkit-scrollbar {
+  display: none;
+}
+
+.eventItem {
+  flex: 0 0 min(86%, 380px);
+  scroll-snap-align: start;
+}
+
+.event {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 196px;
+  height: 100%;
+  padding: 20px;
+  border-radius: var(--radius-xl);
+  background: var(--promo-gradient);
+  color: #ffffff;
+}
+
+.eventKicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 13px/18px var(--font-sans);
+  opacity: 0.92;
+}
+
+.eventHeadline {
+  font: var(--text-title2);
+  letter-spacing: -0.01em;
+}
+
+.eventBy {
+  font: var(--text-subhead);
+  opacity: 0.92;
+}
+
+.eventPerks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.perk {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  /* 홈 이벤트 배너와 같은 --promo-gradient 위라 같은 값(흰 20%는 흰 글자 3.60, 검정 18%는 5.07 이상) */
+  background: rgb(0 0 0 / 18%);
+  font: 600 13px/18px var(--font-sans);
+}
+
+.eventUntil {
+  font: var(--text-footnote);
+  opacity: 0.9;
+}
+
+/* 크리에이터 칸: 정사각 커버 + 첫 글자 동그라미 */
+.tile {
+  flex: 0 0 clamp(148px, 40vw, 176px);
+  scroll-snap-align: start;
+}
+
+.tileLink {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.coverWrap {
+  position: relative;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.cover {
+  border-radius: var(--radius-lg);
+}
+
+.avatar {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--bg-cell);
+  border-radius: var(--radius-full);
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: 700 16px/1 var(--font-sans);
+}
+
+.tileTitle {
+  overflow: hidden;
+  color: var(--label);
+  font: var(--text-headline);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tileSub {
+  overflow: hidden;
+  color: var(--label-2);
+  font: var(--text-footnote);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 고민 칩: 하나만 고르는 필터(segmented-controls.md 의 '같은 무게의 선택지'를 칩 줄로) */
+.chips {
+  display: flex;
+  gap: 8px;
+  margin: 12px calc(-1 * var(--page-inline)) 12px;
+  padding: 0 var(--page-inline);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  background: var(--bg-cell);
+  color: var(--label);
+  font: 500 15px/20px var(--font-sans);
+  position: relative;
+}
+
+.chip::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.chipOn {
+  background: var(--label);
+  color: var(--bg-cell);
+  font-weight: 600;
+}
+
+/* 그룹 목록(lists-and-tables.md): 셀 하나에 썸네일·제목·보조 글·꺾쇠 */
+.list {
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--bg-cell);
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 8px 14px 8px 12px;
+}
+
+.list li + li .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 80px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--fill-4);
+  }
+}
+
+.rowCover {
+  border-radius: 12px;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rowTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--label);
+  font: var(--text-headline);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rowBadge {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: var(--points-soft);
+  color: var(--points);
+  font: 700 11px/16px var(--font-sans);
+}
+
+.rowSub {
+  overflow: hidden;
+  color: var(--label-2);
+  font: var(--text-footnote);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--label-3);
+  font-size: 20px;
+}
+
+.empty {
+  padding: 20px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-cell);
+  color: var(--label-2);
+  font: var(--text-subhead);
+  text-align: center;
+}
+
+.codeCard {
+  padding: 18px 20px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-cell);
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--label-2);
+  font: var(--text-footnote);
+  text-align: center;
+}

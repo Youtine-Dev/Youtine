@@ -1,0 +1,45 @@
+/* 상단바 아이콘 버튼 — 종·설정(TopAppBar .gear)과 같은 모양: 10 + 24 + 10 = 44px 터치 타깃. */
+.button {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 10px;
+  border-radius: var(--radius-full);
+  color: var(--on-surface-variant);
+  transition: background 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--surface-container);
+  }
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* 종 배지(NotificationBell .badge)와 같은 모양 — 상단바에 배지 두 종류가 섞이지 않게. */
+.badge {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 11px/16px var(--font-sans);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

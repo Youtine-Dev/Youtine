@@ -10,12 +10,6 @@
   gap: 24px;
 }
 
-.intro {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .heading {
   font: var(--text-headline-md);
   color: var(--on-surface);
@@ -110,6 +104,60 @@
   font-size: 14px;
 }
 
+/* 한 줄 안내가 남는 폭을 차지하고 ⓘ 는 오른쪽 끝에 붙는다. */
+.replaceText {
+  flex: 1;
+}
+
+/* 같이 들어갈 피부 타입·고민 요약 — '내 고민'의 고민 알약과 같은 버터색이라 같은 값임이 보인다.
+   여기서는 고치지 않는다(두 곳에서 고치면 갈라진다) — 링크만 둔다. */
+.traits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 4px 4px 16px;
+  border-radius: var(--radius-md);
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font: var(--text-body-md);
+  font-size: 14px;
+}
+
+.traitsIcon {
+  flex-shrink: 0;
+}
+
+.traitsText {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+/* 터치 타깃 44px — 줄 높이가 낮아도 링크 자리는 줄지 않는다. */
+.traitsLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .traitsLink:hover {
+    background: var(--surface-container-lowest);
+    color: var(--on-surface);
+  }
+}
+
+.traitsLink:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 /* ── 제출 ───────────────────────────────────────────────────────── */
 
 .submit,
@@ -132,10 +180,12 @@
     transform 0.2s ease;
 }
 
-.submit:hover,
-.cta:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .submit:hover,
+  .cta:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .submit:active,
@@ -322,8 +372,10 @@
   transition: color 0.2s ease;
 }
 
-.again:hover {
-  color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .again:hover {
+    color: var(--primary);
+  }
 }
 
 @media (min-width: 768px) {

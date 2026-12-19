@@ -97,10 +97,6 @@
   line-height: 20px;
 }
 
-.heroIntro .duration {
-  font-size: 14px;
-}
-
 /* 히어로 상단 오른쪽 '건너뛰기'(r4 m26). 제목 묶음이 탭을 끊으므로 이것만 다시 받는다.
    사진 위·아래 어디서나 읽히도록 이전 버튼과 같은 반투명 면을 깐다. */
 .heroSkip {
@@ -123,8 +119,10 @@
   pointer-events: auto;
 }
 
-.heroSkip:hover {
-  color: var(--secondary);
+@media (hover: hover) and (pointer: fine) {
+  .heroSkip:hover {
+    color: var(--secondary);
+  }
 }
 
 /* 한국 화장품명은 40~60자가 흔하다 — 2줄에서 자른다(전체 이름은 DOM 에 그대로 있다). */
@@ -143,10 +141,6 @@
 /* 스크림 위에서는 항상 밝은 글자(카메라 오버레이와 같은 예외 근거). */
 .photoWithImg .heroTitle {
   color: rgb(255 255 255 / 96%);
-}
-
-.photoWithImg .duration {
-  color: rgb(255 255 255 / 78%);
 }
 
 /* 히어로 하단 — 이전(작게) + 다음(크게). 스크롤로 히어로가 사라지면 고정 바가 이어받는다.
@@ -194,9 +188,11 @@
     transform 0.15s ease;
 }
 
-.heroNext:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .heroNext:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .heroNext:active {
@@ -232,12 +228,6 @@
   font-weight: 600;
   line-height: 16px;
   letter-spacing: var(--tracking-label-sm);
-}
-
-.duration {
-  font: var(--text-label-sm);
-  letter-spacing: var(--tracking-label-sm);
-  color: var(--on-surface-variant);
 }
 
 .description {
@@ -287,6 +277,53 @@
   font: var(--text-body-md);
   font-weight: 500;
   color: var(--on-surface);
+}
+
+/* 바르는 약 단계 — 팁(버터)·주의(빨강)와 갈리게 하늘색(tertiary). 지침은 사용자가 적은 줄바꿈 그대로. */
+.med {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+}
+
+.medText {
+  font: var(--text-body-lg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.medNotice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--text-body-md);
+  font-weight: 600;
+}
+
+.medLoadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--radius);
+  background: var(--error-container);
+  color: var(--on-error-container);
+  font: var(--text-body-md);
+}
+
+.medLoadError button {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 /* ── 루틴/단계를 못 찾은 경우 ─────────────────────────────────────

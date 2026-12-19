@@ -35,8 +35,10 @@
   text-align: center;
 }
 
-.addCard:hover {
-  background: color-mix(in srgb, var(--surface-variant) 40%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .addCard:hover {
+    background: color-mix(in srgb, var(--surface-variant) 40%, transparent);
+  }
 }
 
 .addIcon {

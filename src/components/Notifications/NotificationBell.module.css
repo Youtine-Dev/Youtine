@@ -1,0 +1,416 @@
+/* ── 상단바 종 ──────────────────────────────────────────────────────
+   TopAppBar 의 .gear 와 같은 44px 원형 버튼(10 + 24 + 10). */
+.bell {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 10px;
+  border-radius: var(--radius-full);
+  color: var(--on-surface-variant);
+  transition: background 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bell:hover {
+    background: var(--surface-container);
+  }
+}
+
+.bell:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.glyph {
+  display: grid;
+  transform-origin: 50% 10%;
+}
+
+.ring {
+  animation: ring 0.9s ease-in-out 1;
+}
+
+/* 새 알림이 왔을 때만 한 번 — 고양이 방울처럼 짤랑. */
+@keyframes ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(16deg);
+  }
+  35% {
+    transform: rotate(-13deg);
+  }
+  55% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(-4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation: none;
+  }
+}
+
+/* 안 읽은 수 — 애정·배지 전용 accent. 바탕색 테두리로 종에서 떼어 스티커처럼 보이게. */
+.badge {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 11px/16px var(--font-sans);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 알림함 시트 ────────────────────────────────────────────────────
+   모바일은 아래에서 올라오는 시트(엄지가 닿는 곳), 768px 부터는 가운데 카드. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: color-mix(in srgb, var(--scrim) 72%, transparent);
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 480px;
+  max-height: min(85dvh, 720px);
+  padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  animation: rise 0.24s ease-out;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}
+
+.sheetBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheetTitle {
+  font: var(--text-headline-md);
+  color: var(--primary);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border-radius: var(--radius-full);
+  color: var(--on-surface-variant);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: var(--surface-container-high);
+  }
+}
+
+/* ── 설정 줄 ── */
+.prefs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 8px 12px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-container-low);
+}
+
+.prefsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.prefsTexts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.prefsLabel {
+  font: var(--text-body-md);
+  font-weight: 600;
+}
+
+.prefsHint,
+.note {
+  font: 400 13px/18px var(--font-sans);
+  color: var(--on-surface-variant);
+}
+
+.note {
+  padding-right: 8px;
+}
+
+/* 안내 + ⓘ. ⓘ 의 음수 여백(-12px)을 메워 문구에 붙지 않게 */
+.noteRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* 스위치 — 버튼 자체는 44px 터치 타깃, 그 안에 52×32 트랙. */
+.switch {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  min-width: 64px;
+  min-height: 44px;
+  border-radius: var(--radius-full);
+}
+
+.switch:disabled {
+  opacity: 0.6;
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.track {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-full);
+  background: var(--surface-container-highest);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--outline);
+  transform: translateY(-50%);
+  transition:
+    left 0.2s ease,
+    width 0.2s ease,
+    height 0.2s ease,
+    background 0.2s ease;
+}
+
+.switch[aria-checked="true"] .track {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.switch[aria-checked="true"] .thumb {
+  left: 22px;
+  width: 24px;
+  height: 24px;
+  background: var(--on-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .thumb {
+    transition: none;
+  }
+}
+
+/* ── 목록 ── */
+.listArea {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -8px;
+  padding: 0 8px;
+  overflow-y: auto;
+  /* 목록 끝에서 당겨도 뒤 화면이 끌려오지 않게 */
+  overscroll-behavior: contain;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  color: inherit;
+  transition: background 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.item:hover {
+    background: var(--surface-container-low);
+  }
+}
+
+a.item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* 새 알림 — 애정색을 아주 옅게 깔아 "아직 안 본 것"만 따뜻해 보이게. */
+.unread {
+  background: color-mix(in srgb, var(--accent-container) 45%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.unread:hover {
+    background: var(--accent-container);
+  }
+}
+
+/* 종류 방울 — 고양이 그림의 색: 하늘 눈(루틴), 버터 머리띠(재구매), 세이지 모자(안내). */
+.kind {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+}
+
+.routine {
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+}
+
+.refill {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+/* -fixed 토큰은 다크에서도 밝아 이 방울만 튄다 — 다크에서 같이 가라앉는 surface 쌍을 쓴다. */
+.info {
+  background: var(--surface-container-high);
+  color: var(--primary);
+}
+
+.texts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.itemTitle {
+  font: var(--text-body-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.itemBody {
+  font: 400 14px/20px var(--font-sans);
+  color: var(--on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  padding-top: 2px;
+  font: 400 12px/16px var(--font-sans);
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 16px 32px;
+  text-align: center;
+}
+
+.emptyTitle {
+  font: var(--text-body-lg);
+  font-weight: 600;
+}
+
+.emptyText {
+  max-width: 28ch;
+  font: 400 14px/20px var(--font-sans);
+  color: var(--on-surface-variant);
+}
+
+.textButton {
+  align-self: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-full);
+  color: var(--primary);
+  font: var(--text-body-md);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .textButton:hover {
+    background: var(--surface-container-low);
+  }
+}
+
+@media (min-width: 768px) {
+  .overlay {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .sheet {
+    padding-bottom: 24px;
+    border-radius: var(--radius-xl);
+  }
+}

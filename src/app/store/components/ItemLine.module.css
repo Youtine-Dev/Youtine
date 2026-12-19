@@ -1,0 +1,66 @@
+.line {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+}
+
+.link {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  border-radius: var(--radius-md);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.brand {
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+  font-weight: 500;
+}
+
+.name {
+  color: var(--on-surface);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover .name {
+    text-decoration: underline;
+  }
+}
+
+.meta {
+  margin-top: 2px;
+  color: var(--on-surface-variant);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 아래 칸은 사진 열(64px + 간격 12px)을 건너 글자 열과 맞춘다 */
+.extra {
+  display: flex;
+  margin-left: 76px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

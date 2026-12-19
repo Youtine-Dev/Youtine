@@ -1,8 +1,8 @@
+/* 제목 + ⓘ(작동 방식) */
 .header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 4px;
   margin-bottom: 24px;
 }
 
@@ -39,8 +39,10 @@
   transition: background 0.2s ease;
 }
 
-.item:hover {
-  background: var(--surface-container);
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    background: var(--surface-container);
+  }
 }
 
 .itemIcon {

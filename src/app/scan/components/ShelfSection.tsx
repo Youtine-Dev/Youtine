@@ -10,6 +10,7 @@ import { useProducts } from "@/lib/data";
 import { realWarnings } from "@/lib/warnings";
 import type { Product } from "@/types/skincare";
 
+import { useShelfUsage } from "../hooks/useShelfUsage";
 import { PopularProductModal } from "./PopularProductModal";
 import { ProductCard } from "./ProductCard";
 import styles from "./ShelfSection.module.css";
@@ -36,6 +37,8 @@ export function ShelfSection({
   const { ready, value: products, error, errorMessage, retry } = useProducts();
   /** 카드를 누르면 상세 모달(인기 탭과 같은 모달, 담기 버튼만 없음). */
   const [detail, setDetail] = useState<Product | null>(null);
+  /* 남은 양은 보조 정보 — 실패하면 게이지만 빠지고 선반은 그대로다(011 전 DB 는 503). */
+  const { usage } = useShelfUsage();
 
   if (!ready) return <DataState loading label="제품" />;
   if (error)
@@ -47,8 +50,8 @@ export function ShelfSection({
     return (
       <EmptyState
         icon="inventory_2"
-        title="아직 등록한 제품이 없어요"
-        text="성분표를 촬영하면 AI가 성분을 읽어서 선반에 담아드려요."
+        title="등록한 제품이 없어요"
+        text="성분표를 찍으면 AI가 성분을 읽어요."
         /* 선반 탭에서 누르는 버튼이다 — `/scan` 그대로면 URL 이 같아 화면이 안 바뀐다. */
         ctaHref="/scan?tab=add"
         ctaLabel="제품 등록하기"
@@ -84,6 +87,7 @@ export function ShelfSection({
             note={shelfNote(product, flagged)}
             flagged={flagged}
             onSelect={() => setDetail(product)}
+            level={usage.find((item) => item.productId === product.id)}
           />
         );
       })}

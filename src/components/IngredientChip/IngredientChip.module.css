@@ -31,8 +31,10 @@
   inset: -12px 0;
 }
 
-.clickable:hover {
-  background: color-mix(in srgb, var(--secondary) 32%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .clickable:hover {
+    background: color-mix(in srgb, var(--secondary) 32%, transparent);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

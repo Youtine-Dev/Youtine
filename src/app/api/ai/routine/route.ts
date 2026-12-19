@@ -14,8 +14,10 @@ import { runClaude } from "@/lib/claude/runner";
 import { intInRange, LIMITS, readJsonObject, text } from "@/lib/db/input";
 import {
   buildRoutinePrompt,
+  narrowSkinTraits,
   type RoutineProductInput,
 } from "@/lib/prompts/routine";
+import { SKIN_CONCERNS, SKIN_TYPES } from "@/types/skincare";
 
 export const runtime = "nodejs";
 
@@ -188,12 +190,27 @@ export async function POST(request: Request) {
       );
     }
 
+    /*
+     * '내 고민'에서 고른 피부 타입·고민(선택). 클라이언트가 저장된 프로필에서 읽어 보낸다.
+     * 저장(`PATCH /api/profile`)과 같은 검증이다 — 목록 밖 값을 프롬프트에 그대로 흘리지 않는다.
+     */
+    const traits = narrowSkinTraits(body);
+    if (!traits) {
+      return Response.json(
+        {
+          message: `skinType 은 ${SKIN_TYPES.join("·")} 중 하나, skinConcerns 는 ${SKIN_CONCERNS.join(", ")} 중에서만 고를 수 있습니다.`,
+        },
+        { status: 400 },
+      );
+    }
+
     try {
       const raw = await runClaude(
         buildRoutinePrompt({
           wonder,
           usableTime: { morning, evening },
           products,
+          ...traits,
         }),
         // 사용자가 떠나면(새로고침·탭 닫기) 자식을 죽여 가드를 바로 푼다(m3).
         { timeoutMs: TIMEOUT_MS, signal: request.signal },

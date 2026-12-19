@@ -1,0 +1,63 @@
+/* 이벤트 카드: 브랜드 표현은 내용 레이어의 색 면으로(유리 아님). 글자는 흰색, 바탕은 틴트에서 블루로. */
+.banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  min-height: 168px;
+  padding: 20px 44px 20px 20px;
+  border-radius: var(--radius-xl);
+  background: var(--promo-gradient);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 13px/18px var(--font-sans);
+  opacity: 0.92;
+}
+
+.headline {
+  font: var(--text-title3);
+  letter-spacing: -0.01em;
+}
+
+.by {
+  font: var(--text-subhead);
+  opacity: 0.92;
+}
+
+.perks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.perk {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  /* 칩 바탕은 어둡게 깐다. 흰 20%로 밝히면 그라데이션 밝은 끝(#1f7a50) 위 흰 글자가 3.60 이라 4.5:1 에 못 미쳤다.
+     검정 18%면 같은 자리 7.13, 오른쪽 위 하이라이트까지 겹친 최악에도 5.07(계산값). 배너 면은 라이트·다크가 같다. */
+  background: rgb(0 0 0 / 18%);
+  font: 600 13px/18px var(--font-sans);
+}
+
+.until {
+  font: var(--text-footnote);
+  opacity: 0.92;
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  translate: 0 -50%;
+  opacity: 0.85;
+}

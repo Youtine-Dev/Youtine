@@ -9,6 +9,8 @@
  * 이 파일과 화면 코드는 그대로다.
  */
 
+import type { SkinConcern, SkinType } from "@/types/skincare";
+
 import { api } from "./client";
 
 /** 후보 1건 — 프롬프트 출력 스키마 그대로 */
@@ -119,7 +121,14 @@ export type ShelfReportResponse = {
  * 실측 18~37초 — 화면에 진행 표시가 필요하다.
  */
 export function searchProductCandidates(
-  input: { query: string },
+  input: {
+    query: string;
+    /**
+     * `false` 면 화해 직파싱까지만 하고 AI 폴백(18~37초)은 태우지 않는다 — 인기 탭처럼
+     * 지나가며 치는 검색용. 생략하면 기존대로 폴백한다(등록 탭).
+     */
+    aiFallback?: boolean;
+  },
   // 화면을 떠나면 abort — 서버가 request.signal 로 자식을 끝내 사용자당 1건 슬롯을 비운다(4라운드 m11).
   options?: { signal?: AbortSignal },
 ) {
@@ -147,6 +156,9 @@ export function extractIngredients(
 export function generateRoutine(input: {
   wonder: string;
   usableTime: { morning: string; evening: string };
+  /** '내 고민'에서 고른 값(009). 미입력이면 null·[] — 프롬프트에서 키·규칙 1-1 이 빠진다 */
+  skinType: SkinType | null;
+  skinConcerns: SkinConcern[];
   products: { productName: string; category: string; ingredients: string[] }[];
 }) {
   return api.post<RoutineResponse>("/ai/routine", input);

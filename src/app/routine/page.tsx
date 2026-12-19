@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { TopAppBar } from "@/components/TopAppBar/TopAppBar";
 
+import { NowPlayingBar } from "./components/NowPlayingBar";
 import { RecordsSection } from "./components/RecordsSection";
 import { RoutineList } from "./components/RoutineList";
 import { WeekStrip } from "./components/WeekStrip";
@@ -40,6 +41,9 @@ export default function RoutinePage() {
             <RecordsSection />
           </div>
         </section>
+
+        {/* 하다 만 루틴이 있으면 탭바 위에 뜨는 미니 플레이어: 페이지 끝에 두어야 자리 비움이 맨 아래에 생긴다 */}
+        <NowPlayingBar />
       </main>
     </>
   );

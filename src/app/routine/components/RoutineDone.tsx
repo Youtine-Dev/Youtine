@@ -1,11 +1,17 @@
 "use client";
 
+import Image from "next/image";
+
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
+import { InfoTip } from "@/components/InfoTip/InfoTip";
+import type { RunReward } from "@/api/points";
+import cleanCat from "@/app/(home)/components/youtine-cat/clean.webp";
 import { appendRun, useRoutines, useRuns } from "@/lib/data";
+import { completedStepIds } from "@/lib/meds/insert";
 import {
   clearRunStart,
   consumeRunStart,
@@ -53,10 +59,12 @@ export function RoutineDone({ routineId }: { routineId: string }) {
   const expired = mine !== null && !start && !consumed;
   /** StrictMode 이중 실행이나 재렌더로 같은 시작 표시가 두 번 기록 요청되는 것을 막는다. */
   const sentRef = useRef(false);
-  /** 재시도해도 같은 시각을 보낸다 — 서버 멱등 키가 `started_at` 이다(RoutineCard m1 과 같은 이유). */
+  /** 재시도해도 같은 시각을 보낸다. 서버 멱등 키가 `started_at` 이다(플레이리스트 화면 완료 기록 m1 과 같은 이유). */
   const finishedAtRef = useRef<string | null>(null);
   /** 기록 저장 실패 여부 — 성공 UI 는 유지한 채 배너로만 알린다. */
   const [saveFailed, setSaveFailed] = useState(false);
+  /** 이번 기록으로 받은 포인트(015). 재시도로 수렴한 기록이면 null(이미 받은 것) */
+  const [reward, setReward] = useState<RunReward | null>(null);
   /**
    * 이 화면에서 본 시작 표시 — 소비(기록 후 삭제·전부 건너뜀)된 뒤에도 건너뛴 단계 표시가
    * '모두 마침'으로 바뀌지 않게 남긴다. effect 에서 담으면 cascading render 라 렌더 중에
@@ -77,12 +85,13 @@ export function RoutineDone({ routineId }: { routineId: string }) {
   const sendRun = useCallback(() => {
     if (!routine) return;
     if (sentRef.current) return;
-    const skippedIds = new Set(start?.skippedStepIds ?? []);
-    const completedStepIds = routine.steps
-      .filter((step) => !skippedIds.has(step.id))
-      .map((step) => step.id);
+    // 약 단계(수행 화면이 끼운 'med:…')는 기록에 넣지 않는다 — 달성률·남은 양 계산의 입력이다.
+    const completed = completedStepIds(
+      routine.steps,
+      new Set(start?.skippedStepIds ?? []),
+    );
     // 전부 건너뜀(Q2) — 기록 없이 시작 표시를 '소비됨'으로 바꾼다(지우면 새로고침 때 수동 기록이 뜬다).
-    if (completedStepIds.length === 0) {
+    if (completed.length === 0) {
       if (start) consumeRunStart(start);
       return;
     }
@@ -95,10 +104,11 @@ export function RoutineDone({ routineId }: { routineId: string }) {
       // 시작 표시가 없으면 사용자가 '기록 남기기'를 고른 경우다 — 카드 '완료'와 같은 규칙.
       startedAt: start?.startedAt ?? finishedAt,
       finishedAt,
-      completedStepIds,
+      completedStepIds: completed,
     })
-      .then(() => {
+      .then((created) => {
         setSaveFailed(false);
+        setReward(created.reward ?? null);
         if (start) clearRunStart();
       })
       .catch((err: unknown) => {
@@ -174,30 +184,56 @@ export function RoutineDone({ routineId }: { routineId: string }) {
         {TIME_LABEL[routine.time]}{" "}
         {allSkipped ? "루틴을 건너뛰었어요" : "루틴 완료"}
       </h1>
-      <p className={styles.text}>
-        {doneCount === total
-          ? `${total}단계를 모두 마쳤어요`
-          : `${total}단계 중 ${doneCount}단계를 마쳤어요`}
-        {minutes !== null && !allSkipped && ` · 약 ${minutes}분`}
+      {/*
+        포인트(015): 고양이 유틴이 뽀송해졌다는 보상 순간. 받은 게 없으면(하루 상한·재시도) 비워 둔다.
+        live 영역은 처음부터 있어야 나중에 채운 문구를 읽으므로(StepTimer·ItemDetail 과 같은 규칙)
+        늘 그려 두고 안만 채운다. 비어 있을 땐 CSS(:empty)가 모양과 간격을 지운다.
+      */}
+      <p className={styles.reward} role="status">
+        {reward && reward.earned + reward.bonus > 0 && (
+          <>
+            <Image src={cleanCat} alt="" width={44} height={44} unoptimized />
+            <span>
+              <strong>+{reward.earned + reward.bonus}P</strong>
+              {reward.bonus > 0
+                ? ` 받았어요 · ${reward.streak}일 연속 보너스 포함`
+                : reward.multiplier > 1
+                  ? ` 받았어요 · 이벤트 ${reward.multiplier}배`
+                  : " 받았어요 · 유틴이 뽀송해졌어요"}
+            </span>
+          </>
+        )}
       </p>
+      {/* 전부 건너뛰었으면 제목과 아래 안내가 이미 말한다. "0단계"를 따로 적지 않는다. */}
+      {!allSkipped && (
+        <p className={styles.text}>
+          {doneCount === total ? `${total}단계` : `${doneCount}/${total}단계`}
+          {minutes !== null && ` · 약 ${minutes}분`}
+        </p>
+      )}
 
       {allSkipped && (
         <div className={`${styles.warn} ${styles.notice}`} role="status">
           <Icon name="info" size="sm" />
-          <span className={styles.warnText}>
-            모든 단계를 건너뛰어 이번 수행은 기록하지 않았어요.
-          </span>
+          <span className={styles.warnText}>기록하지 않았어요.</span>
         </div>
       )}
 
       {unrecorded && (
-        <div className={`${styles.warn} ${styles.notice}`} role="status">
+        <div className={`${styles.warn} ${styles.notice}`}>
           <Icon name="info" size="sm" />
-          <span className={styles.warnText}>
-            {expired
-              ? "시작한 지 오래돼 이번 수행은 아직 기록되지 않았어요."
-              : "첫 단계부터 시작하지 않아 이번 수행은 아직 기록되지 않았어요."}
-          </span>
+          {/* div — 열린 ⓘ 창(div)이 span 안에 들어가지 않게.
+              status 는 문구에만 — ⓘ 창(dialog)이 라이브 영역 안에 그려지면 낭독이 겹친다. */}
+          <div className={styles.warnText}>
+            <span role="status">아직 기록되지 않았어요.</span>{" "}
+            <InfoTip label="기록되지 않은 이유">
+              <p>
+                {expired
+                  ? "시작한 지 오래돼 자동으로 기록하지 않았어요."
+                  : "첫 단계부터 시작하지 않아 자동으로 기록하지 않았어요."}
+              </p>
+            </InfoTip>
+          </div>
           <button
             type="button"
             className={styles.noticeAction}
@@ -212,7 +248,7 @@ export function RoutineDone({ routineId }: { routineId: string }) {
         <div className={styles.warn} role="alert">
           <Icon name="error" size="sm" />
           <span className={styles.warnText}>
-            기록 저장에 실패했어요.
+            기록하지 못했어요.
             {start && (
               <>
                 <br />

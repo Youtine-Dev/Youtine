@@ -66,14 +66,45 @@ describe("pickSuggestion", () => {
     });
   });
 
-  it("기본 루틴을 다 했으면 기타 루틴을 다음 할 일로 밀지 않는다 (Q1)", () => {
+  it("기본 루틴을 다 했으면 내 루틴을 다음 할 일로 밀지 않는다 (Q1)", () => {
     const runs = [run("am", MORNING), run("pm", MORNING)];
     expect(pickSuggestion([FOCUS_AM, AM, PM], runs, null, MORNING).kind).toBe(
       "all-done",
     );
   });
 
-  it("기타 루틴만 있으면 그것을 제안한다", () => {
+  it("기본 루틴이 없으면 가장 최근 세트만 후보다. 내 루틴이 쌓여도 끝이 있다 (2026-12-02)", () => {
+    // 서버 순서(오래된 순): 옛 세트 → 새 세트. 새 세트를 오늘 했으면 옛 세트를 밀지 않는다.
+    const OLD_AM = routine("old", "am", "내 루틴:OLD00001");
+    const NEW_AM = routine("new", "am", "내 루틴:NEW00001");
+    expect(pickSuggestion([OLD_AM, NEW_AM], [], null, MORNING)).toEqual({
+      kind: "suggested",
+      routine: NEW_AM,
+    });
+    expect(
+      pickSuggestion([OLD_AM, NEW_AM], [run("new", MORNING)], null, MORNING)
+        .kind,
+    ).toBe("all-done");
+  });
+
+  it("기본 루틴이 없을 때 더 최근에 담은 받은 루틴이 내 루틴 대신 후보가 되지 않는다 (Q3, 2026-12-04)", () => {
+    const MINE_AM = routine("mine", "am", "내 루틴:M1NE0001");
+    const SHARED_AM = routine("shared", "am", "따라 하기:7K3P9QXM");
+    expect(pickSuggestion([MINE_AM, SHARED_AM], [], null, MORNING)).toEqual({
+      kind: "suggested",
+      routine: MINE_AM,
+    });
+    expect(
+      pickSuggestion(
+        [MINE_AM, SHARED_AM],
+        [run("mine", MORNING)],
+        null,
+        MORNING,
+      ).kind,
+    ).toBe("all-done");
+  });
+
+  it("내 루틴만 있으면 그것을 제안한다", () => {
     expect(pickSuggestion([FOCUS_AM], [], null, MORNING)).toEqual({
       kind: "suggested",
       routine: FOCUS_AM,

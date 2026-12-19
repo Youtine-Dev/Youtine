@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
 import { weeklyAchievement } from "@/lib/achievement";
@@ -18,6 +20,9 @@ const dateFormatter = new Intl.DateTimeFormat("ko-KR", {
   minute: "2-digit",
 });
 
+/** 처음엔 최근 일주일 남짓만 보인다. 기록은 쌓이기만 해서 다 그리면 탭이 끝없이 길어진다. */
+const RECENT_LIMIT = 7;
+
 /**
  * 수행 기록 — `RoutineRun[]` + `weeklyAchievement()`(Q10).
  *
@@ -25,6 +30,7 @@ const dateFormatter = new Intl.DateTimeFormat("ko-KR", {
  * 필요하고, 각 기록에 루틴 이름을 붙이려면 `routineId` 로 찾아야 한다.
  */
 export function RecordsSection() {
+  const [expanded, setExpanded] = useState(false);
   const {
     ready: routinesReady,
     value: routines,
@@ -65,7 +71,7 @@ export function RecordsSection() {
       <EmptyState
         icon="history"
         title="아직 기록이 없어요"
-        text="루틴을 만들고 수행하면 여기에서 기록과 달성률을 볼 수 있어요."
+        text="루틴을 마치면 여기에 기록돼요."
         ctaHref="/routine/new"
         ctaLabel="루틴 만들기"
       />
@@ -87,8 +93,8 @@ export function RecordsSection() {
       >
         <EmptyState
           icon="play_circle"
-          title="첫 루틴을 시작해 보세요"
-          text="루틴을 수행하고 나면 여기에서 기록과 달성률을 볼 수 있어요."
+          title="아직 기록이 없어요"
+          text="루틴을 마치면 여기에 기록돼요."
           /* 기록이 루틴 탭으로 오면서 "/routine" 이 자기 페이지가 됐다(Step 6).
              목록은 이 위에 있으므로 앵커로 올려 보낸다. */
           ctaHref="/routine#routines"
@@ -137,13 +143,13 @@ export function RecordsSection() {
       </div>
 
       <ul className={styles.list}>
-        {recent.map((run) => {
+        {(expanded ? recent : recent.slice(0, RECENT_LIMIT)).map((run) => {
           const routine = routines.find((item) => item.id === run.routineId);
           const finished = new Date(run.finishedAt);
           const validDate = !Number.isNaN(finished.getTime());
 
           return (
-            <li key={run.id} className={`${card.card} ${styles.entry}`}>
+            <li key={run.id} className={styles.entry}>
               <span className={styles.entryIcon}>
                 <Icon name="task_alt" filled />
               </span>
@@ -164,6 +170,19 @@ export function RecordsSection() {
           );
         })}
       </ul>
+      {recent.length > RECENT_LIMIT && (
+        <button
+          type="button"
+          className={styles.more}
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded
+            ? "최근 기록만 보기"
+            : `전체 기록 보기 (${recent.length}개)`}
+          <Icon name={expanded ? "expand_less" : "expand_more"} size="sm" />
+        </button>
+      )}
     </div>
   );
 }

@@ -1,0 +1,48 @@
+.tag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  /* 자릿수가 바뀌어도 가격 폭이 출렁이지 않게 */
+  font-variant-numeric: tabular-nums;
+}
+
+.rate {
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.price {
+  color: var(--on-surface);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.list {
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+  font-weight: 400;
+}
+
+.lg .rate {
+  font-size: 22px;
+}
+
+.lg .price {
+  font-size: 26px;
+}
+
+.lg .list {
+  font-size: 14px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

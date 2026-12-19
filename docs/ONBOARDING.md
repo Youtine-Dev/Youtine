@@ -83,6 +83,12 @@ CLI 가 없어도 AI 를 안 쓰는 화면은 전부 정상 동작한다.
 
 DB 는 서버에 떠 있고 **인터넷에 열려 있지 않다.** SSH 터널로만 붙는다.
 
+`.env.local` 에 `DB_TUNNEL_SSH`(~/.ssh/config 의 Host 별칭)·`DB_TUNNEL_REMOTE`(서버에서 본 DB 주소:포트)를
+채우면 **`npm run dev` 가 터널을 알아서 연다**(`scripts/db-tunnel.mjs` — 끊기면 다시 연다). 키 인증이어야 하고,
+처음 PC 면 `ssh <서버alias>` 를 한 번 직접 실행해 호스트 키를 등록해 둔다. DB 가 안 붙으면 `npm run db:tunnel`.
+
+터널을 직접 열고 싶으면(설정을 비워 둔 경우):
+
 ```bash
 ssh -L 3308:127.0.0.1:3308 <서버alias>   # 이 창은 켜 둔다
 ```

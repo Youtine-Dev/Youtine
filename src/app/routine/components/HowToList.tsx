@@ -30,7 +30,7 @@ export function HowToList({ items }: { items: readonly string[] }) {
 
   return (
     <section className={styles.card}>
-      <h3 className={styles.heading}>이렇게 사용하세요</h3>
+      <h3 className={styles.heading}>사용법</h3>
 
       <ul className={styles.list}>
         {items.map((item, index) => {

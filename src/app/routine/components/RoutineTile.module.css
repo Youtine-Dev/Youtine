@@ -1,0 +1,152 @@
+/* 플레이리스트 카드: 폰에선 한 화면에 두 장 반이 보이게(가로로 더 있다는 신호), 넓은 화면에선 184px 고정. */
+.tile {
+  --tile: clamp(140px, 38vw, 184px);
+  position: relative;
+  flex: 0 0 var(--tile);
+  width: var(--tile);
+  scroll-snap-align: start;
+}
+
+.open {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: var(--radius-lg);
+  color: inherit;
+}
+
+.open:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.art {
+  position: relative;
+  display: block;
+  margin-bottom: 8px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--dur-base) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .open:hover .art {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--on-surface);
+  font: var(--text-body-md);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.meta {
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 오늘 완료: 커버 왼쪽 위 체크 */
+.done {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-card);
+}
+
+/* 진행 중: 커버 왼쪽 위 알약(막대 + 글자). 아래쪽엔 커버 글자(아침·저녁)와 재생 버튼이 있어 겹친다(실측). */
+.playing {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-lowest);
+  color: var(--primary);
+  font: var(--text-label-sm);
+  font-weight: 700;
+  box-shadow: var(--shadow-card);
+}
+
+/* 바로 재생: 커버 오른쪽 아래(커버 밑변 8px 위). 카드 링크와 형제라 위치는 카드 폭으로 계산한다. */
+.play {
+  position: absolute;
+  top: calc(var(--tile) - 56px);
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow:
+    0 2px 4px color-mix(in srgb, var(--scrim) 18%, transparent),
+    0 8px 18px -6px color-mix(in srgb, var(--scrim) 40%, transparent);
+  transition:
+    scale var(--dur-press) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.play:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .play:hover {
+    scale: 1.06;
+  }
+}
+
+.play .playIcon {
+  font-size: 28px;
+}
+
+/* 만들기 자리: 점선 정사각형 */
+.add {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px dashed var(--outline-variant);
+  background: var(--surface-container-low);
+  box-shadow: none;
+  color: var(--primary);
+}
+
+.add .addIcon {
+  font-size: 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art,
+  .play {
+    transition: none;
+  }
+}

@@ -40,7 +40,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ```bash
 npm ci               # 의존성 설치 (package-lock 기준)
-npm run dev          # 개발 서버 http://localhost:3000 (Turbopack)
+npm run dev          # 개발 서버 http://localhost:3000 (Turbopack) — 시작 전에 DB 터널을 자동으로 연다(predev)
+npm run db:tunnel    # DB 터널만 열기(dev 가 이미 떠 있을 때)
 npm run check        # 타입 + 린트 + 포맷 + 테스트 일괄 검사  ← 커밋 전 필수
 npm run build        # 프로덕션 빌드
 npm run test         # Vitest 1회 실행 (check 에 포함돼 있다)
@@ -55,6 +56,14 @@ npm run format       # Prettier 자동 정렬
 - **`npm run dev`는 백그라운드로만 실행**하고, 이미 떠 있으면 다시 띄우지 않는다.
   포그라운드로 띄우면 세션이 멈춘다. 확인이 끝나면 반드시 종료한다.
 - Turbopack 관련 문제가 나면 `npm run dev:webpack` / `npm run build:webpack`으로 우회한다.
+- **DB 터널은 `npm run dev` 가 연다**(`predev` → `scripts/db-tunnel.mjs`, 2026-11-18). 예전엔 따로 띄운 창이
+  맡아서 재부팅·창 닫힘 뒤 `npm run dev` 를 다시 해도 DB 가 안 붙었다. 이제 dev 시작이 감시 프로세스(이름 있는 파이프로
+  하나만 뜬다, ssh 가 끊기면 다시 연다, dev 를 꺼도 남는다)에게 묻고, 없거나 설정·스크립트 판이 다르면 새로 띄운다.
+  성공 판정은 포트가 아니라 **DB 의 첫 응답 패킷**이다. 설정은 `.env.local` 의 `DB_TUNNEL_SSH`(~/.ssh/config Host 별칭)·
+  `DB_TUNNEL_REMOTE`(비우면 안 연다). 셸에서 `DB_HOST`/`DB_PORT` 를 넘긴 실행(미리보기·QA)은 건드리지 않는다.
+  전제: 키 인증(패스프레이즈 없는 키 또는 ssh-agent), 처음 PC 는 `ssh <별칭>` 한 번으로 호스트 키 등록.
+  **"DB 가 안 붙는다"면 먼저 `npm run db:tunnel`** — 출력이 원인을 말한다. 자세한 원인은 OS 임시 폴더의
+  `youtine-db-tunnel.log`. ⚠️ 그 로그에는 서버 주소가 찍힌다 — 읽기만 하고 문서·커밋·PR 에 옮기지 않는다.
 
 ### 테스트 (Vitest + Testing Library, 2026-08-21 사용자 합의 후 도입)
 
@@ -89,17 +98,26 @@ npm run format       # Prettier 자동 정렬
 
 #### 공용 자산 빠른 참조 (재구현 금지 — 쓰지 않으면 같은 사고가 재발한다)
 
-| 자산                                      | 위치                                | 언제 쓰나                                                                                  |
-| ----------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------ |
-| `readJsonObject(request)`                 | `src/lib/db/input.ts`               | Route Handler 본문 파싱. `(await request.json()) as Body` 금지 — `null` 본문이 500 이 된다 |
-| `text`·`textArray`·`intInRange`·`isoDate` | `src/lib/db/input.ts`               | 입력 좁히기 + 상한. 조용히 자르지 말고 `null` → 400                                        |
-| `acquireOrBusy(userId)` / `release`       | `src/lib/ai/guard.ts`               | 모든 `/api/ai/*` — 사용자당 1건 + 전역 상한. 캐시·DB 경로는 이것보다 **먼저**              |
-| `runClaude(prompt, { signal })`           | `src/lib/claude/runner.ts`          | 헤드리스 Claude. `signal: request.signal` 을 반드시 넘긴다(이탈 시 자식 종료)              |
-| `useBodyScrollLock()`                     | `src/lib/useBodyScrollLock.ts`      | 모달 배경 스크롤 잠금(참조 카운트 — 중첩·일괄 언마운트 안전)                               |
-| `useModalFocus(ref, initialRef?)`         | `src/lib/useModalFocus.ts`          | 모달 초기 포커스·Tab 트랩·트리거 복귀(중첩이면 최상단만)                                   |
-| `NO_INGREDIENTS_WARNING`·`realWarnings`   | `src/lib/warnings.ts`               | 주의사항 표시·집계. 고정 문구는 경고로 세지 않는다(클라이언트 import 가능)                 |
-| `sameIngredient`·`ingredientAliases`      | `src/lib/ingredientNames.ts`        | 성분명 매칭. 부분 문자열 비교를 새로 쓰지 말 것(다른 성분의 안전 정보가 붙는다)            |
-| `looksLikeIngredients`                    | `src/lib/ingredients/brandSites.ts` | "전성분처럼 보이는가" 관문 — 부분 목록을 완전한 목록으로 저장하지 않기 위해                |
+| 자산                                                                 | 위치                                                   | 언제 쓰나                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `readJsonObject(request)`                                            | `src/lib/db/input.ts`                                  | Route Handler 본문 파싱. `(await request.json()) as Body` 금지: `null` 본문이 500 이 된다                                                                                                                                                                                                                                           |
+| `text`·`textArray`·`intInRange`·`isoDate`                            | `src/lib/db/input.ts`                                  | 입력 좁히기 + 상한. 조용히 자르지 말고 `null` → 400                                                                                                                                                                                                                                                                                 |
+| `acquireOrBusy(userId)` / `release`                                  | `src/lib/ai/guard.ts`                                  | 모든 `/api/ai/*`: 사용자당 1건 + 전역 상한. 캐시·DB 경로는 이것보다 **먼저**                                                                                                                                                                                                                                                        |
+| `runClaude(prompt, { signal })`                                      | `src/lib/claude/runner.ts`                             | 헤드리스 Claude. `signal: request.signal` 을 반드시 넘긴다(이탈 시 자식 종료)                                                                                                                                                                                                                                                       |
+| `useBodyScrollLock()`                                                | `src/lib/useBodyScrollLock.ts`                         | 모달 배경 스크롤 잠금(참조 카운트: 중첩·일괄 언마운트 안전)                                                                                                                                                                                                                                                                         |
+| `useModalFocus(ref, initialRef?)`                                    | `src/lib/useModalFocus.ts`                             | 모달 초기 포커스·Tab 트랩·트리거 복귀(중첩이면 최상단만)                                                                                                                                                                                                                                                                            |
+| `NO_INGREDIENTS_WARNING`·`realWarnings`                              | `src/lib/warnings.ts`                                  | 주의사항 표시·집계. 고정 문구는 경고로 세지 않는다(클라이언트 import 가능)                                                                                                                                                                                                                                                          |
+| `sameIngredient`·`ingredientAliases`                                 | `src/lib/ingredientNames.ts`                           | 성분명 매칭. 부분 문자열 비교를 새로 쓰지 말 것(다른 성분의 안전 정보가 붙는다)                                                                                                                                                                                                                                                     |
+| `looksLikeIngredients`                                               | `src/lib/ingredients/brandSites.ts`                    | "전성분처럼 보이는가" 관문: 부분 목록을 완전한 목록으로 저장하지 않기 위해                                                                                                                                                                                                                                                          |
+| `InfoTip`                                                            | `src/components/InfoTip/InfoTip.tsx`                   | 화면 글 줄이기: 알면 좋은 설명은 ⓘ 를 눌렀을 때만(2026-11-18). 안전 정보·오류 안내는 숨기지 말 것                                                                                                                                                                                                                                   |
+| `withMedSteps`·`medsFor`·`completedStepIds`                          | `src/lib/meds/insert.ts`                               | 수행 단계에 바르는 약 끼우기·기록할 단계 고르기. 기록에 약 단계를 섞지 말 것(달성률·남은 양이 틀어진다). 수행 중엔 `frozenRunMeds`(`history.ts`)로 고정한 목록을 쓴다                                                                                                                                                               |
+| `activeRun`·`runSteps`                                               | `src/lib/storage/history.ts`·`src/lib/meds/insert.ts`  | 진행 중 판정·수행 단계 목록(약 포함). 홈 '이어서 하기'·루틴 탭 미니 플레이어·플레이리스트가 같은 번호를 쓰게: 화면마다 따로 세지 말 것                                                                                                                                                                                              |
+| `normalizeShareCode`·`followCode`·`isFollowRoutine`·`isBasicRoutine` | `src/lib/share/code.ts`·`src/app/routine/condition.ts` | 공유 코드 해석(소문자·하이픈·O/I/L 관대), 받은 루틴(`따라 하기:<코드>`) 판정. 칸 나누기는 `isBasicRoutine` 으로 한다. `!isFocusRoutine` 만 쓰면 받은 루틴이 기본에 섞인다. 내 루틴은 세트가 여러 개(`내 루틴:<난수>`, 옛 `고민 집중`)라 `=== ROUTINE_CONDITION.focus` 말고 `isFocusRoutine`, 주소로 받은 세트 값은 `isMineSetValue` |
+| `dailySet`                                                           | `src/lib/achievement.ts`                               | 매일 하는 세트(주간 달성률·잔디 분모, 홈 '다음 단계' 후보): 기본 루틴, 없으면 가장 최근 내 루틴 세트, 그것도 없으면 가장 최근에 담은 루틴. `isBasicRoutine` 으로 직접 고르지 말 것(기본 루틴 없는 사용자가 '루틴 없음'이 된다)                                                                                                      |
+| `checkSpend`·`eventSpendable`·`routineAward`·`kstDay`                | `src/lib/points/rules.ts`                              | 포인트 규칙(1P=1원, 루틴 20P·하루 3번까지, 7일 연속마다 200P). 쓰는 곳은 브랜드 이벤트 제품 금액까지만(2026-12-19 결정, 할인 원가를 브랜드 이벤트 예산이 진다). 결제 화면과 주문 API가 같은 함수를 쓴다. 하루 단위는 `kstDay`(한국 시각)                                                                                            |
+| `balanceOf`·`awardForRun`·`pointSummary`                             | `src/lib/points/repo.ts`                               | 포인트 잔액·적립·요약(서버 전용). 잔액을 화면이나 다른 쿼리에서 따로 계산하지 말 것                                                                                                                                                                                                                                                 |
+| `linePrices`                                                         | `src/lib/store/cart.ts`                                | 장바구니 줄마다 실제로 낼 가격(이벤트가, 끝난 이벤트는 원래 가격으로). 장바구니·결제 화면이 같은 값을 쓰고, 서버가 같은 규칙으로 다시 계산한다                                                                                                                                                                                      |
+| `discoverFeed`·`eventProductsFor`                                    | `src/lib/discover/repo.ts`                             | 둘러보기 피드·이벤트 플레이리스트의 할인 제품(서버 전용). 상점 상품명과 **정확히 같은** 것만 할인한다(비슷한 이름으로 넘겨짚으면 다른 상품을 할인해 준다)                                                                                                                                                                           |
 
 ### 서버 컴포넌트 / 클라이언트 컴포넌트 경계
 
@@ -289,11 +307,11 @@ git config core.hooksPath .githooks
 `ai-contract-prober` 는 `src/lib/prompts/*.ts`·`/api/ai/*` 라는 **이 레포 고유 구조**에
 묶여 있어 여기 남긴다. 같은 이름이면 프로젝트가 전역보다 우선한다.
 
-**전부 읽기·측정 전용이다.** 코드 수정은 세션이 한다.
+셋 다 코드를 고치지 않는다. 코드 수정은 세션이 한다. `browser-prober`는 측정하려고 dev 서버를 띄우며, 자기가 띄운 서버만 끈다.
 
 ### 언제 위임하는가 — 실제로 놓쳤던 기준
 
-모델 선택(전역 CLAUDE.md 3단 라우팅)보다 **발동 조건**이 자주 빠진다. 아래는 실측 근거가 있다.
+모델 선택(전역 `~/.claude/CLAUDE.md`의 "일의 성격별 모델")보다 **발동 조건**이 자주 빠진다. 아래는 실측 근거가 있다.
 
 - **독립 검증이 3건 이상이면 병렬로 돌린다.**
   _근거: Step 2의 CLI 실측 4가지(stdin·봉투·이미지·트랜스크립트)는 서로 독립인데 순차로 해서 손해._
@@ -306,26 +324,13 @@ git config core.hooksPath .githooks
 역으로 **위임하지 않는 경우**: 만들고 → 재고 → 결과 보고 설계를 고치는 루프는 컨텍스트를
 계속 들고 있어야 해서 쪼개면 손해다. Step 2·3·4가 그랬다.
 
-### Paseo 프로필 (등록 완료, 2026-08-18)
+### 모델과 Paseo 프로필
 
-`list_profiles` 로 조회해 `notes` 를 읽고 고른다. 값은 `create_agent` 에 복사해 넣는다
-(`profile` 파라미터는 없다). 셋 다 `bypassPermissions` — 세션과 같아야 모드 상속 에러가 안 난다.
+어떤 일을 어느 모델·Paseo 프로필에 맡길지는 전역 `~/.claude/CLAUDE.md`의 "에이전트 위임"을 따른다.
+이 레포에는 사본을 두지 않는다. 사본을 두면 전역 기준이 바뀔 때 갈라진다.
 
-| 이름   | model             | thinking  | 언제                                              |
-| ------ | ----------------- | --------- | ------------------------------------------------- |
-| `검수` | `claude-fable-5`  | ultracode | 설계·보안·최종 검수                               |
-| `위임` | `claude-sonnet-5` | ultracode | **판단이 필요한** 구현·조사 1건                   |
-| `병렬` | `claude-sonnet-5` | medium    | **독립 작업 여러 건 동시.** 객관 대조 가능한 것만 |
-
-**축은 비용이 아니라 "판단 깊이 × 병렬성"이다.** 로컬 LLM 계층은 폐기했다 —
-VRAM 16GB에 안 맞고(35B 모델이 40% CPU 오프로드) 품질 근거도 없다. 상세는 전역 `CLAUDE.md`.
-
-⚠️ **위임 결과의 수치·목록은 세션이 대조한다.** 실측 사례 둘:
-
-- `gpt-oss:20b` 가 `flex-direction: column` 을 겹침으로 오판 → 터치 타깃 36px(실제 56px).
-- `병렬`(sonnet) 이 **함수 정의 라인을 "내부 호출"로 오분류** — 결론은 맞았으나 라벨이 어긋났다.
-
-결론만 보고 넘기지 마라. 그럴듯하게 틀린 답이 가장 비싸다.
+위임 결과의 수치·목록은 세션이 직접 대조한다. `병렬` 에이전트가 함수 정의 라인을 "내부 호출"로
+잘못 분류한 적이 있다. 결론은 맞았지만 라벨이 어긋났다.
 
 ## 스킬
 

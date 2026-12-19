@@ -31,14 +31,14 @@ export type CaptureMode = "product" | "label";
 const MODES = {
   product: {
     title: "제품 촬영",
-    hint: "제품 전체가 박스 안에 들어오게 담아 주세요.",
+    hint: "제품 전체를 박스 안에",
     // 화장품은 세로로 긴 병·튜브가 많다.
     roi: { x: 0.18, y: 0.12, w: 0.64, h: 0.76 },
     prefix: "product",
   },
   label: {
     title: "성분표 촬영",
-    hint: "박스 안에 성분표가 꽉 차게 담고 카메라를 가까이 대세요.",
+    hint: "성분표를 박스에 꽉 차게, 가까이",
     roi: { x: 0.06, y: 0.29, w: 0.88, h: 0.42 },
     prefix: "label",
   },
@@ -64,20 +64,20 @@ function cameraErrorMessage(cause: unknown): string {
   const name = cause instanceof Error ? cause.name : "";
   // 비보안 컨텍스트(LAN IP 의 http)에선 navigator.mediaDevices 자체가 없다(m22).
   if (!window.isSecureContext || !navigator.mediaDevices) {
-    return "이 주소에서는 카메라를 쓸 수 없어요(보안 연결 필요). 닫고 사진 파일을 선택해 주세요.";
+    return "보안 연결(https)이 아니라 카메라를 못 써요. 닫고 사진 파일을 고르세요.";
   }
   switch (name) {
     case "NotAllowedError":
     case "SecurityError":
-      return "카메라 권한이 꺼져 있어요. 브라우저 설정에서 카메라를 허용하거나, 닫고 사진 파일을 선택해 주세요.";
+      return "카메라 권한이 꺼져 있어요. 브라우저 설정에서 허용하거나, 닫고 사진 파일을 고르세요.";
     case "NotFoundError":
     case "OverconstrainedError":
-      return "사용할 수 있는 카메라를 찾지 못했어요. 닫고 사진 파일을 선택해 주세요.";
+      return "카메라를 찾지 못했어요. 닫고 사진 파일을 고르세요.";
     case "NotReadableError":
     case "AbortError":
-      return "다른 앱이 카메라를 쓰고 있어요. 그 앱을 닫고 다시 열거나, 사진 파일을 선택해 주세요.";
+      return "다른 앱이 카메라를 쓰고 있어요. 그 앱을 닫고 다시 열거나, 사진 파일을 고르세요.";
     default:
-      return "카메라를 열지 못했어요. 닫고 사진 파일을 선택해 주세요.";
+      return "카메라를 열지 못했어요. 닫고 사진 파일을 고르세요.";
   }
 }
 
@@ -177,7 +177,7 @@ export function CameraCapture({
       (blob) => {
         setBusy(false);
         if (!blob) {
-          setError("사진을 만들지 못했습니다. 다시 시도해 주세요.");
+          setError("사진을 만들지 못했어요. 닫고 다시 열어 주세요.");
           return;
         }
         onCapture(

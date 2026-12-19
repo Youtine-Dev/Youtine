@@ -1,102 +1,182 @@
+/* 루틴 잔디(요청 16) — 위에 이번 주 한 줄, 아래 최근 26주 칸. */
 .section {
   display: flex;
   flex-direction: column;
+  gap: 20px;
+}
+
+/* 제목 + ⓘ(계산 방법). 타이포그래피는 card.cardTitle 을 공유하고 여백만 얹는다 */
+.titleRow {
+  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.info {
-  flex: 1;
-  text-align: center;
-}
-
-/* 타이포그래피는 card.cardTitle 을 공유하고, 여긴 이 카드에서만 필요한 여백만 얹는다 */
-.heading {
-  margin-bottom: 8px;
+  gap: 4px;
+  margin-bottom: 6px;
 }
 
 .summary {
-  margin-bottom: 16px;
   font: var(--text-body-md);
   color: var(--on-surface-variant);
+  word-break: keep-all;
+}
+
+.percent {
+  color: var(--primary);
+  font-weight: 700;
 }
 
 .delta {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  margin-top: 12px;
   padding: 4px 12px;
   border-radius: var(--radius-full);
   background: var(--primary-fixed);
   color: var(--on-primary-fixed-variant);
 }
 
-.gauge {
-  position: relative;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 160px;
-  height: 160px;
-}
+/* ── 잔디 ───────────────────────────────────────────────────────
+   칸 크기·간격은 변수 둘로 — 넓은 화면에서 조금 키운다. */
+.grassWrap {
+  --cell: 13px;
+  --gap: 3px;
 
-.gaugeSvg {
-  width: 100%;
-  height: 100%;
-  /* 12시 방향에서 시작하도록 회전 */
-  transform: rotate(-90deg);
-}
-
-.progress {
-  animation: fill 1.5s ease-out both;
-}
-
-@keyframes fill {
-  from {
-    stroke-dashoffset: 251.2;
-  }
-
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-/* 애니메이션 민감 사용자에게는 즉시 최종 상태로 */
-@media (prefers-reduced-motion: reduce) {
-  .progress {
-    animation: none;
-  }
-}
-
-.readout {
-  position: absolute;
-  inset: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.score {
-  font: var(--text-display-lg);
-  letter-spacing: var(--tracking-display-lg);
-  color: var(--primary);
-}
-
-.total {
-  color: var(--on-surface-variant);
+  gap: 10px;
+  min-width: 0;
 }
 
 @media (min-width: 768px) {
-  .section {
-    flex-direction: row;
-    gap: 24px;
+  .grassWrap {
+    --cell: 15px;
+    --gap: 4px;
   }
+}
 
-  .info {
-    text-align: left;
-  }
+/* 폰에서는 26주가 넘친다 — 가로로 밀어 지난 기록을 본다(처음엔 이번 주가 보이게 오른쪽 끝). */
+.scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  /* 칸이 카드 둥근 모서리에 붙지 않게 아래 여유, 오늘 칸 테두리(바깥 3px)가 오른쪽 끝에서 잘리지 않게 */
+  padding: 3px 4px 4px 0;
+}
+
+.grass {
+  display: flex;
+  gap: var(--gap);
+  width: max-content;
+  margin-inline: auto;
+}
+
+.weekdays,
+.week {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+/* 열 너비는 칸 하나로 고정 — 달 이름("10월")이 열을 넓혀 그 주만 간격이 벌어졌다 */
+.week {
+  width: var(--cell);
+}
+
+/* 요일 이름은 가로로 밀어도 왼쪽에 붙어 있다 — 처음엔 이번 주(오른쪽 끝)부터 보여서 안 보였다 */
+.weekdays {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface-container-lowest);
+}
+
+/* 달 이름 줄 — 칸 하나 높이에 글자가 넘쳐 옆 주까지 걸친다(깃허브와 같다) */
+.month {
+  height: calc(var(--cell) + 2px);
+  overflow: visible;
+  color: var(--on-surface-variant);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.weekday {
+  height: var(--cell);
+  padding-right: 4px;
+  color: var(--on-surface-variant);
+  font-size: 11px;
+  line-height: var(--cell);
+}
+
+.cell,
+.future {
+  display: block;
+  width: var(--cell);
+  height: var(--cell);
+  /* 정사각에 살짝 둥근 모서리 — 말랑한 잔디 */
+  border-radius: 4px;
+}
+
+/* 진하기 0–4 — 주색(세이지)을 표면에 섞는다. 다크에서는 주색이 밝아 자연스럽게 뒤집힌다. */
+.l0 {
+  background: var(--surface-container-high);
+}
+
+.l1 {
+  background: color-mix(
+    in srgb,
+    var(--primary) 30%,
+    var(--surface-container-high)
+  );
+}
+
+.l2 {
+  background: color-mix(
+    in srgb,
+    var(--primary) 55%,
+    var(--surface-container-high)
+  );
+}
+
+.l3 {
+  background: color-mix(
+    in srgb,
+    var(--primary) 78%,
+    var(--surface-container-high)
+  );
+}
+
+.l4 {
+  background: var(--primary);
+}
+
+/* 오늘 — 테두리로만 표시한다(색은 진하기의 몫) */
+.today {
+  outline: 2px solid var(--on-surface-variant);
+  outline-offset: 1px;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--on-surface-variant);
+  font-size: 11px;
+}
+
+.legend .cell {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+
+.legend .cell:first-of-type {
+  margin-left: 2px;
+}
+
+.legend .cell:last-of-type {
+  margin-right: 2px;
 }
 
 /* ── 빈 상태 (루틴 없음 / 이번 주 기록 없음) ─────────────────────
@@ -122,23 +202,27 @@
 
 .emptyCta {
   display: inline-flex;
+  align-self: center;
   align-items: center;
   justify-content: center;
   gap: 8px;
   /* 터치 타깃 44px */
   min-height: 44px;
   padding: 10px 20px;
-  border-radius: var(--radius-lg);
-  background: var(--primary);
-  color: var(--on-primary);
+  /* 틴트 버튼(눈에 띄는 버튼은 홈에 하나, 고양이 카드의 '같이 씻자', buttons.md › Style) */
+  border-radius: var(--radius-full);
+  background: var(--tint-soft);
+  color: var(--tint);
   font: var(--text-body-md);
   font-weight: 600;
   transition: background 0.2s ease;
 }
 
-.emptyCta:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .emptyCta:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

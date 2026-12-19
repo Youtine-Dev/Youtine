@@ -31,8 +31,10 @@
     transform 0.15s ease;
 }
 
-.icon:hover {
-  background: var(--surface-container);
+@media (hover: hover) and (pointer: fine) {
+  .icon:hover {
+    background: var(--surface-container);
+  }
 }
 
 .icon:active {

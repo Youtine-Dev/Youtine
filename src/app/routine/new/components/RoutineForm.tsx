@@ -5,10 +5,12 @@ import { useEffect, useId, useState } from "react";
 
 import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
+import { InfoTip } from "@/components/InfoTip/InfoTip";
 import { useProducts, useRoutines, useSkinProfile } from "@/lib/data";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
+import type { SkinProfile } from "@/types/skincare";
 
-import { ROUTINE_CONDITION } from "../../condition";
+import { newMineCondition, ROUTINE_CONDITION } from "../../condition";
 import { useRoutineGenerate } from "../../hooks/useRoutineGenerate";
 import styles from "./RoutineForm.module.css";
 
@@ -18,6 +20,18 @@ const TIME_OPTIONS = ["3분", "5분", "10분", "15분", "20분"] as const;
 /** 저장된 시간이 선택지에 있을 때만 쓴다 — 없는 값을 select 에 넣으면 화면과 제출값이 어긋난다. */
 function timeOption(saved: string | undefined, fallback: string): string {
   return TIME_OPTIONS.find((option) => option === saved) ?? fallback;
+}
+
+/**
+ * 루틴에 같이 들어갈 피부 타입·고민 요약 — "피부 타입: 지성 · 고민: 여드름, 모공".
+ * 고른 게 없으면 `null`. 값은 '내 고민'에서만 고친다(여기서 고치면 두 곳이 갈라진다).
+ */
+function traitsSummary(profile: SkinProfile | null): string | null {
+  const parts = [
+    profile?.skinType && `피부 타입: ${profile.skinType}`,
+    profile?.skinConcerns.length && `고민: ${profile.skinConcerns.join(", ")}`,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : null;
 }
 
 /** 실측 약 90초. 이 시점부터는 "정상입니다"라고 알려 줘야 사용자가 안 떠난다. */
@@ -57,16 +71,14 @@ function AIWorkingOverlay({ focus }: { focus: boolean }) {
       <div className={styles.overlayCard}>
         <Icon name="auto_awesome" filled className={styles.aiIcon} />
         <p className={styles.overlayTitle} role="status">
-          AI가 {focus ? "기타 루틴을" : "루틴을"} 짜고 있어요
+          AI가 {focus ? "내 루틴을" : "루틴을"} 짜고 있어요
         </p>
         <p className={styles.overlayMeta} aria-hidden="true">
-          제품과 성분을 하나씩 따져 보는 중 · {elapsed}초
+          {elapsed}초
         </p>
         {elapsed >= LONG_WAIT_SECONDS && (
           <p className={styles.overlayHint} role="status">
-            보통 1~2분 걸립니다.
-            <br />
-            화면을 닫지 말고 잠시만 기다려 주세요.
+            1~2분 걸려요. 화면을 닫지 마세요.
           </p>
         )}
       </div>
@@ -75,17 +87,24 @@ function AIWorkingOverlay({ focus }: { focus: boolean }) {
 }
 
 /**
- * @param focus 기타 루틴(저장값 "고민 집중")을 만드는 중인가. 등록된 고민을 미리 채우고,
- *   결과를 `condition = "고민 집중"` 으로 저장해 **기본 루틴과 따로 남긴다.**
+ * @param focus 내 루틴(옛 기타 루틴)을 만드는 중인가. 등록된 고민을 미리 채우고 **기본 루틴과 따로** 저장한다.
+ * @param set 다시 만들 내 루틴 세트의 저장값(페이지가 검증해서 준다). 없으면 **새 세트**라 이전 내 루틴은 그대로 쌓인다
+ *   (무한 생성: 사용자 요청 2026-12-02).
  */
-export function RoutineForm({ focus = false }: { focus?: boolean }) {
+export function RoutineForm({
+  focus = false,
+  set,
+}: {
+  focus?: boolean;
+  set?: string;
+}) {
   const wonderId = useId();
   const morningId = useId();
   const eveningId = useId();
 
   /*
    * 저장된 피부 프로필(고민·가용 시간)로 시작한다 — 다시 만들 때마다 같은 내용을
-   * 다시 적게 하지 않는다(I3). 기타 루틴은 "내 고민"에 등록한 문장이 여기로 온다.
+   * 다시 적게 하지 않는다(I3). 내 루틴은 "내 고민"에 등록한 문장이 여기로 온다.
    * `null` 이 "아직 손대지 않음"이다. `useEffect` 로 채우면 프로필이 늦게
    * 도착했을 때 사용자가 입력하던 내용을 덮어쓴다.
    */
@@ -104,7 +123,9 @@ export function RoutineForm({ focus = false }: { focus?: boolean }) {
    * 저장이 condition 단위 교체라 같은 condition 의 루틴이 이미 있으면 **통째로 바뀐다**(m24④).
    * 단계 편집·오늘 완료·이번 주 달성률이 새 루틴 기준으로 다시 시작되므로 제출 전에 알린다.
    */
-  const condition = focus ? ROUTINE_CONDITION.focus : ROUTINE_CONDITION.basic;
+  // 새 세트의 저장값은 화면을 여는 동안 하나: '다시 만들기'(결과 화면)가 방금 만든 세트를 바꾸게.
+  const [newSet] = useState(newMineCondition);
+  const condition = focus ? (set ?? newSet) : ROUTINE_CONDITION.basic;
   const routines = useRoutines();
   const replacing = routines.value.some(
     (routine) => routine.condition === condition,
@@ -151,11 +172,7 @@ export function RoutineForm({ focus = false }: { focus?: boolean }) {
       <section className={styles.empty} role="status">
         <Icon name="inventory_2" filled className={styles.emptyIcon} />
         <h2 className={styles.heading}>먼저 제품을 등록해 주세요</h2>
-        <p className={styles.lead}>
-          루틴은 보유한 제품으로만 만듭니다.
-          <br />
-          선반이 비어 있으면 AI 가 쓸 재료가 없어요.
-        </p>
+        <p className={styles.lead}>루틴은 내 선반 제품으로만 만들어요.</p>
         <Link className={styles.cta} href="/scan">
           <Icon name="add_circle" filled size="sm" />내 선반에 추가하기
         </Link>
@@ -169,7 +186,7 @@ export function RoutineForm({ focus = false }: { focus?: boolean }) {
         <div className={styles.resultHead}>
           <p className={styles.resultTitle}>
             <Icon name="check_circle" filled size="sm" />
-            {focus ? "기타 루틴을 만들었어요" : "루틴을 만들었어요"}
+            {focus ? "내 루틴을 만들었어요" : "루틴을 만들었어요"}
           </p>
           <Link className={styles.cta} href="/routine">
             <Icon name="check_circle" filled size="sm" />
@@ -218,25 +235,34 @@ export function RoutineForm({ focus = false }: { focus?: boolean }) {
 
   return (
     <section className={styles.section}>
-      <div className={styles.intro}>
-        <h2 className={styles.heading}>
-          {focus ? "기타 루틴을 만들게요" : "어떤 피부 고민이 있나요?"}
-        </h2>
-        <p className={styles.lead}>
-          고민과 쓸 수 있는 시간을 알려 주면, 등록한 제품
-          {shelfCount === null ? "" : ` ${shelfCount}개`}로 아침·저녁{" "}
-          {focus ? "기타 루틴을" : "루틴을"} 짜 드려요.
-          {/* 조건 단위 교체라 기본 루틴은 남는다. 안 알려 주면 덮어쓸까 봐 안 만든다. */}
-          {focus && (
-            <>
-              <br />
-              기본 루틴은 그대로 두고 따로 저장돼요.
-            </>
-          )}
-        </p>
-      </div>
+      {/* 제목은 PageHeader 가 한다 — 여기선 재료(선반 제품 수)만 짧게. */}
+      <p className={styles.lead}>
+        내 선반 제품{shelfCount === null ? "" : ` ${shelfCount}개`}로 아침·저녁
+        루틴을 만들어요.
+        {/* 저장 단위가 따로라 기본·다른 내 루틴은 남는다. 안 알려 주면 덮어쓸까 봐 안 만든다. */}
+        {focus && !replacing && " 기본 루틴과 다른 내 루틴은 그대로 남아요."}
+      </p>
 
       <form className={styles.form} onSubmit={handleSubmit}>
+        {/*
+          저장된 피부 타입·고민은 useRoutineGenerate 가 그대로 보낸다 — 무엇이 들어가는지 보여 준다.
+          프로필을 아직 못 받았거나 실패했으면 숨긴다(그때는 빼고 만든다 — 보여 준 것과 보낸 것이 같다).
+        */}
+        {profile.ready && !profile.error && (
+          <p className={styles.traits}>
+            <Icon name="face" size="sm" className={styles.traitsIcon} />
+            <span className={styles.traitsText}>
+              {traitsSummary(profile.value) ??
+                "피부 타입·고민을 아직 고르지 않았어요."}
+            </span>
+            <Link className={styles.traitsLink} href="/concern">
+              {traitsSummary(profile.value)
+                ? "내 고민에서 바꾸기"
+                : "내 고민에서 고르기"}
+            </Link>
+          </p>
+        )}
+
         <div className={styles.field}>
           <label className={styles.label} htmlFor={wonderId}>
             피부 고민 <span className={styles.required}>필수</span>
@@ -246,7 +272,7 @@ export function RoutineForm({ focus = false }: { focus?: boolean }) {
             className={styles.textarea}
             value={wonder}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="예: 볼은 건조한데 T존은 번들거려요. 트러블 자국도 신경 쓰여요."
+            placeholder="예: 볼은 건조한데 T존은 번들거려요"
             rows={4}
             required
             disabled={busy}
@@ -256,7 +282,7 @@ export function RoutineForm({ focus = false }: { focus?: boolean }) {
         <div className={styles.row}>
           <div className={styles.field}>
             <label className={styles.label} htmlFor={morningId}>
-              아침에 쓸 수 있는 시간
+              아침 시간
             </label>
             <select
               id={morningId}
@@ -275,7 +301,7 @@ export function RoutineForm({ focus = false }: { focus?: boolean }) {
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor={eveningId}>
-              저녁에 쓸 수 있는 시간
+              저녁 시간
             </label>
             <select
               id={eveningId}
@@ -294,14 +320,22 @@ export function RoutineForm({ focus = false }: { focus?: boolean }) {
         </div>
 
         {replacing && (
-          <p className={styles.replaceNotice}>
-            <Icon name="info" size="sm" />
-            <span>
-              지금 {focus ? "기타" : "기본"} 루틴이 새 루틴으로 바뀌어요. 편집한
-              단계도 사라지고, 오늘 완료와 이번 주 달성률은 새 루틴 기준으로
-              다시 세요. 지난 수행 기록은 남아요.
+          <div className={styles.replaceNotice}>
+            {/* p 가 아니라 div — 열린 ⓘ 창(div)이 p 안에 들어가면 DOM 중첩 오류다 */}
+            <Icon name="swap_horiz" size="sm" />
+            <span className={styles.replaceText}>
+              {/* 되돌릴 수 없는 손실(편집한 단계)은 ⓘ 안에 두지 않는다 — 누르기 전에 보여야 한다. */}
+              지금 {focus ? "이 내" : "기본"} 루틴과 편집한 단계가 사라지고 새
+              루틴으로 바뀌어요.
             </span>
-          </p>
+            <InfoTip
+              label="루틴을 다시 만들면 달라지는 것"
+              title="루틴을 다시 만들면"
+            >
+              <p>오늘 완료와 이번 주 달성률은 새 루틴 기준으로 다시 세요.</p>
+              <p>지난 수행 기록은 남아요.</p>
+            </InfoTip>
+          </div>
         )}
 
         {/* 진행 표시는 전면 오버레이(AIWorkingOverlay)가 맡는다 — 버튼은 잠그기만 한다. */}
@@ -329,7 +363,7 @@ export function RoutineForm({ focus = false }: { focus?: boolean }) {
           disabled={status === "saving"}
         >
           <Icon name="refresh" />
-          {status === "saving" ? "저장 중…" : "만든 루틴 다시 저장하기"}
+          {status === "saving" ? "저장 중…" : "다시 저장"}
         </button>
       )}
     </section>

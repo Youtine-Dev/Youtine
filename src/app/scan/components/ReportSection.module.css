@@ -54,9 +54,11 @@
   transition: background 0.2s ease;
 }
 
-.analyze:hover:not(:disabled) {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .analyze:hover:not(:disabled) {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .analyze:disabled {
@@ -238,8 +240,10 @@
   letter-spacing: var(--tracking-label-sm);
 }
 
-.alertCta:hover {
-  background: var(--error-container);
+@media (hover: hover) and (pointer: fine) {
+  .alertCta:hover {
+    background: var(--error-container);
+  }
 }
 
 /* 성분 없는 제품 안내 아래 — 주의(빨강) 동작이 아니라 다음 할 일이라 보조 색을 쓴다(m3). */
@@ -256,9 +260,11 @@
   color: var(--on-secondary-container);
 }
 
-.photoCta:hover {
-  background: var(--secondary);
-  color: var(--on-secondary);
+@media (hover: hover) and (pointer: fine) {
+  .photoCta:hover {
+    background: var(--secondary);
+    color: var(--on-secondary);
+  }
 }
 
 /* ── 분석 탭(타입별·시너지) ────────────────────────────── */
@@ -381,12 +387,24 @@
   }
 }
 
-/* 진단으로 읽히지 않게 결과 아래 고정한다(ConcernSection 과 같은 원칙). */
+/* 진단으로 읽히지 않게 결과 아래 고정한다(ConcernSection 과 같은 원칙). 문구 + ⓘ 한 줄. */
 .disclaimer {
+  display: flex;
+  align-items: center;
+  /* ⓘ 의 음수 여백(-12px)을 메워 문구에 붙지 않게 */
+  gap: 14px;
   color: var(--outline);
   font: var(--text-label-sm);
   letter-spacing: var(--tracking-label-sm);
   line-height: 1.6;
+}
+
+/* 추천 성분을 쓸 때의 주의 — 고지(outline)보다 한 단계 진하게, 숨기지 않는다. */
+.caution {
+  margin-bottom: 8px;
+  color: var(--on-surface-variant);
+  font: var(--text-body-md);
+  font-size: 14px;
 }
 
 @media (prefers-reduced-motion: reduce) {

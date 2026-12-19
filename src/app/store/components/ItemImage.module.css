@@ -1,0 +1,103 @@
+/* 카테고리 색 받침. 색은 컨테이너 토큰을 카드 표면에 섞어 만든다 — 라이트·다크가 토큰을 따라 같이 뒤집힌다. */
+.plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--surface-container);
+  color: var(--primary);
+}
+
+.plate[data-tone="toner"],
+.plate[data-tone="cleansing"] {
+  background: color-mix(
+    in srgb,
+    var(--tertiary-container) 60%,
+    var(--surface-container-lowest)
+  );
+  color: var(--on-tertiary-container);
+}
+
+.plate[data-tone="serum"],
+.plate[data-tone="sun"] {
+  background: color-mix(
+    in srgb,
+    var(--secondary-container) 70%,
+    var(--surface-container-lowest)
+  );
+  color: var(--on-secondary-container);
+}
+
+.plate[data-tone="cream"] {
+  background: color-mix(
+    in srgb,
+    var(--primary) 16%,
+    var(--surface-container-lowest)
+  );
+  color: var(--primary);
+}
+
+.plate[data-tone="mask"] {
+  background: color-mix(
+    in srgb,
+    var(--accent-container) 70%,
+    var(--surface-container-lowest)
+  );
+  color: var(--on-accent-container);
+}
+
+.fill {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.sm {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-md);
+}
+
+/* 용기 사진은 받침 안에서 여백을 두고 앉힌다 — 꽉 채우면 용기 끝이 잘리고 받침 색이 안 보인다. */
+.frame {
+  position: absolute;
+  inset: 12%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.sm .frame {
+  inset: 6px;
+  border-radius: var(--radius-sm);
+}
+
+.image {
+  object-fit: contain;
+}
+
+/* 카탈로그 사진은 대부분 흰 배경 JPEG 다. 라이트에서는 곱하기로 흰 바탕을 받침 색에 녹인다 —
+   흰 네모가 받침 위에 스티커처럼 뜨지 않는다. 다크에서 곱하면 사진이 검게 죽어 쓰지 않는다. */
+:global(:root:not([data-theme="dark"])) .image {
+  mix-blend-mode: multiply;
+}
+
+.icon {
+  font-size: 40px;
+}
+
+.sm .icon {
+  font-size: 28px;
+}
+
+.badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background: var(--tertiary);
+  color: var(--on-tertiary);
+  font: var(--text-label-sm);
+  white-space: nowrap;
+}

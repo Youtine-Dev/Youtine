@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { Icon } from "@/components/Icon";
-import { YoutineIcon } from "@/components/YoutineIcon";
+import { NotificationBell } from "@/components/Notifications/NotificationBell";
 import { load, remove, save } from "@/lib/storage/local";
 import { useStored } from "@/lib/storage/useStored";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
@@ -12,26 +12,25 @@ import { useModalFocus } from "@/lib/useModalFocus";
 
 import styles from "./TopAppBar.module.css";
 
-/** 표시 이름 — 계정이 없는 앱이라 기기(localStorage)가 정본이다. */
-const NAME_KEY = "user-name";
+/** 표시 이름. 계정이 없는 앱이라 기기(localStorage)가 정본이다. 고양이 유틴이 이 이름으로 부른다. */
+export const NAME_KEY = "user-name";
 /**
  * 테마 선택("light"|"dark", 없으면 시스템).
- * ⚠️ layout.tsx 의 부트스트랩 스크립트가 같은 키(al:v1:theme)를 원문으로 읽는다 —
- * 키를 바꾸면 그쪽도 함께 바꿀 것.
+ * ⚠️ layout.tsx 의 부트스트랩 스크립트가 같은 키(al:v1:theme)를 원문으로 읽는다. 키를 바꾸면 그쪽도 함께.
  */
 const THEME_KEY = "theme";
 
 type ThemeMode = "system" | "light" | "dark";
 
-const THEME_OPTIONS: { value: ThemeMode; label: string; icon: string }[] = [
-  { value: "system", label: "시스템", icon: "contrast" },
-  { value: "light", label: "라이트", icon: "light_mode" },
-  { value: "dark", label: "다크", icon: "dark_mode" },
+const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
+  { value: "system", label: "시스템" },
+  { value: "light", label: "라이트" },
+  { value: "dark", label: "다크" },
 ];
 
 /**
- * 선택을 저장하고 즉시 적용한다. "시스템"은 저장을 지우고 현재 OS 값을 반영한다
- * (세션 중 OS 설정이 또 바뀌는 경우는 다음 로드에서 부트스트랩이 따라간다).
+ * 선택을 저장하고 즉시 적용한다. "시스템"은 저장을 지우고 현재 OS 값을 반영한다.
+ * 기본은 시스템을 따른다(dark-mode.md › Best practices). 시연(발표)에서 전환이 필요해 선택지는 남겼다.
  */
 function applyTheme(mode: ThemeMode) {
   const root = document.documentElement;
@@ -45,8 +44,7 @@ function applyTheme(mode: ThemeMode) {
     save(THEME_KEY, mode);
     root.dataset.theme = mode;
   }
-  // 상태바 색도 수동 테마를 따른다(3라운드 m13) — layout.tsx 부트스트랩이 만든 하나뿐인
-  // theme-color 를 갱신한다. 값은 방금 바뀐 팔레트의 --surface 를 읽어 hex 이중 관리를 피한다.
+  // 상태바 색도 따라간다. layout.tsx 부트스트랩이 만든 하나뿐인 theme-color 를 갱신한다.
   document
     .querySelector('meta[name="theme-color"]:not([media])')
     ?.setAttribute(
@@ -55,17 +53,17 @@ function applyTheme(mode: ThemeMode) {
     );
 }
 
-/** 설정 모달 — 이름·화면 모드. 스크림·Esc·포커스 규칙은 앱의 다른 모달과 동일. */
-function SettingsModal({ onClose }: { onClose: () => void }) {
+/** 설정 시트: 이름·화면 모드. 그룹 목록 모양(settings.md, lists-and-tables.md). */
+function SettingsSheet({ onClose }: { onClose: () => void }) {
   useBodyScrollLock();
   const nameId = useId();
+  const titleId = useId();
 
-  // 열릴 때 한 번 읽는다 — 입력은 즉시 저장되므로 별도 저장 버튼이 없다.
+  // 열릴 때 한 번 읽는다. 입력은 즉시 저장되므로 별도 저장 버튼이 없다.
   const [name, setName] = useState(() => load<string>(NAME_KEY, ""));
   const theme = useStored<ThemeMode | null>(THEME_KEY, null);
   const mode: ThemeMode = theme.value ?? "system";
 
-  // 초기 포커스(닫기) · Tab 트랩 · 닫힐 때 톱니 버튼으로 복귀 — 공용 훅(3라운드 m31).
   const sheetRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   useModalFocus(sheetRef, closeRef);
@@ -83,74 +81,70 @@ function SettingsModal({ onClose }: { onClose: () => void }) {
       className={styles.overlay}
       role="dialog"
       aria-modal="true"
-      aria-label="설정"
+      aria-labelledby={titleId}
       onClick={onClose}
     >
-      {/* 시트 안쪽 클릭이 스크림으로 새어 닫히지 않게 막는다(IngredientDetailModal 과 같은 규칙) */}
+      {/* 시트 안쪽 클릭이 스크림으로 새어 닫히지 않게 막는다 */}
       <div
         ref={sheetRef}
         className={styles.sheet}
         onClick={(event) => event.stopPropagation()}
       >
+        <span className={styles.grabber} aria-hidden="true" />
         <div className={styles.sheetBar}>
-          <p className={styles.sheetTitle}>설정</p>
+          <h2 id={titleId} className={styles.sheetTitle}>
+            설정
+          </h2>
           <button
             ref={closeRef}
             type="button"
-            className={styles.close}
+            className={styles.done}
             onClick={onClose}
-            aria-label="닫기"
           >
-            <Icon name="close" />
+            완료
           </button>
         </div>
 
-        <div className={styles.field}>
-          <label className={styles.fieldLabel} htmlFor={nameId}>
-            이름
-          </label>
+        <p className={styles.groupHeader}>
+          <label htmlFor={nameId}>이름</label>
+        </p>
+        <div className={styles.group}>
           <input
             id={nameId}
             className={styles.input}
             value={name}
+            placeholder="유틴이 부를 이름"
             onChange={(event) => {
               setName(event.target.value);
-              // 입력 즉시 저장 — subscribe 로 상단바 인사말도 실시간 갱신된다.
+              // 입력 즉시 저장. subscribe 로 홈의 고양이 말풍선도 바로 갱신된다.
               save(NAME_KEY, event.target.value);
             }}
-            placeholder="어떻게 불러 드릴까요?"
             maxLength={20}
+            autoComplete="nickname"
           />
-          <p className={styles.fieldHint}>이 기기에만 저장돼요.</p>
         </div>
+        <p className={styles.groupFooter}>이 기기에만 저장돼요.</p>
 
-        <div className={styles.field}>
-          <p className={styles.fieldLabel}>화면 모드</p>
-          <div
-            className={styles.segment}
-            role="radiogroup"
-            aria-label="화면 모드"
-          >
-            {THEME_OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={mode === option.value}
-                className={`${styles.segmentItem} ${
-                  mode === option.value ? styles.segmentActive : ""
-                }`}
-                onClick={() => applyTheme(option.value)}
-              >
-                <Icon
-                  name={option.icon}
-                  size="sm"
-                  filled={mode === option.value}
-                />
-                {option.label}
-              </button>
-            ))}
-          </div>
+        <p className={styles.groupHeader}>화면 모드</p>
+        <div
+          className={styles.segment}
+          role="radiogroup"
+          aria-label="화면 모드"
+        >
+          {THEME_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={mode === option.value}
+              className={`${styles.segmentItem} ${
+                mode === option.value ? styles.segmentActive : ""
+              }`}
+              onClick={() => applyTheme(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
         </div>
       </div>
     </div>
@@ -158,50 +152,78 @@ function SettingsModal({ onClose }: { onClose: () => void }) {
 }
 
 /**
- * 홈·스캔·내 고민·루틴 상단 바 — 인사말(저장된 이름) + 설정(이름·화면 모드) 진입점.
+ * 탭 화면의 내비게이션 바(iOS): 처음엔 투명한 바 + 본문 위 큰 제목, 스크롤해서 큰 제목이 바 밑으로
+ * 들어가면 유리 막대에 작은 제목이 뜬다(toolbars.md, liquid-glass.md › Scroll edge effect).
+ * 오른쪽 버튼 묶음(화면 전용 · 알림 · 설정)은 유리 캡슐 하나에 모은다(iOS 26 툴바 그룹).
  *
- * @param title 페이지 주제. 화면에는 안 보이는 h1 로만 쓴다 — 예전엔 인사말이 네 페이지
- *   공통 h1 이라 스크린리더 제목 목록이 전부 "안녕하세요"였다(3라운드 I14).
+ * @param title 큰 제목이자 페이지 h1.
+ * @param eyebrow 큰 제목 위 작은 글(예: 오늘 날짜). 클라이언트에서 계산할 값은 컴포넌트로 넘긴다.
+ * @param actions 화면 전용 버튼(예: 상점의 주문 내역·장바구니). 44px 아이콘 버튼으로 맞출 것.
  */
-export function TopAppBar({ title }: { title: string }) {
-  const name = useStored<string>(NAME_KEY, "");
+export function TopAppBar({
+  title,
+  eyebrow,
+  actions,
+}: {
+  title: string;
+  eyebrow?: ReactNode;
+  actions?: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
-  // 이름이 없으면 이름 없이 인사한다 — 가짜 이름("Glow")으로 개인화를 흉내 내지 않는다(P14).
-  const trimmed = name.ready ? name.value.trim() : "";
-  const greeting = trimmed ? `${trimmed}님, 안녕하세요` : "안녕하세요";
+  useEffect(() => {
+    const target = titleRef.current;
+    if (!target) return;
+    // 큰 제목이 바(52px + 안전 영역) 밑으로 사라지면 접힌 상태. 바 높이만큼 위를 잘라 관찰한다.
+    const observer = new IntersectionObserver(
+      ([entry]) => setCollapsed(!entry.isIntersecting),
+      { rootMargin: "-56px 0px 0px 0px", threshold: 0 },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <header className={styles.bar}>
-      <h1 className={styles.srOnly}>{title}</h1>
-      {/* fixed 바는 좌우로 꽉 채우고, 내용만 여기서 --container-max 로 좁힌다(m25). */}
-      <div className={styles.inner}>
-        <div className={styles.identity}>
-          <div className={styles.avatar} aria-hidden="true">
-            <YoutineIcon size={40} />
+    <>
+      <header
+        className={styles.bar}
+        data-collapsed={collapsed ? "" : undefined}
+      >
+        <div className={styles.inner}>
+          {/* 접혔을 때만 보이는 작은 제목. 제목은 아래 h1 이 맡으므로 스크린리더에서는 숨긴다. */}
+          <span className={styles.compactTitle} aria-hidden="true">
+            {title}
+          </span>
+          <div className={styles.actions}>
+            {actions}
+            <NotificationBell />
+            <button
+              type="button"
+              className={styles.gear}
+              onClick={() => setOpen(true)}
+              aria-label="설정"
+            >
+              <Icon name="settings" />
+            </button>
           </div>
-          <p className={styles.title}>{greeting}</p>
         </div>
+      </header>
 
-        <button
-          type="button"
-          className={styles.gear}
-          onClick={() => setOpen(true)}
-          aria-label="설정"
-        >
-          <Icon name="settings" />
-        </button>
+      <div className={styles.titleBlock} data-large-title="">
+        {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
+        <h1 ref={titleRef} className={styles.largeTitle}>
+          {title}
+        </h1>
       </div>
 
-      {/*
-        ⚠️ 포털 필수 — 바에 backdrop-filter 가 있어 fixed 자손의 기준 박스가 헤더가 된다.
-        헤더 안에서 그리면 오버레이가 72px 헤더 안에 갇혀 모달이 화면 위에 붙는다(실측).
-      */}
+      {/* 포털: 바에 backdrop-filter 가 있어 fixed 자손의 기준 박스가 헤더가 된다(실측). */}
       {open &&
         createPortal(
-          <SettingsModal onClose={() => setOpen(false)} />,
+          <SettingsSheet onClose={() => setOpen(false)} />,
           document.body,
         )}
-    </header>
+    </>
   );
 }

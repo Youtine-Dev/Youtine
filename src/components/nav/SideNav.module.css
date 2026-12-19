@@ -1,47 +1,50 @@
-/* lg(1024px) 미만에서는 BottomNav 가 담당한다. 여기서는 아예 렌더 영역을 없앤다. */
+/* lg(1024px) 미만에서는 BottomNav 가 담당한다. 여기서는 렌더 영역을 없앤다. */
 .nav {
   display: none;
 }
 
 @media (min-width: 1024px) {
+  /* 큰 유리 면은 더 불투명하게(liquid-glass.md › Color on glass: sidebars are more opaque) */
   .nav {
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 60; /* 고정 헤더(z-index 50)보다 위 — 사이드바가 헤더를 가로지른다 */
+    z-index: 60;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     width: var(--sidebar-w);
     height: 100dvh;
-    padding: 24px 16px;
-    /* 가로모드 노치 대응 — viewport-fit=cover 를 켰으므로 실제 값이 들어온다 */
-    padding-left: max(16px, env(safe-area-inset-left, 0px));
-    border-right: 1px solid var(--outline-variant);
-    background: var(--surface-container-lowest);
+    padding: 20px 12px;
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    border-right: 0.5px solid var(--separator);
+    background: var(--material-thick);
+    -webkit-backdrop-filter: var(--material-filter);
+    backdrop-filter: var(--material-filter);
   }
 
   .brand {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 24px;
-    padding: 0 12px;
+    margin-bottom: 18px;
+    padding: 4px 10px;
   }
 
   .brandIcon {
-    color: var(--primary);
+    color: var(--tint);
   }
 
   .brandName {
-    font: var(--text-headline-md);
-    color: var(--on-surface);
+    font: var(--text-title3);
+    letter-spacing: -0.01em;
+    color: var(--label);
   }
 
   .list {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
     list-style: none;
   }
 
@@ -49,31 +52,31 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    /* 최소 44px 히트 영역 — 12+20+12 = 44 */
-    padding: 12px;
-    border-radius: var(--radius-md);
-    color: var(--on-surface-variant);
-    font: var(--text-body-md);
-    font-weight: 500;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--radius);
+    color: var(--label);
+    font: var(--text-callout);
     transition:
-      background 0.2s ease,
-      color 0.2s ease;
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
   }
 
-  .item:hover {
-    background: var(--surface-container);
-    color: var(--on-surface);
+  .item .icon {
+    color: var(--tint);
+    font-size: 22px;
   }
 
-  .active {
-    background: var(--primary-container);
-    color: var(--on-primary-container);
-    font-weight: 600;
+  @media (hover: hover) and (pointer: fine) {
+    .item:hover {
+      background: var(--fill-4);
+    }
   }
 
+  .active,
   .active:hover {
-    background: var(--primary-container);
-    color: var(--on-primary-container);
+    background: var(--fill-3);
+    font-weight: 600;
   }
 
   .label {

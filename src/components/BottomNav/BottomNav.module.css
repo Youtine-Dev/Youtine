@@ -1,28 +1,28 @@
+/*
+ * 떠 있는 유리 탭바(Liquid Glass 근사, liquid-glass.md › Cross-platform translation).
+ * 유리는 기능 레이어에만 쓴다: 이 탭바, 내비게이션 바, 시트. 카드·목록에는 쓰지 않는다.
+ * 투명도 줄이기는 globals.css 의 --material-* 토큰이 불투명 값으로 바꿔 준다.
+ */
 .nav {
   position: fixed;
-  bottom: 0;
-  left: 0;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tabbar-gap));
   z-index: 50;
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  width: 100%;
-  /* env() 폴백 0px 필수 — 없으면 미지원 브라우저에서 calc() 전체가 무효가 되어
-     하단 여백이 통째로 사라진다(globals.css 셸 치수 절과 같은 규칙). */
-  padding: 8px 8px calc(24px + env(safe-area-inset-bottom, 0px));
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  background: color-mix(in srgb, var(--surface) 85%, transparent);
-  backdrop-filter: blur(var(--glass-blur));
-  /* --shadow-card 를 그대로 쓸 수 없다 — 그 토큰은 아래로 떨어지는 그림자(Y +4px)라
-     화면 맨 아래 고정된 이 바에서는 뷰포트 밖으로 나가 보이지 않는다. 방향만 위로
-     뒤집고, 색은 리터럴 대신 --scrim(라이트 #191c1d / 다크 #000)에서 뽑아
-     --shadow-card 의 라이트 4% / 다크 40% 규칙을 그대로 따라간다.
-     ⛔ 리터럴 rgb 로 되돌리면 다크에서 그림자가 사실상 소멸한다(디자인 부채 항목). */
-  box-shadow: 0 -4px 20px color-mix(in srgb, var(--scrim) 4%, transparent);
-}
-
-:global(:root[data-theme="dark"]) .nav {
-  box-shadow: 0 -4px 20px color-mix(in srgb, var(--scrim) 40%, transparent);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  width: min(calc(100% - 24px), 460px);
+  height: var(--tabbar-h);
+  padding: 4px;
+  translate: -50% 0;
+  border: 0.5px solid var(--material-border);
+  border-radius: var(--radius-full);
+  background: var(--material-bar);
+  -webkit-backdrop-filter: var(--material-filter);
+  backdrop-filter: var(--material-filter);
+  box-shadow:
+    var(--material-shadow),
+    inset 0 1px 0 var(--material-highlight);
 }
 
 .item {
@@ -30,36 +30,40 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 6px 16px;
-  border-radius: var(--radius-md);
-  color: var(--on-surface-variant);
+  gap: 1px;
+  min-width: 0;
+  min-height: 44px;
+  border-radius: var(--radius-full);
+  color: var(--label);
   transition:
-    color 0.2s ease,
-    transform 0.15s ease;
+    background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    scale var(--dur-press) var(--ease-out);
 }
 
-.item:active {
-  transform: scale(0.9);
-}
-
-.active {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-}
-
-.label {
-  margin-top: 4px;
-  font: var(--text-label-sm);
-  letter-spacing: var(--tracking-label-sm);
+/* 명시도 2: Icon.module.css 의 24px 를 이긴다 */
+.item .icon {
+  font-size: 25px;
 }
 
 /*
- * lg(1024px) 부터 좌측 SideNav 가 대신한다.
- *
- * 예전 기준은 768px 이었는데 대체 네비가 없어서 **768px 이상에서 섹션 간 이동이
- * 아예 불가능**했다(R1). 이제 숨김 기준을 사이드바 등장 시점과 정확히 맞춰
- * 네비게이션이 비는 구간이 없다.
+ * 선택된 탭: 틴트 + 유리 위의 옅은 알약(iOS 26 탭바의 선택 표시).
+ * 글자색이 --tint 가 아닌 이유: 알약이 바탕을 어둡게 해 --tint 는 4.26~4.45 로,
+ * 10px 라벨에 필요한 4.5:1 에 못 미친다.
  */
+.active {
+  background: var(--fill-3);
+  color: var(--tint-strong);
+}
+
+.label {
+  max-width: 100%;
+  overflow: hidden;
+  font: 600 10px/12px var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (min-width: 1024px) {
   .nav {
     display: none;

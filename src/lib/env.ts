@@ -66,6 +66,43 @@ export const serverEnv = {
       password: required(process.env.DB_PASSWORD, "DB_PASSWORD"),
     };
   },
+  /**
+   * 웹 푸시 VAPID 키(`npx web-push generate-vapid-keys`). 셋 중 하나라도 없으면 `null` —
+   * 푸시만 꺼지고 알림함은 그대로 동작한다(계획서 '외부 대기'). 그래서 `required` 로 던지지 않는다.
+   * subject 는 `mailto:` 또는 `https:` URL(푸시 서비스가 문제 시 연락할 곳).
+   */
+  get vapid(): {
+    publicKey: string;
+    privateKey: string;
+    subject: string;
+  } | null {
+    const publicKey = process.env.VAPID_PUBLIC_KEY;
+    const privateKey = process.env.VAPID_PRIVATE_KEY;
+    const subject = process.env.VAPID_SUBJECT;
+    return publicKey && privateKey && subject
+      ? { publicKey, privateKey, subject }
+      : null;
+  },
+  /**
+   * 식약처 의약품 제품 허가정보 API(data.go.kr 15095677) 인증키 — **Decoding 키**를 넣는다
+   * (요청에서 다시 인코딩하므로 Encoding 키를 넣으면 이중 인코딩돼 거부된다).
+   * 없으면 `null` — 약 검색만 꺼지고 직접 입력 등록은 동작한다(계획서 '외부 대기').
+   */
+  get mfdsApiKey(): string | null {
+    return process.env.MFDS_API_KEY?.trim() || null;
+  },
+  /**
+   * 알림 스케줄러를 이 프로세스에서 돌릴지. 기본은 **프로덕션만** 켠다.
+   * dev 3000 은 운영 DB 에 붙어 있어서, 거기서도 돌면 운영 컨테이너와 같은 알림을 두고 경쟁한다 —
+   * INSERT 를 먼저 한 쪽만 푸시를 보내는데 dev 의 VAPID 키로는 운영 구독에 못 보낸다(알림 유실).
+   * `on`/`off` 로 강제할 수 있다.
+   */
+  get notifyScheduler(): boolean {
+    const flag = process.env.NOTIFY_SCHEDULER;
+    if (flag === "on") return true;
+    if (flag === "off") return false;
+    return process.env.NODE_ENV === "production";
+  },
 } as const;
 
 export const isProduction = process.env.NODE_ENV === "production";

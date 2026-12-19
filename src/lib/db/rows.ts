@@ -6,13 +6,16 @@
  * 스키마를 고쳤는데 코드를 안 고치면 `as` 는 조용히 통과시키고 화면에서 터진다.
  */
 
-import type {
-  Product,
-  Routine,
-  RoutineRun,
-  RoutineStep,
-  RoutineTime,
-  SkinProfile,
+import {
+  isSkinConcern,
+  isSkinType,
+  SKIN_CONCERNS,
+  type Product,
+  type Routine,
+  type RoutineRun,
+  type RoutineStep,
+  type RoutineTime,
+  type SkinProfile,
 } from "@/types/skincare";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -45,7 +48,7 @@ function iso(value: unknown): string {
  * 보장이 없다. 파싱된 배열로 올 수도, 문자열로 올 수도 있어 **둘 다 받는다.**
  * 깨진 값이면 빈 배열로 떨어뜨린다 — 성분이 없는 것과 화면이 죽는 것 중에는 전자가 낫다.
  */
-function strArray(value: unknown): string[] {
+export function strArray(value: unknown): string[] {
   if (Array.isArray(value)) {
     return value.filter((item): item is string => typeof item === "string");
   }
@@ -159,18 +162,26 @@ export function toRoutineRun(row: unknown): RoutineRun | null {
   };
 }
 
+/**
+ * ⚠️ `skin_type`·`concerns`(009)를 빠뜨리면 화면이 `skinConcerns.join` 에서 터진다 — 타입은
+ * 필수 필드인데 값이 undefined 로 흘렀다(2026-11-18 내 고민 탭 오류).
+ * wonder 가 '' 인 행도 프로필이다 — 피부 타입만 먼저 저장하면(PATCH) NOT NULL 칸이 '' 로 채워진다.
+ * 목록 밖 값은 버린다(옛 값이 남아도 화면·루틴 생성이 막히지 않게 — 009 주석과 같은 규칙).
+ */
 export function toSkinProfile(row: unknown): SkinProfile | null {
   if (!isRecord(row)) return null;
 
-  const wonder = str(row.wonder);
-  if (!wonder) return null;
-
+  const concerns = strArray(row.concerns);
   return {
-    wonder,
+    wonder: str(row.wonder),
     usableTime: {
       morning: str(row.usable_morning),
       evening: str(row.usable_evening),
     },
+    skinType: isSkinType(row.skin_type) ? row.skin_type : null,
+    skinConcerns: SKIN_CONCERNS.filter(
+      (concern) => isSkinConcern(concern) && concerns.includes(concern),
+    ),
     updatedAt: iso(row.updated_at),
   };
 }

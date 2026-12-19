@@ -1,0 +1,143 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-card);
+  list-style: none;
+}
+
+/* 줄 사이 점선 — 영수증처럼 끊어 읽힌다 */
+.card > li + li {
+  padding-top: 20px;
+  border-top: 1px dashed var(--outline-variant);
+}
+
+.lineEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lineTotal {
+  color: var(--on-surface);
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  color: var(--on-surface-variant);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .iconButton:hover {
+    background: var(--surface-container);
+    color: var(--error);
+  }
+}
+
+.gone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--on-surface-variant);
+}
+
+.goneIcon {
+  color: var(--outline);
+}
+
+.goneText {
+  flex: 1;
+  font-size: 14px;
+}
+
+.remove {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font-weight: 600;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--error-container);
+  color: var(--on-error-container);
+  font-size: 14px;
+}
+
+.blocked {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--error);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 24px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+}
+
+.cta:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta,
+  .cta:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* 이벤트가 표시(015): 포인트·이벤트는 주황 신호색 하나로 묶는다 */
+.eventTag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: var(--points-soft);
+  color: var(--points);
+  font: 700 11px/16px var(--font-sans);
+}
+
+.eventEnded {
+  display: block;
+  margin-top: 2px;
+  color: var(--label-2);
+  font: var(--text-footnote);
+}

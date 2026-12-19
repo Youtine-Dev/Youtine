@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ApiError } from "@/api/client";
 import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
+import { InfoTip } from "@/components/InfoTip/InfoTip";
 import { saveProfile, useConcernIngredients, useSkinProfile } from "@/lib/data";
 
 import { IngredientProducts } from "@/components/IngredientProducts/IngredientProducts";
@@ -97,9 +98,6 @@ export function ConcernSection() {
     return (
       <section className={styles.card}>
         <h2 className={styles.heading}>어떤 고민이 있나요?</h2>
-        <p className={styles.lead}>
-          고민을 적으면 도움이 되는 성분을 찾아 드려요.
-        </p>
 
         <textarea
           className={styles.input}
@@ -174,7 +172,7 @@ export function ConcernSection() {
           </button>
         </div>
         {generating && (
-          <p className={styles.hint}>성분을 다 찾은 뒤에 고칠 수 있어요.</p>
+          <p className={styles.hint}>성분을 다 찾으면 고칠 수 있어요</p>
         )}
       </section>
 
@@ -208,7 +206,7 @@ export function ConcernSection() {
           <p className={styles.empty}>
             성분을 고르지 못했어요.
             <br />
-            고민을 조금 더 구체적으로 적어 보세요.
+            고민을 더 자세히 적어 보세요.
           </p>
         ) : (
           <ul className={styles.list}>
@@ -253,29 +251,32 @@ export function ConcernSection() {
           </ul>
         )}
 
-        {/* 진단으로 읽히지 않도록 결과 옆에 고정한다. 프롬프트 규칙 5 와 짝이다. */}
-        <p className={styles.disclaimer}>
-          일반적인 정보이며 의학적 조언이 아닙니다.
-          <br />
-          피부 질환이 의심되면 전문의와 상담하세요.
-        </p>
+        {/* 진단으로 읽히지 않도록 결과 옆에 고정한다. 프롬프트 규칙 5 와 짝이다.
+            div — InfoTip 이 열리면 창(div·h2)이 이 안에 그려져 p 로는 중첩 규칙 위반이다. */}
+        <div className={styles.disclaimer}>
+          {/* 상담 권고는 안전 안내라 ⓘ 안에 숨기지 않는다(InfoTip 규칙). */}
+          <span>
+            AI 추천 · 의학적 조언이 아니에요. 피부 질환은 전문의와 상담하세요.
+          </span>
+          <InfoTip label="AI 추천 안내">
+            <p>
+              적어 둔 고민을 바탕으로 AI가 고른 일반적인 성분 정보예요. 같은
+              고민이라도 결과가 달라질 수 있어요.
+            </p>
+          </InfoTip>
+        </div>
       </section>
 
       {/*
         이 탭의 마지막 칸이다 — 고민 → 성분 → 제품까지 왔으면 다음은 루틴이다.
-        여기서 나가면 `condition = "고민 집중"` 으로 저장돼 기본 루틴을 덮지 않는다.
+        여기서 나가면 새 내 루틴 세트(`condition = "내 루틴:<난수>"`)로 저장돼 기본 루틴·다른 내 루틴을 덮지 않는다.
       */}
       <section className={styles.card}>
-        {/* 루틴 탭·생성 화면이 쓰는 이름("기타 루틴")과 맞춘다 — 제목과 버튼이 다른 말을 했다(3라운드 m33). */}
-        <h2 className={styles.heading}>이 고민으로 기타 루틴 만들기</h2>
-        <p className={styles.lead}>
-          선반에 담은 제품으로 이 고민에 집중한 아침·저녁 루틴을 짜 드려요.
-          <br />
-          기본 루틴은 그대로 남습니다.
-        </p>
+        {/* 루틴 탭·생성 화면이 쓰는 이름("내 루틴")과 맞춘다. 제목과 버튼이 다른 말을 했다(3라운드 m33). */}
+        <h2 className={styles.heading}>이 고민으로 내 루틴 만들기</h2>
+        <p className={styles.lead}>기본 루틴은 그대로 남아요.</p>
         <Link className={styles.cta} href="/routine/new?focus=1">
-          <Icon name="auto_awesome" filled size="sm" />
-          기타 루틴 만들기
+          <Icon name="auto_awesome" filled size="sm" />내 루틴 만들기
         </Link>
       </section>
     </>

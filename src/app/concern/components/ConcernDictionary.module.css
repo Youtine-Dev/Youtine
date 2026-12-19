@@ -26,21 +26,13 @@
 }
 
 .headText {
-  display: flex;
   flex: 1;
-  flex-direction: column;
-  gap: 4px;
   min-width: 0;
 }
 
 .heading {
   font: var(--text-headline-md);
   color: var(--on-surface);
-}
-
-.lead {
-  font: var(--text-body-md);
-  color: var(--on-surface-variant);
 }
 
 .chevron {

@@ -1,0 +1,124 @@
+/* 루틴 커버(앨범 아트): 정사각형. 글자 크기는 커버 폭에 맞춰(cqi) 카드·플레이리스트·미니 플레이어에서 같은 비율이다. */
+.cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  container-type: inline-size;
+}
+
+/* 시간대별 빛: 아침은 버터→하늘(밝은 아침), 저녁은 하늘→초록 짙은 색(밤). 글자색은 양 끝 모두와 대비가 맞는 짝. */
+.am {
+  background: linear-gradient(
+    150deg,
+    var(--secondary-container) 0%,
+    var(--tertiary-container) 100%
+  );
+  color: var(--on-secondary-container);
+}
+
+.pm {
+  background: linear-gradient(150deg, var(--tertiary) 0%, var(--primary) 100%);
+  color: var(--on-primary);
+}
+
+/* 다크에선 --tertiary·--primary 가 밝은 색이라 밤 커버가 낮처럼 보인다. 어두운 짝으로 바꾼다. */
+:global(:root[data-theme="dark"]) .pm {
+  background: linear-gradient(
+    150deg,
+    var(--tertiary-container) 0%,
+    var(--primary-container) 100%
+  );
+  color: var(--on-tertiary-container);
+}
+
+/* 내 루틴: 고양이 귀 분홍(accent)으로 기본 루틴과 한눈에 갈린다. */
+.focus {
+  background: linear-gradient(
+    150deg,
+    var(--accent-container) 0%,
+    var(--tertiary-container) 100%
+  );
+  color: var(--on-accent-container);
+}
+
+/* 큰 해·달: 오른쪽 위로 잘려 나가게(앨범 아트처럼 꽉 찬 느낌). 명시도 2: Icon.module.css 의 크기를 이긴다. */
+.cover .glyph {
+  position: absolute;
+  top: -10cqi;
+  right: -12cqi;
+  font-size: 78cqi;
+  opacity: 0.9;
+}
+
+.label {
+  position: absolute;
+  left: 9cqi;
+  bottom: 8cqi;
+  font: var(--text-body-md);
+  font-size: 15cqi;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* 미니 플레이어 크기(44px)에선 글자가 읽히지 않는다. 그림만 남긴다. */
+@container (max-width: 80px) {
+  .label {
+    display: none;
+  }
+}
+
+/* ── 재생 중 막대 ─────────────────────────────────────────────── */
+.eq {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: flex-end;
+  gap: 2px;
+  width: 14px;
+  height: 14px;
+}
+
+.eq span {
+  flex: 1;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: eq 0.9s var(--ease-in-out) infinite;
+}
+
+.eq span:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.eq span:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq span {
+    animation: none;
+  }
+
+  .eq span:nth-child(1) {
+    transform: scaleY(0.5);
+  }
+
+  .eq span:nth-child(3) {
+    transform: scaleY(0.7);
+  }
+}

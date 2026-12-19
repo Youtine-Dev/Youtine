@@ -1,8 +1,8 @@
 /**
  * POST /api/ai/search — 검색어로 제품 후보를 찾는다.
  *
- * `/api/ai/*` 중 **유일하게 웹 도구를 쓴다**(`WebSearch`·`WebFetch`).
- * 성분 추출과 달리 모델의 기억이 아니라 화해 검색 결과를 근거로 삼기 위해서다.
+ * 사진 없는 성분 추출(`ingredients/route.ts`)과 함께 웹 도구(`WebSearch`·`WebFetch`)를 쓴다.
+ * 모델의 기억이 아니라 화해 검색 결과를 근거로 삼기 위해서다.
  *
  * ⚠️ 웹 도구를 여는 엔드포인트라 러너의 도구 제한이 실제로 걸리는지가 중요하다.
  * `--allowedTools` 만으로는 제한되지 않는다는 것을 실측으로 확인하고 `--tools` 로 고쳤다
@@ -419,6 +419,15 @@ export async function POST(request: Request) {
         },
         { status: 503 },
       );
+    }
+
+    /*
+     * 인기 탭의 지나가는 검색(`aiFallback: false`)은 여기서 멈춘다 — 화해 구조가 바뀐 날
+     * 검색마다 18~37초 Claude 호출이 사용자당 1건 슬롯을 잡으면 다른 AI 기능이 429 가 된다.
+     * 캐시하지 않는다(등록 탭이 같은 검색어로 AI 폴백을 받아야 한다).
+     */
+    if (body.aiFallback === false) {
+      return Response.json({ candidates: local });
     }
 
     // 여기서부터가 claude 프로세스를 띄우는 구간이다 — 사용자당 동시 1건 + 전역 상한.

@@ -1,0 +1,190 @@
+/* 공유 시트: 폰에선 아래에서 올라오는 시트, 넓은 화면에선 가운데 카드(앱 모달 공통 스크림). */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: color-mix(in srgb, var(--scrim) 72%, transparent);
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  animation: rise var(--dur-base) var(--ease-out);
+}
+
+@media (min-width: 768px) {
+  .overlay {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .sheet {
+    border-radius: var(--radius-xl);
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  font: var(--text-headline-md);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border-radius: var(--radius-full);
+  color: var(--on-surface-variant);
+}
+
+.lead,
+.hint {
+  color: var(--on-surface-variant);
+  font: var(--text-body-md);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.hint {
+  font: var(--text-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+.label {
+  font: var(--text-body-md);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 16px: 아래면 iOS Safari 가 포커스 때 화면을 확대한다 */
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  font: var(--text-body-md);
+  font-size: 16px;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.codeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.codeLabel {
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+  font-weight: 700;
+}
+
+.code {
+  font: var(--text-headline-md);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.primary,
+.secondary,
+.small,
+.danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: var(--radius-full);
+  font: var(--text-body-md);
+  font-weight: 700;
+}
+
+.primary,
+.secondary {
+  flex: 1;
+}
+
+.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.secondary,
+.small {
+  border: 1px solid var(--outline-variant);
+  color: var(--on-surface-variant);
+}
+
+.small {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.danger {
+  align-self: center;
+  min-height: 44px;
+  color: var(--error);
+  font-size: 14px;
+}
+
+.primary:disabled,
+.danger:disabled,
+.close:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.error {
+  color: var(--error);
+  font: var(--text-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}

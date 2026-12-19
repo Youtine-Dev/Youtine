@@ -22,6 +22,7 @@ import {
   textArray,
 } from "@/lib/db/input";
 import { toRoutineRun } from "@/lib/db/rows";
+import { awardForRun } from "@/lib/points/repo";
 
 export const runtime = "nodejs";
 
@@ -133,6 +134,22 @@ export async function POST(request: Request) {
       throw new Error("멱등 폴백: 기존 수행 행을 찾지 못함");
     }
 
+    /*
+     * 포인트 적립(015). 새로 저장된 수행에만 준다(재시도가 수렴한 위 200 경로에서는 주지 않는다).
+     * 적립 실패가 수행 저장을 실패로 만들면 안 된다: 기록은 이미 커밋됐다. 로그만 남긴다.
+     */
+    let reward = null;
+    try {
+      reward = await awardForRun({
+        userId,
+        routineId,
+        finishedAt,
+        completedSteps: completedStepIds.length,
+      });
+    } catch (error) {
+      console.error("[api/runs] 포인트 적립 실패:", error);
+    }
+
     return Response.json(
       {
         id,
@@ -140,6 +157,7 @@ export async function POST(request: Request) {
         startedAt: startedAt.toISOString(),
         finishedAt: finishedAt.toISOString(),
         completedStepIds,
+        reward,
       },
       { status: 201 },
     );

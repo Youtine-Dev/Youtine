@@ -3,7 +3,7 @@
  *
  * 저장은 **`condition` 단위 교체**다 — 한 번 생성할 때 아침·저녁이 한 세트로 나오므로
  * 요청에 담긴 조건의 세트만 갈아 끼운다(반쪽만 남는 경우가 없고, 기본 루틴과
- * 고민 집중 루틴이 서로를 지우지 않는다). 전체 삭제는 `deleteRoutines`(DELETE)가 담당한다.
+ * 내 루틴 세트들이 서로를 지우지 않는다). 전체 삭제는 `deleteRoutines`(DELETE)가 담당한다.
  */
 
 import type { Routine } from "@/types/skincare";

@@ -1,0 +1,171 @@
+/* '내 피부' — 피부 타입·고민 알약. 카드·제목·버튼은 ConcernSection.module.css 를 같이 쓴다. */
+
+/* 제목 + ⓘ. ⓘ 의 음수 여백(-12px)만큼 간격을 둬 제목에 붙지 않게 한다. */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* fieldset 기본 테두리·여백을 걷는다(전역 리셋에 없다). */
+.group {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-bottom: 10px;
+  padding: 0;
+  font: var(--text-body-md);
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.legendNote {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--on-surface-variant);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.option {
+  position: relative;
+  display: inline-flex;
+}
+
+/* 시각적으로만 숨긴다 — 포커스·낭독·키보드 조작은 그대로 받는다. */
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  /* 터치 타깃 44px 이상 — 반응형 계획서 R7 기준. 라벨 전체가 누르는 자리다. */
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1.5px solid var(--outline-variant);
+  border-radius: var(--radius-full);
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  font: var(--text-body-md);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* 고른 알약은 제외 — 아니면 hover 배경이 채운 색을 덮어 흰 글자가 사라진다. */
+@media (hover: hover) and (pointer: fine) {
+  .option:hover .input:not(:checked, :disabled) + .pill {
+    background: var(--surface-container-low);
+  }
+}
+
+.input:focus-visible + .pill {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* 하나만 고르는 타입은 진한 세이지, 여러 개 고르는 고민은 버터색 — 한눈에 "하나 vs 여럿"이 갈린다. */
+.input:checked + .typePill {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.input:checked + .concernPill {
+  border-color: var(--secondary);
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.input:disabled + .pill {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/*
+ * 고른 순간 발자국이 톡 찍힌다 — 사용자 동작에 답하는 움직임만 둔다.
+ * 알약 **밖 오른쪽 위 모서리에 겹쳐** 찍는다(absolute). 예전엔 알약 안에 들어가 그 알약이 넓어지고
+ * 줄바꿈이 바뀌어 옆 알약들이 하나씩 밀려났다(사용자 보고 2026-11-18).
+ * `.option .mark` 로 명시도를 올린다 — 아이콘 폰트 CSS 의 24px 가 크기를 덮는다.
+ */
+.option .mark {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-lowest);
+  box-shadow: 0 1px 3px rgb(35 64 48 / 18%);
+  font-size: 15px;
+  pointer-events: none;
+  animation: stamp 0.24s var(--ease-spring);
+}
+
+.typePill .mark {
+  color: var(--primary);
+}
+
+.concernPill .mark {
+  color: var(--secondary);
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-20deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option .mark {
+    animation: none;
+  }
+
+  .pill {
+    transition: none;
+  }
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+}
+
+/* 비어 있어도 자리를 지켜 버튼이 오른쪽에 붙는다. */
+.status {
+  flex: 1;
+  min-width: 0;
+  color: var(--primary);
+  font-size: 14px;
+  line-height: 1.5;
+}

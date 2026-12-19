@@ -53,9 +53,11 @@
     transform 0.2s ease;
 }
 
-.primary:hover {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .primary:active {
@@ -83,8 +85,10 @@
   transition: color 0.2s ease;
 }
 
-.subtle:hover {
-  color: var(--primary);
+@media (hover: hover) and (pointer: fine) {
+  .subtle:hover {
+    color: var(--primary);
+  }
 }
 
 .disabled {
@@ -92,10 +96,12 @@
   cursor: not-allowed;
 }
 
-.skip:hover {
-  color: var(--secondary);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+@media (hover: hover) and (pointer: fine) {
+  .skip:hover {
+    color: var(--secondary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
 
 /* 768px 분기 삭제 — --page-inline(clamp 16→40px)이 폭에 따라 이미 늘어난다.

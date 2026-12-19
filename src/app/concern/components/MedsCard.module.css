@@ -1,0 +1,254 @@
+/*
+ * '피부 질환·약' — 카드·제목·입력·버튼은 ConcernSection.module.css, 알약은 SkinTraitsCard.module.css 를 같이 쓴다.
+ * 약은 하늘색(tertiary) 한 가지로 묶는다 — 수행 화면의 약 단계와 같은 색이라 "이게 그 약"으로 이어진다.
+ */
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tertiary);
+  font: var(--text-body-md);
+  font-weight: 600;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+}
+
+/* 약 봉투 라벨처럼 — 왼쪽 하늘색 띠 하나가 '약'이라는 표시다. 줄 전체가 수정 버튼. */
+.item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 16px 14px 20px;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--tertiary);
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.item:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover:not(:disabled) {
+    background: var(--surface-container);
+  }
+}
+
+.itemHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.itemName {
+  font: var(--text-body-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.itemEdit {
+  flex-shrink: 0;
+  color: var(--on-surface-variant);
+}
+
+.itemMeta {
+  color: var(--on-surface-variant);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* 의사 지침 원문 — 목록에선 두 줄까지, 전체는 수정 폼·수행 화면에서. */
+.itemNote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  margin-top: 2px;
+  font: var(--text-body-md);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.add {
+  align-self: flex-start;
+}
+
+.retry {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* ── 등록·수정 폼 ─────────────────────────────────────── */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px;
+  border: 1.5px solid color-mix(in srgb, var(--tertiary) 40%, transparent);
+  border-radius: var(--radius-lg);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* label 에 legend 모양을 빌려 쓴다 — legend 의 아래 여백은 field 간격이 대신한다. */
+.field > label {
+  margin-bottom: 0;
+}
+
+.gap {
+  margin-top: 10px;
+}
+
+.picked {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--tertiary);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.results li + li {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.result:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .result:hover {
+    background: var(--surface-container-low);
+  }
+}
+
+.resultName {
+  font: var(--text-body-md);
+  font-weight: 600;
+}
+
+.resultMeta {
+  color: var(--on-surface-variant);
+  font-size: 13px;
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dateLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--on-surface-variant);
+  font-size: 13px;
+}
+
+/* 네이티브 날짜 칸 — 터치 타깃 44px */
+.dateLabel input {
+  min-height: 44px;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* 삭제는 왼쪽 끝에 떨어뜨려 저장과 헷갈리지 않게 */
+.deleteLink {
+  margin-right: auto;
+  color: var(--error);
+}
+
+.confirmText {
+  flex: 1;
+  min-width: 0;
+  color: var(--on-surface);
+  font: var(--text-body-md);
+  font-weight: 600;
+}
+
+.danger {
+  min-height: 44px;
+  padding: 12px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--error);
+  color: var(--on-error);
+  font: var(--text-body-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

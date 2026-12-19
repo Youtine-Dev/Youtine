@@ -8,10 +8,13 @@
     "node": ">=20.9.0"
   },
   "scripts": {
+    "predev": "node scripts/db-tunnel.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "predev:webpack": "node scripts/db-tunnel.mjs",
     "dev:webpack": "next dev --webpack",
+    "db:tunnel": "node scripts/db-tunnel.mjs",
     "build:webpack": "next build --webpack",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
@@ -28,7 +31,8 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "sharp": "^0.35.5",
-    "swr": "^2.5.1"
+    "swr": "^2.5.1",
+    "web-push": "3.6.7"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.9.1",
@@ -37,6 +41,7 @@
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
+    "@types/web-push": "3.6.4",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.4.3",
     "eslint-config-prettier": "^10.1.8",

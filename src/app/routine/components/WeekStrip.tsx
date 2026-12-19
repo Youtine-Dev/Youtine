@@ -124,7 +124,7 @@ export function WeekStrip() {
   return (
     <section className={styles.card}>
       <div className={styles.head}>
-        <h2 className={styles.heading}>이번 주 진행 상황</h2>
+        <h2 className={styles.heading}>이번 주</h2>
         <button
           type="button"
           className={styles.more}
@@ -238,8 +238,7 @@ function MonthCalendarModal({
         </div>
 
         <p className={styles.summary}>
-          이번 달 <strong>{doneDays}일</strong> 수행 · 오늘까지{" "}
-          {today.getDate()}일
+          {today.getDate()}일 중 <strong>{doneDays}일</strong> 수행
         </p>
 
         <div className={styles.weekdays} aria-hidden="true">

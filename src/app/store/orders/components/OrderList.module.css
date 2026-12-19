@@ -1,0 +1,195 @@
+/* ── 완료 카드 — 결제 직후 첫 화면 ─────────────────────────────── */
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 20px 20px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.doneIcon {
+  font-size: 48px;
+  color: var(--primary);
+}
+
+.doneTitle {
+  color: var(--on-surface);
+  font: var(--text-headline-md);
+}
+
+.doneMeta {
+  color: var(--on-surface-variant);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 완료 카드 안의 품목은 왼쪽 정렬로 읽는다 */
+.done .items {
+  align-self: stretch;
+  margin-top: 8px;
+  text-align: left;
+}
+
+.done .total {
+  align-self: stretch;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 52px;
+  margin-top: 4px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .more:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+}
+
+/* ── 지난 주문 ─────────────────────────────────────────────────── */
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.historyTitle {
+  color: var(--on-surface);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.orders {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  list-style: none;
+}
+
+.order {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-card);
+}
+
+.orderHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  color: var(--on-surface);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.orderNo {
+  color: var(--on-surface-variant);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  list-style: none;
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px dashed var(--outline-variant);
+  color: var(--on-surface);
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.total > span {
+  color: var(--on-surface-variant);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 포인트로 낸 몫(015). 결제 금액 위 차감 줄, 포인트는 주황 신호색 */
+.pointsUsed {
+  display: flex;
+  align-items: baseline;
+  align-self: stretch;
+  justify-content: space-between;
+  color: var(--points);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pointsUsed > span {
+  color: var(--on-surface-variant);
+  font-weight: 600;
+}
+
+/* ── 선반에 담기 ───────────────────────────────────────────────── */
+.shelfAdd,
+.shelfDone {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.shelfAdd {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shelfAdd:hover:not([aria-disabled="true"]) {
+    background: color-mix(
+      in srgb,
+      var(--secondary) 24%,
+      var(--secondary-container)
+    );
+  }
+}
+
+.shelfAdd[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.shelfDone {
+  background: color-mix(
+    in srgb,
+    var(--primary) 14%,
+    var(--surface-container-lowest)
+  );
+  color: var(--primary);
+  cursor: default;
+}
+
+.shelfError {
+  flex-basis: 100%;
+  color: var(--error);
+  font-size: 13px;
+}

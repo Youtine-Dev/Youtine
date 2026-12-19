@@ -1,0 +1,318 @@
+.detail {
+  display: grid;
+  gap: 20px;
+}
+
+.media {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* 태블릿부터 사진 왼쪽 · 정보 오른쪽 */
+@media (min-width: 768px) {
+  .detail {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+    gap: 32px;
+  }
+
+  .media {
+    position: sticky;
+    top: var(--page-pt);
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 2px;
+  /* 터치 타깃 44px — 글자 줄은 낮아도 누르는 상자는 크게 */
+  min-height: 44px;
+  margin: -10px 0 -12px;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover {
+    text-decoration: underline;
+  }
+}
+
+.name {
+  color: var(--on-surface);
+  font: var(--text-headline-md);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container);
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+}
+
+.tagShelf {
+  background: color-mix(
+    in srgb,
+    var(--primary) 14%,
+    var(--surface-container-lowest)
+  );
+  color: var(--primary);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 20px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-card);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--on-surface);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.count {
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+}
+
+.muted {
+  color: var(--on-surface-variant);
+  font: var(--text-body-md);
+}
+
+/* 성분 칩은 누름 영역이 위아래 12px 씩 넓다(IngredientChip) — 줄 간격을 그만큼 띄운다. */
+/* 성분 칩은 20px 짜리 공용 칩이다 — 누르면 설명 창이 열리니 누르는 자리는 44px 로 넓힌다(실측 20px).
+   줄 간격 24px 라 위아래로 12px 씩 넓혀도 옆 줄 칩의 자리와 겹치지 않는다. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 6px;
+  list-style: none;
+}
+
+.chips button {
+  position: relative;
+}
+
+.chips button::after {
+  content: "";
+  position: absolute;
+  inset: -12px -3px;
+}
+
+.warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+
+.warning {
+  display: flex;
+  gap: 8px;
+  color: var(--on-surface);
+  font: var(--text-body-md);
+}
+
+.warning > :first-child {
+  flex-shrink: 0;
+  margin-top: 4px;
+  color: var(--error);
+}
+
+/* ── 담기 바 — 스크롤해도 탭바 바로 위에 붙어 있다 ──────────────── */
+.actions {
+  position: sticky;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 12px);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 14px;
+  border-radius: var(--radius-xl);
+  background: var(--glass-fill);
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--shadow-card-hover);
+}
+
+@media (min-width: 1024px) {
+  .actions {
+    bottom: 24px;
+  }
+}
+
+.qtyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lineTotal {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--on-surface);
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.lineTotalLabel {
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+}
+
+.notice,
+.noticeError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 비어 있을 땐 줄 간격만 지운다 — display:none 으로 숨긴 live 영역은 일부 스크린리더가 변화를 놓친다. */
+.notice:empty,
+.noticeError:empty {
+  margin-top: -10px;
+}
+
+.notice {
+  color: var(--primary);
+}
+
+.noticeError {
+  color: var(--error);
+}
+
+.noticeLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -12px;
+  color: var(--on-surface);
+  text-decoration: underline;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+}
+
+.secondary {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .secondary:hover {
+    background: color-mix(
+      in srgb,
+      var(--secondary) 24%,
+      var(--secondary-container)
+    );
+  }
+}
+
+.primary:active,
+.secondary:active {
+  transform: scale(0.97);
+}
+
+/* 판매하지 않는 상품(404) — 오류가 아니라 빈 상태 한 줄 */
+.notFound {
+  margin: 24px 0 12px;
+  color: var(--on-surface-variant);
+  font: var(--text-body-lg);
+  text-align: center;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-card);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  .secondary,
+  .primary:active,
+  .secondary:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* 내 고민 성분: 칩 테두리만 primary 로(효능 문구 없이 '어느 성분인지'만 보인다, 화장품법 제13조) */
+.mine > button {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}

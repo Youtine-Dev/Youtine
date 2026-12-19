@@ -8,20 +8,16 @@
   box-shadow: var(--shadow-card);
 }
 
-.intro {
+/* 제목 + ⓘ(등록 방법) */
+.titleRow {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
 }
 
 .heading {
   font: var(--text-headline-md);
   color: var(--on-surface);
-}
-
-.lead {
-  font: var(--text-body-md);
-  color: var(--on-surface-variant);
 }
 
 .form {
@@ -68,14 +64,6 @@
   background: var(--primary-fixed);
   color: var(--on-primary-fixed);
   letter-spacing: 0;
-}
-
-/* 사진이 두 종류라 라벨만으로는 쓰임이 구분되지 않는다. 한 줄 설명을 붙인다. */
-.fieldHint {
-  margin-top: -4px;
-  font: var(--text-body-md);
-  font-size: 13px;
-  color: var(--on-surface-variant);
 }
 
 /* DESIGN.md — 테두리 없는 연회색 필드, 포커스 시 sage 테두리 + 부드러운 글로우 */
@@ -129,9 +117,11 @@
   letter-spacing: var(--tracking-label-sm);
 }
 
-.camera:hover:not(:disabled) {
-  background: var(--primary);
-  color: var(--on-primary);
+@media (hover: hover) and (pointer: fine) {
+  .camera:hover:not(:disabled) {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
 }
 
 .camera:disabled {
@@ -195,9 +185,11 @@
     transform 0.15s ease;
 }
 
-.submit:hover:not(:disabled) {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+@media (hover: hover) and (pointer: fine) {
+  .submit:hover:not(:disabled) {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
 }
 
 .submit:active:not(:disabled) {

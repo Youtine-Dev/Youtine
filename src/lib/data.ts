@@ -20,7 +20,9 @@ import {
   fetchIngredientRole,
   fetchShelfReport,
   recommendConcernIngredients,
+  searchProductCandidates,
   type ConcernIngredient,
+  type ProductCandidate,
   type ShelfReportResponse,
 } from "@/api/ai";
 import { ApiError } from "@/api/client";
@@ -40,14 +42,21 @@ import {
   type ConcernKnowledge,
   type IngredientKnowledge,
 } from "@/api/knowledge";
-import { fetchSkinProfile, saveSkinProfile } from "@/api/profile";
+import {
+  fetchSkinProfile,
+  saveSkinProfile,
+  saveSkinTraits as saveSkinTraitsRequest,
+} from "@/api/profile";
 import {
   deleteRoutines as deleteRoutinesRequest,
   fetchRoutines,
   saveRoutines as saveRoutinesRequest,
   type RoutineInput,
 } from "@/api/routines";
+import { fetchDiscover, type DiscoverFeed } from "@/api/discover";
+import { fetchPoints, type PointSummary, type RunReward } from "@/api/points";
 import { createRun, fetchRuns } from "@/api/runs";
+import { importShare } from "@/api/shares";
 import type {
   Product,
   Routine,
@@ -68,11 +77,17 @@ const KEYS = {
   shelfReport: "/ai/report",
   /** 성분으로 찾은 제품. 실제 키에는 성분명이 붙는다. */
   byIngredient: "/products/by-ingredient",
+  /** 화해 후보(인기 탭, AI 폴백 없음). 실제 키에는 검색어가 붙는다. */
+  hwahaeSearch: "/ai/search",
   /** 성분 하나의 공유 지식. 실제 키에는 성분명이 붙는다. DB 읽기라 AI 옵션이 아니다. */
   ingredientKnowledge: "/knowledge/ingredient",
   /** 성분 역할 한두 문장(AI, 성분 단위 공유 캐시). 실제 키에는 성분명이 붙는다. */
   ingredientRole: "/ai/ingredient-role",
   concernKnowledge: "/knowledge/concerns",
+  /** 포인트 잔액·연속 일수·내역(015). 수행 저장·주문 뒤 다시 받는다. */
+  points: "/points",
+  /** 둘러보기 큐레이션(015). */
+  discover: "/discover",
 } as const;
 
 /**
@@ -175,6 +190,22 @@ const NO_RUNS: RoutineRun[] = [];
 export const useProducts = () =>
   useResource(KEYS.products, fetchProducts, NO_PRODUCTS);
 
+const NO_POINTS: PointSummary = {
+  balance: 0,
+  streak: 0,
+  awardedToday: 0,
+  history: [],
+};
+
+/** 포인트 잔액·연속 일수·내역. 처음 부르면 서버가 환영 포인트를 준다. */
+export const usePoints = () => useResource(KEYS.points, fetchPoints, NO_POINTS);
+
+const NO_DISCOVER: DiscoverFeed = { events: [], creators: [], picks: [] };
+
+/** 둘러보기 큐레이션(이벤트·크리에이터·에디터 추천). */
+export const useDiscover = () =>
+  useResource(KEYS.discover, fetchDiscover, NO_DISCOVER);
+
 /**
  * 많이 담긴 순 공유 카탈로그. **빈 배열이 정상이다**(아무도 아직 담지 않은 상태).
  * 화면은 그때 시드 카탈로그로 폴백한다.
@@ -192,6 +223,25 @@ export const useCatalogSearch = (query: string | null) =>
     () => searchCatalogProducts({ query: query ?? "" }),
     NO_PRODUCTS,
   );
+
+const NO_CANDIDATES: ProductCandidate[] = [];
+
+/**
+ * 화해 후보 — 인기 탭 검색이 카탈로그·시드에서 못 찾았을 때만 부른다. 다이소처럼 아직
+ * 아무도 담지 않은 제품도 보이게 하려는 것(2026-11-11). `query` 가 비면 호출하지 않는다.
+ * 외부 사이트라 자동 재검증·재시도를 끈다(AI 옵션과 같은 이유 — 레이트 리밋).
+ */
+export function useHwahaeSearch(
+  query: string | null,
+): Resource<ProductCandidate[]> {
+  const res = useResource(
+    query ? `${KEYS.hwahaeSearch}?q=${encodeURIComponent(query)}` : null,
+    () => searchProductCandidates({ query: query ?? "", aiFallback: false }),
+    null,
+    AI_SWR_OPTIONS,
+  );
+  return { ...res, value: res.value?.candidates ?? NO_CANDIDATES };
+}
 
 /**
  * 인기 목록 + 검색 결과 키 전부. 담기·빼기 뒤 같이 무효화한다 — 검색 키를 빠뜨리면
@@ -407,7 +457,7 @@ export async function saveRoutines(routines: RoutineInput[]): Promise<void> {
 
 /**
  * 세트(condition) 단위 삭제 — 루틴 삭제 버튼(사용자 피드백 2026-08-20).
- * 배열을 받는 이유: 기본 루틴 그룹은 "고민 집중이 아닌 전부"라 이관 데이터의
+ * 배열을 받는 이유: 기본 루틴 그룹은 "내 루틴·따라 하는 루틴이 아닌 전부"라 이관 데이터의
  * 임의 condition 이 섞일 수 있다. 화면에 보이는 그룹과 같은 범위를 지우려면
  * 그 그룹의 condition 들을 각각 지워야 한다(재검토 N2).
  */
@@ -418,17 +468,42 @@ export async function deleteRoutines(conditions: string[]): Promise<void> {
   await mutate(KEYS.routines);
 }
 
+/**
+ * 공유 루틴을 내 '따라 하는 루틴'에 담는다(014). 담은 루틴 id 를 돌려준다. 화면이 그 플레이리스트로 간다.
+ * 루틴 목록 키를 다시 받아 루틴 탭 칸에 바로 보인다.
+ */
+export async function importSharedRoutine(code: string): Promise<string> {
+  const { routineId } = await importShare({ code });
+  await mutate(KEYS.routines);
+  return routineId;
+}
+
+/**
+ * 수행 기록 저장. 새로 저장된 수행이면 서버가 포인트를 적립해 `reward` 로 돌려준다(완료 화면의 +20P).
+ * 기록·포인트 키를 함께 다시 받는다(홈 고양이·연속 일수·상점 잔액이 같이 바뀐다).
+ */
 export async function appendRun(
   input: Omit<RoutineRun, "id">,
-): Promise<RoutineRun> {
+): Promise<RoutineRun & { reward?: RunReward | null }> {
   const created = await createRun(input);
-  await mutate(KEYS.runs);
+  await Promise.all([mutate(KEYS.runs), mutate(KEYS.points)]);
   return created;
 }
 
+/** 결제처럼 포인트가 바뀌는 쓰기 뒤에 부른다. */
+export const refreshPoints = () => mutate(KEYS.points);
+
 export async function saveProfile(
-  input: Omit<SkinProfile, "updatedAt">,
+  input: Pick<SkinProfile, "wonder" | "usableTime">,
 ): Promise<void> {
   await saveSkinProfile(input);
+  await mutate(KEYS.profile);
+}
+
+/** 피부 타입·고민 선택 저장. 루틴 생성이 같은 프로필 키에서 읽으므로 그 키만 다시 받는다. */
+export async function saveSkinTraits(
+  input: Pick<SkinProfile, "skinType" | "skinConcerns">,
+): Promise<void> {
+  await saveSkinTraitsRequest(input);
   await mutate(KEYS.profile);
 }

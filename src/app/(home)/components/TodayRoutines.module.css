@@ -1,0 +1,103 @@
+.card {
+  padding: 20px 0 8px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px 8px;
+}
+
+.count {
+  color: var(--label-2);
+  font: var(--text-subhead);
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  list-style: none;
+}
+
+/* 줄: 셀 높이 60, 구분선은 아이콘 오른쪽부터(lists-and-tables.md › inset 구분선) */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 14px 8px 20px;
+}
+
+.list li + li .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 68px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--fill-4);
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.am {
+  background: var(--butter-soft);
+  color: var(--butter-text);
+}
+
+.pm {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  overflow: hidden;
+  color: var(--label);
+  font: var(--text-headline);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub {
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--label-2);
+  font: var(--text-subhead);
+}
+
+.done {
+  color: var(--tint);
+  font-weight: 600;
+}
+
+.chevron {
+  color: var(--label-3);
+  font-size: 20px;
+}

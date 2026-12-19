@@ -8,8 +8,17 @@ import { useEffect, useRef, useState } from "react";
 import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
 import { useProducts, useRoutines } from "@/lib/data";
+import { localToday, medsFor, withMedSteps } from "@/lib/meds/insert";
+import { useMeds } from "@/lib/meds/useMeds";
 import { stepIcon } from "@/lib/stepIcon";
-import { markRunStep, setStepSkipped } from "@/lib/storage/history";
+import {
+  frozenRunMeds,
+  markRunStep,
+  RUN_START_KEY,
+  type RunStart,
+  setStepSkipped,
+} from "@/lib/storage/history";
+import { useStored } from "@/lib/storage/useStored";
 import type { Product } from "@/types/skincare";
 
 import { HowToList } from "./HowToList";
@@ -18,6 +27,9 @@ import { RunHeader } from "./RunHeader";
 import { StepActions } from "./StepActions";
 import { StepTimer } from "./StepTimer";
 import { StepWarnings } from "./StepWarnings";
+
+/** 인라인 `null` 은 매 렌더 새 참조라 useStored 의 memo 를 무력화한다. */
+const NO_RUN_START: RunStart | null = null;
 
 /**
  * using_product(이름 문자열)를 저장된 제품과 정규화 매칭해 히어로 사진을 찾는다.
@@ -65,14 +77,33 @@ export function RoutineRunner({
   const { ready, value: routines, error, errorMessage, retry } = useRoutines();
   // 히어로에 제품 사진을 얹기 위한 선반 조회 — 실패해도 아이콘 폴백이라 치명적이지 않다.
   const products = useProducts();
+  /*
+   * 바르는 약은 루틴에 저장하지 않고 **여기서** 끼운다(결정 Q7). URL 의 단계 번호는 약을 넣은 목록 기준이라
+   * 약을 받기 전에 번호를 판정하면 마지막 약 단계가 "찾을 수 없어요"로 깜빡인다 — 둘 다 기다린다.
+   * 약을 못 받아도 루틴은 그대로 하게 둔다(아래 안내만).
+   */
+  const meds = useMeds();
+  const { value: runStart } = useStored<RunStart | null>(
+    RUN_START_KEY,
+    NO_RUN_START,
+  );
 
   const routine = routines.find((item) => item.id === routineId);
   const index = Number(step) - 1;
+  /*
+   * 2단계부터는 1단계에서 찍어 둔 약 목록을 쓴다 — 도중에 목록이 바뀌어도 번호가 밀리지 않는다.
+   * 1단계는 지금 목록(다시 서면 새로 찍는다 — 실패 뒤 '다시 시도'가 여기서 반영된다).
+   */
+  const frozen = index > 0 ? frozenRunMeds(runStart, routineId) : undefined;
+  const runMeds =
+    frozen ??
+    (routine ? medsFor(meds.value, routine.time, localToday()) : undefined);
+  const steps = routine ? withMedSteps(routine.steps, runMeds ?? []) : [];
   const valid =
     routine !== undefined &&
     Number.isInteger(index) &&
     index >= 0 &&
-    index < routine.steps.length;
+    index < steps.length;
 
   /*
    * 로드에 실패한 사진 src 를 기억해 아이콘으로 폴백한다(m34, ProductCard 와 같은 방식).
@@ -105,13 +136,17 @@ export function RoutineRunner({
    * '이어서 하기'는 별도 라우트라 메모리로 넘길 수 없다. 훅은 early return 앞에서
    * 무조건 호출해야 하므로 조건은 본문 안에 둔다.
    */
+  const medsKnown = meds.ready || frozen !== undefined;
   useEffect(() => {
-    if (ready && valid) markRunStep(routineId, index + 1);
-  }, [ready, valid, index, routineId]);
+    if (!ready || !medsKnown || !valid) return;
+    markRunStep(routineId, index + 1, index === 0 ? runMeds : undefined);
+    // runMeds 는 매 렌더 새 배열이다 — 원본(meds.value, SWR 참조 유지)이 바뀔 때만 다시 찍는다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, medsKnown, valid, index, routineId, meds.value]);
 
   // 아직 서버 응답 전이다. 여기서 "없음"으로 단정하면
   // 정상 루틴인데도 "찾을 수 없어요"가 한 번 깜빡였다가 사라진다.
-  if (!ready) return <DataState loading label="루틴" />;
+  if (!ready || !medsKnown) return <DataState loading label="루틴" />;
 
   // 네트워크 실패를 "루틴 없음"으로 오판하면 안 되므로 404 판정보다 먼저 처리한다.
   if (error)
@@ -134,16 +169,22 @@ export function RoutineRunner({
     );
   }
 
-  const steps = routine.steps;
   const current = steps[index];
   const next = steps[index + 1];
 
   const nextHref = next
     ? (`/routine/${routineId}/${index + 2}` as Route)
     : (`/routine/${routineId}/done` as Route);
-  const matched = findStepPhoto(current.usingProduct, products.value);
+  // 약 이름이 선반 화장품 이름에 우연히 걸려 엉뚱한 사진이 뜨지 않게, 약 단계는 찾지 않는다.
+  const matched = current.med
+    ? null
+    : findStepPhoto(current.usingProduct, products.value);
+  const icon = current.med ? "medication" : stepIcon(current.routineName);
   const photo = matched !== brokenPhoto ? matched : null;
-  /** '다음'은 이 단계를 한 것으로, '건너뛰기'는 안 한 것으로 남긴다(I10). */
+  /**
+   * '다음'은 이 단계를 한 것으로, '건너뛰기'는 안 한 것으로 남긴다(I10).
+   * 약 단계 id('med:…')도 여기 들어가지만 완료 화면이 `completedStepIds` 로 걸러 기록엔 빠진다.
+   */
   const markStep = (skipped: boolean) => () =>
     setStepSkipped(routineId, current.id, skipped);
 
@@ -177,30 +218,18 @@ export function RoutineRunner({
                 두면 숫자와 겹친다(2026-11-02). 타이머가 없는 단계만 배경에 깐다.
               */
               current.estimatedTime <= 0 && (
-                <Icon
-                  name={stepIcon(current.routineName)}
-                  filled
-                  className={styles.photoIcon}
-                />
+                <Icon name={icon} filled className={styles.photoIcon} />
               )
             )}
 
             {/*
-              제목(단계 칩·소요 시간·제품명)은 히어로 좌측 상단에 얹는다(사용자 요청
+              제목(단계 칩·제품명)은 히어로 좌측 상단에 얹는다(사용자 요청
               2026-08-20). 링크가 없어 pointer-events 를 끊는다 — 탭은 타이머가 받는다.
             */}
             <div className={styles.heroIntro}>
               <p className={styles.meta}>
                 <span className={styles.category}>{current.routineName}</span>
-                {/* 시간이 없는 단계에 "약 1분"을 날조하지 않는다(리뷰 m15).
-                    1분 미만은 초로 — 30초 단계에 '약 1분'이면 아래 타이머 0:30 과 어긋난다(r4 m32). */}
-                {current.estimatedTime > 0 && (
-                  <span className={styles.duration}>
-                    {current.estimatedTime < 60
-                      ? `${current.estimatedTime}초`
-                      : `약 ${Math.round(current.estimatedTime / 60)}분`}
-                  </span>
-                )}
+                {/* 소요 시간 칩은 없앴다 — 시간이 있는 단계엔 바로 아래 큰 타이머가 같은 값을 보여 준다. */}
                 {/*
                   건너뛰기는 히어로에도 상시 둔다(r4 m26) — 하단 바는 히어로가 화면 밖일 때만 떠서
                   흔한 화면(390px·1024×768)에선 아예 안 보였고, 안 한 단계를 '다음'으로 넘겨
@@ -233,7 +262,7 @@ export function RoutineRunner({
                 key={current.id}
                 seconds={current.estimatedTime}
                 onPhoto={photo !== null}
-                icon={photo ? undefined : stepIcon(current.routineName)}
+                icon={photo ? undefined : icon}
               />
             )}
 
@@ -262,6 +291,33 @@ export function RoutineRunner({
         </div>
 
         <div className={styles.details}>
+          {/* 고정된 목록으로 도는 중이면 지금 못 받아도 상관없다 */}
+          {meds.error && !frozen && (
+            <p className={styles.medLoadError} role="alert">
+              <Icon name="error" size="sm" />
+              <span>바르는 약을 불러오지 못했어요.</span>
+              <button type="button" onClick={meds.retry}>
+                다시 시도
+              </button>
+            </p>
+          )}
+
+          {current.med && (
+            /*
+              약 단계 — 이름(히어로 제목) + 사용자가 적은 의사 지침 원문 + 고지만(사용자 결정 2026-11-18).
+              ⛔ 효능·용법 문구를 앱이 덧붙이지 않는다.
+            */
+            <section className={styles.med} aria-label="의사 지침">
+              {current.med.instructions && (
+                <p className={styles.medText}>{current.med.instructions}</p>
+              )}
+              <p className={styles.medNotice}>
+                <Icon name="medical_information" size="sm" />
+                의사·약사 지시를 따르세요.
+              </p>
+            </section>
+          )}
+
           {/*
             순서는 사용법 → 주의사항 → 팁 (사용자 피드백 2026-08-20).
             지금 해야 할 일(사용법)이 첫눈에 오고, 안전(주의)이 참고(팁)보다 앞선다.
@@ -277,7 +333,7 @@ export function RoutineRunner({
                 <Icon name="spa" filled size="sm" />
               </span>
               <div>
-                <p className={styles.expertLabel}>전문가 팁</p>
+                <p className={styles.expertLabel}>팁</p>
                 <ul className={styles.tipList}>
                   {current.tips.map((tip) => (
                     <li key={tip} className={styles.expertText}>
