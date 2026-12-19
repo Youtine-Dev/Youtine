@@ -14,6 +14,8 @@ const PUSH_HOSTS = [
 const PUSH_HOST_SUFFIXES = [".push.apple.com", ".notify.windows.com"];
 
 export function isPushEndpoint(value: string): boolean {
+  // URL 파서는 호스트의 %2e 를 풀어 허용 목록과 맞춰 보지만 발송은 원래 문자열로 한다. 둘이 어긋나지 않게 인코딩된 호스트는 받지 않는다.
+  if (/^[a-z]+:\/\/[^/?#]*%/i.test(value)) return false;
   let url: URL;
   try {
     url = new URL(value);

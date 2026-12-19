@@ -7,6 +7,7 @@
 import { currentUserId } from "@/lib/auth/anonUser";
 import { dbErrorResponse, ensureUser, execute } from "@/lib/db/pool";
 import { readJsonObject, text } from "@/lib/db/input";
+import { MAX_DEVICES } from "@/lib/notify/deliver";
 import { isPushEndpoint } from "@/lib/notify/endpoint";
 
 export const runtime = "nodejs";
@@ -34,6 +35,13 @@ export async function POST(request: Request) {
       `INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth) VALUES (?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), p256dh = VALUES(p256dh), auth = VALUES(auth)`,
       [userId, endpoint, p256dh, auth],
+    );
+    // 사용자당 최근 기기 MAX_DEVICES 대만 남긴다(구독을 무한히 쌓아 발송을 부풀리지 못하게).
+    await execute(
+      `DELETE FROM push_subscriptions WHERE user_id = ? AND id NOT IN (
+         SELECT id FROM (SELECT id FROM push_subscriptions WHERE user_id = ?
+                         ORDER BY id DESC LIMIT ${MAX_DEVICES}) AS keep)`,
+      [userId, userId],
     );
     return Response.json({ ok: true });
   } catch (error) {

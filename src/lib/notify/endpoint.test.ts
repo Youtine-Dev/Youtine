@@ -27,6 +27,10 @@ describe("isPushEndpoint", () => {
     expect(isPushEndpoint("https://evilpush.apple.com.example/x")).toBe(false);
     expect(isPushEndpoint("https://fcm.googleapis.com:8443/x")).toBe(false);
     expect(isPushEndpoint("https://a@fcm.googleapis.com/x")).toBe(false);
+    expect(isPushEndpoint("https://fcm%2egoogleapis.com/x")).toBe(false);
+    expect(isPushEndpoint("https://fcm.googleapis.com/fcm/send/a%2Fb")).toBe(
+      true,
+    );
     expect(isPushEndpoint("not a url")).toBe(false);
   });
 });

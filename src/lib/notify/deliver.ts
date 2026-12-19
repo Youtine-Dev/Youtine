@@ -13,6 +13,9 @@ import type { Notice } from "./routine";
 
 let warnedNoVapid = false;
 
+/** 사용자 1명당 푸시를 받는 기기 수. ponytail: 6대 이상 쓰는 사용자가 생기면 오래된 기기부터 빠진다. */
+export const MAX_DEVICES = 5;
+
 /**
  * 알림함에 넣고, **처음 들어갔을 때만** 푸시한다. 넣었으면 true.
  *
@@ -57,8 +60,11 @@ async function pushToUser(userId: string, notice: Notice): Promise<void> {
     return;
   }
 
+  // 알림 1건이 보내는 푸시 수를 묶는다. 구독을 수천 개 넣어 발송 한 번으로 서버를 붙잡지 못하게.
+  // 구독 API 도 같은 상한으로 오래된 기기를 지운다.
   const rows = await selectRows(
-    "SELECT id, endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = ?",
+    `SELECT id, endpoint, p256dh, auth FROM push_subscriptions
+     WHERE user_id = ? ORDER BY id DESC LIMIT ${MAX_DEVICES}`,
     [userId],
   );
   // 서비스워커가 읽는 모양. tag = dedupe 키 — 앱이 열려 있어 폴링으로도 띄우면 같은 tag 라 하나로 합쳐진다.
@@ -85,6 +91,8 @@ async function pushToUser(userId: string, notice: Notice): Promise<void> {
           vapidDetails: vapid,
           // 루틴 알림은 평소 시각이 지나면 의미가 없다 — 기기가 오래 꺼져 있었으면 버리게 한다.
           TTL: notice.kind === "routine" ? 30 * 60 : 24 * 60 * 60,
+          // 응답 없이 멈춘 연결이 스케줄러 주기를 붙잡지 않게 끊는다(끊기면 아래 catch 로 간다).
+          timeout: 10_000,
         });
         await execute(
           "UPDATE push_subscriptions SET last_ok_at = CURRENT_TIMESTAMP WHERE id = ?",
