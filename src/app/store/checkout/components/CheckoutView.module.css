@@ -107,3 +107,86 @@
     animation: none;
   }
 }
+
+/* 포인트 쓰기(015): 그룹 셀 한 줄 + 스위치(toggles.md) */
+.points {
+  padding: 6px 16px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-cell);
+}
+
+.pointsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+}
+
+.pointsText {
+  display: flex;
+  flex-direction: column;
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.pointsText strong {
+  color: var(--label);
+  font: var(--text-body);
+}
+
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 51px;
+  height: 31px;
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+/* 보이는 크기 51×31, 누르는 영역 44px 이상 */
+.switch::before {
+  content: "";
+  position: absolute;
+  inset: -7px -4px;
+}
+
+.switch[aria-checked="true"] {
+  background: var(--tint-fill);
+}
+
+.switch:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  box-shadow:
+    0 3px 8px rgb(0 0 0 / 15%),
+    0 1px 1px rgb(0 0 0 / 16%);
+  transition: translate var(--dur-base) var(--ease-out);
+}
+
+.switch[aria-checked="true"] .thumb {
+  translate: 20px 0;
+}
+
+/* 포인트를 못 받았을 때 스위치 자리에 둔다. 누르는 영역 44px */
+.retry {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  background: var(--tint-soft);
+  color: var(--tint);
+  font: var(--text-subhead);
+  font-weight: 600;
+}

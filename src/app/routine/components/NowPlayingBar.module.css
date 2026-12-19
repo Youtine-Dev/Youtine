@@ -1,0 +1,108 @@
+/* 막대 높이(64) + 위 여백(8): 페이지 끝 내용이 막대 밑으로 숨지 않게 */
+.spacer {
+  height: 72px;
+}
+
+/* 탭바 바로 위에 뜬다. 좌우는 본문 여백과 맞추고, 넓은 화면에선 본문 폭을 넘지 않게 가운데. */
+.bar {
+  position: fixed;
+  right: var(--page-inline);
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 8px);
+  left: var(--page-inline);
+  z-index: 45;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  max-width: calc(var(--container-max) - 2 * var(--page-inline));
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 8px 10px 8px 8px;
+  border-radius: var(--radius-lg);
+  background: var(--primary-container);
+  box-shadow: var(--shadow-card-hover);
+  color: var(--on-primary-container);
+  animation: rise var(--dur-base) var(--ease-out);
+}
+
+.bar:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* 커버는 작은 정사각: RoutineCover 가 80px 아래에선 글자를 숨긴다 */
+.cover {
+  border-radius: var(--radius-md);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font: var(--text-body-md);
+  font-size: 15px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font: var(--text-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+.subText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background: var(--on-primary-container);
+  color: var(--primary-container);
+}
+
+/* 진행 막대: 아래 가장자리 3px */
+.progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: currentColor;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+/* lg 이상: 탭바 대신 좌측 사이드바. 사이드바 오른쪽 영역 아래에 붙인다. */
+@media (min-width: 1024px) {
+  .bar {
+    bottom: 16px;
+    left: calc(var(--sidebar-w) + var(--page-inline));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+}

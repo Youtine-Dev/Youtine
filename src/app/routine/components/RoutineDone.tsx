@@ -1,11 +1,15 @@
 "use client";
 
+import Image from "next/image";
+
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
 import { InfoTip } from "@/components/InfoTip/InfoTip";
+import type { RunReward } from "@/api/points";
+import cleanCat from "@/app/(home)/components/youtine-cat/clean.webp";
 import { appendRun, useRoutines, useRuns } from "@/lib/data";
 import { completedStepIds } from "@/lib/meds/insert";
 import {
@@ -55,10 +59,12 @@ export function RoutineDone({ routineId }: { routineId: string }) {
   const expired = mine !== null && !start && !consumed;
   /** StrictMode 이중 실행이나 재렌더로 같은 시작 표시가 두 번 기록 요청되는 것을 막는다. */
   const sentRef = useRef(false);
-  /** 재시도해도 같은 시각을 보낸다 — 서버 멱등 키가 `started_at` 이다(RoutineCard m1 과 같은 이유). */
+  /** 재시도해도 같은 시각을 보낸다. 서버 멱등 키가 `started_at` 이다(플레이리스트 화면 완료 기록 m1 과 같은 이유). */
   const finishedAtRef = useRef<string | null>(null);
   /** 기록 저장 실패 여부 — 성공 UI 는 유지한 채 배너로만 알린다. */
   const [saveFailed, setSaveFailed] = useState(false);
+  /** 이번 기록으로 받은 포인트(015). 재시도로 수렴한 기록이면 null(이미 받은 것) */
+  const [reward, setReward] = useState<RunReward | null>(null);
   /**
    * 이 화면에서 본 시작 표시 — 소비(기록 후 삭제·전부 건너뜀)된 뒤에도 건너뛴 단계 표시가
    * '모두 마침'으로 바뀌지 않게 남긴다. effect 에서 담으면 cascading render 라 렌더 중에
@@ -100,8 +106,9 @@ export function RoutineDone({ routineId }: { routineId: string }) {
       finishedAt,
       completedStepIds: completed,
     })
-      .then(() => {
+      .then((created) => {
         setSaveFailed(false);
+        setReward(created.reward ?? null);
         if (start) clearRunStart();
       })
       .catch((err: unknown) => {
@@ -177,7 +184,27 @@ export function RoutineDone({ routineId }: { routineId: string }) {
         {TIME_LABEL[routine.time]}{" "}
         {allSkipped ? "루틴을 건너뛰었어요" : "루틴 완료"}
       </h1>
-      {/* 전부 건너뛰었으면 제목과 아래 안내가 이미 말한다 — "0단계"를 따로 적지 않는다. */}
+      {/*
+        포인트(015): 고양이 유틴이 뽀송해졌다는 보상 순간. 받은 게 없으면(하루 상한·재시도) 비워 둔다.
+        live 영역은 처음부터 있어야 나중에 채운 문구를 읽으므로(StepTimer·ItemDetail 과 같은 규칙)
+        늘 그려 두고 안만 채운다. 비어 있을 땐 CSS(:empty)가 모양과 간격을 지운다.
+      */}
+      <p className={styles.reward} role="status">
+        {reward && reward.earned + reward.bonus > 0 && (
+          <>
+            <Image src={cleanCat} alt="" width={44} height={44} unoptimized />
+            <span>
+              <strong>+{reward.earned + reward.bonus}P</strong>
+              {reward.bonus > 0
+                ? ` 받았어요 · ${reward.streak}일 연속 보너스 포함`
+                : reward.multiplier > 1
+                  ? ` 받았어요 · 이벤트 ${reward.multiplier}배`
+                  : " 받았어요 · 유틴이 뽀송해졌어요"}
+            </span>
+          </>
+        )}
+      </p>
+      {/* 전부 건너뛰었으면 제목과 아래 안내가 이미 말한다. "0단계"를 따로 적지 않는다. */}
       {!allSkipped && (
         <p className={styles.text}>
           {doneCount === total ? `${total}단계` : `${doneCount}/${total}단계`}

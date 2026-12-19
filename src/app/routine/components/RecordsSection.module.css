@@ -34,18 +34,53 @@
   color: var(--on-primary-fixed-variant);
 }
 
+/* 애플 설정 앱식 묶음 목록: 카드 하나 안에 줄을 쌓고 줄 사이는 머리카락 선(아이콘 오른쪽부터). */
 .list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
   list-style: none;
+  padding: 4px 0;
+  /* card.module.css 의 .card 와 같은 바탕(여백만 다르다). 두 모듈을 겹쳐 쓰면 CSS 순서에 따라 여백이 갈린다. */
+  border-radius: var(--radius-xl);
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-card);
 }
 
 .entry {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px;
+  padding: 12px 16px;
+}
+
+.entry + .entry::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 68px;
+  right: 0;
+  border-top: 0.5px solid var(--separator);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  align-self: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  font: var(--text-body-md);
+  font-weight: 600;
+  color: var(--tint);
+}
+
+@media (hover: hover) {
+  .more:hover {
+    background: var(--fill-3);
+  }
 }
 
 .entryIcon {

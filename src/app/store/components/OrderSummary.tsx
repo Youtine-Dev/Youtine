@@ -7,10 +7,13 @@ export function OrderSummary({
   listTotal,
   saved,
   total,
+  points = 0,
 }: {
   listTotal: number;
   saved: number;
   total: number;
+  /** 결제에 쓸 포인트(1P = 1원). 결제 금액은 이것을 뺀 값 한 줄뿐이다(두 값이 함께 '결제 금액'으로 보였다, 검토 확정). */
+  points?: number;
 }) {
   return (
     <dl className={styles.summary}>
@@ -24,9 +27,15 @@ export function OrderSummary({
           <dd>−{formatWon(saved)}</dd>
         </div>
       )}
+      {points > 0 && (
+        <div className={`${styles.row} ${styles.points}`}>
+          <dt>포인트 사용</dt>
+          <dd>−{formatWon(points)}</dd>
+        </div>
+      )}
       <div className={`${styles.row} ${styles.total}`}>
         <dt>결제 금액</dt>
-        <dd>{formatWon(total)}</dd>
+        <dd>{formatWon(total - points)}</dd>
       </div>
     </dl>
   );

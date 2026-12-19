@@ -269,15 +269,14 @@ export function ConcernSection() {
 
       {/*
         이 탭의 마지막 칸이다 — 고민 → 성분 → 제품까지 왔으면 다음은 루틴이다.
-        여기서 나가면 `condition = "고민 집중"` 으로 저장돼 기본 루틴을 덮지 않는다.
+        여기서 나가면 새 내 루틴 세트(`condition = "내 루틴:<난수>"`)로 저장돼 기본 루틴·다른 내 루틴을 덮지 않는다.
       */}
       <section className={styles.card}>
-        {/* 루틴 탭·생성 화면이 쓰는 이름("기타 루틴")과 맞춘다 — 제목과 버튼이 다른 말을 했다(3라운드 m33). */}
-        <h2 className={styles.heading}>이 고민으로 기타 루틴 만들기</h2>
+        {/* 루틴 탭·생성 화면이 쓰는 이름("내 루틴")과 맞춘다. 제목과 버튼이 다른 말을 했다(3라운드 m33). */}
+        <h2 className={styles.heading}>이 고민으로 내 루틴 만들기</h2>
         <p className={styles.lead}>기본 루틴은 그대로 남아요.</p>
         <Link className={styles.cta} href="/routine/new?focus=1">
-          <Icon name="auto_awesome" filled size="sm" />
-          기타 루틴 만들기
+          <Icon name="auto_awesome" filled size="sm" />내 루틴 만들기
         </Link>
       </section>
     </>

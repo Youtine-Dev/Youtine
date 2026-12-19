@@ -1,0 +1,121 @@
+/* 유틴의 한마디: 고양이 목소리(손글씨). 위의 고양이를 가리키는 꼬리가 달린 말풍선이다. */
+.voice {
+  position: relative;
+  min-height: 3.2em;
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--tint-soft);
+  color: var(--on-primary-container);
+  font: 700 21px/1.35 var(--font-hand);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.voice::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: inherit;
+  rotate: 45deg;
+  translate: -50% 0;
+}
+
+@media (min-width: 768px) {
+  .voice {
+    text-align: left;
+  }
+
+  /* 넓은 화면은 고양이가 왼쪽이라 꼬리도 왼쪽을 본다 */
+  .voice::before {
+    top: 50%;
+    left: -7px;
+    translate: 0 -50%;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .chips {
+    justify-content: flex-start;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  font: var(--text-subhead);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip strong {
+  font-weight: 700;
+}
+
+/* 연속 일수: 불꽃은 주황(신호색 하나 = 뜻 하나: 꾸준함과 포인트를 같은 계열로 묶는다) */
+.streak {
+  background: var(--points-soft);
+  color: var(--points);
+}
+
+.points {
+  position: relative;
+  background: var(--fill-3);
+  color: var(--label);
+}
+
+.points :global(span[aria-hidden="true"]) {
+  color: var(--points-fill);
+}
+
+/* 누르는 영역 44px(보이는 높이 36px) */
+.points::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+/* 화면의 유일한 눈에 띄는 버튼(buttons.md › Style: prominent) */
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 0 20px;
+  border-radius: var(--radius-full);
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: var(--text-headline);
+  overflow: hidden;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px -8px
+    color-mix(in srgb, var(--tint-fill) 70%, transparent);
+}
+
+/* 말줄임은 글자 span 에 건다. flex 컨테이너의 맨 글자(익명 항목)에는 text-overflow 가 듣지 않고 줄지도 않아,
+   긴 루틴 이름이 가운데 정렬로 양끝(재생 아이콘까지) 잘렸다. overflow: hidden 인 flex 항목은 최소 폭이 0 이라 줄어든다. */
+.ctaLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    filter: brightness(1.06);
+  }
+}

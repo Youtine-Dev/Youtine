@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest";
 import type { Medication } from "@/api/meds";
 import type { RoutineStep } from "@/types/skincare";
 
-import { completedStepIds, localToday, medsFor, withMedSteps } from "./insert";
+import {
+  completedStepIds,
+  localToday,
+  medsFor,
+  runSteps,
+  withMedSteps,
+} from "./insert";
 
 const step = (id: string, routineName: string): RoutineStep => ({
   id,
@@ -144,5 +150,26 @@ describe("completedStepIds — 진행 표기엔 약이 있어도 기록엔 빠�
       "d",
       "e",
     ]);
+  });
+});
+
+// 화면마다 단계 번호가 같아야 한다. 진행 중이면 그 회차에 고정한 약을 쓴다(2026-12-02)
+describe("runSteps", () => {
+  const routine = { steps: AM.slice(0, 4), time: "am" as const };
+
+  it("고정한 약이 없으면 오늘 약(시간대·기간으로 거른 것)", () => {
+    const steps = runSteps(
+      routine,
+      [med("1"), med("2", { useAm: false })],
+      "2026-12-02",
+    );
+    expect(ids(steps)).toEqual(["a", "b", "c", "d", "med:1"]);
+  });
+
+  it("고정한 약이 있으면 오늘 목록이 바뀌어도 그것을 쓴다", () => {
+    const steps = runSteps(routine, [med("1"), med("3")], "2026-12-02", [
+      med("2"),
+    ]);
+    expect(ids(steps)).toEqual(["a", "b", "c", "d", "med:2"]);
   });
 });

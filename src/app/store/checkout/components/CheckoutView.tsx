@@ -4,17 +4,30 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { mutate } from "swr";
 
+import { ApiError } from "@/api/client";
 import { createStoreOrder, type StoreOrder } from "@/api/store";
 import { toMessage } from "@/app/scan/hooks/useProductRegister";
 import { DataState } from "@/components/DataState/DataState";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { Icon } from "@/components/Icon";
-import { cartSummary, formatWon, type CartLine } from "@/lib/store/cart";
+import { refreshPoints, usePoints } from "@/lib/data";
+import { eventSpendable } from "@/lib/points/rules";
+import {
+  cartSummary,
+  formatWon,
+  linePrices,
+  orderItems,
+  type CartLine,
+} from "@/lib/store/cart";
 
 import { ItemLine } from "../../components/ItemLine";
 import { OrderSummary } from "../../components/OrderSummary";
 import { useCart } from "../../hooks/useCart";
-import { ORDERS_KEY, useStoreItemsByIds } from "../../hooks/useStoreData";
+import {
+  ORDERS_KEY,
+  useEventPrices,
+  useStoreItemsByIds,
+} from "../../hooks/useStoreData";
 import styles from "./CheckoutView.module.css";
 
 /**
@@ -29,6 +42,10 @@ export function CheckoutView({ direct }: { direct: CartLine | null }) {
   const [pending, setPending] = useState(false);
   const [paid, setPaid] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // 포인트(015): 전액 사용 스위치 하나(결제 화면에서 숫자를 손으로 고르게 하지 않는다).
+  const points = usePoints();
+  const [usePointsAll, setUsePointsAll] = useState(false);
+  const events = useEventPrices();
 
   // 결제 직후 장바구니가 비며 "비어 있어요"가 번쩍이지 않게 — 이동이 끝날 때까지 이 문구만.
   if (paid) return <DataState loading label="주문 완료 화면" />;
@@ -55,10 +72,34 @@ export function CheckoutView({ direct }: { direct: CartLine | null }) {
       />
     );
   }
+  // 이벤트 줄은 이벤트 가격표가 있어야 값을 안다. 빈 표로 결제하면 할인 없이 원래 가격으로 결제된다.
+  if (lines.some((line) => line.event) && (!events.ready || events.error)) {
+    return (
+      <DataState
+        loading={!events.ready}
+        error={events.error}
+        message={events.message}
+        onRetry={events.retry}
+        label="이벤트 가격"
+      />
+    );
+  }
 
   const byId = new Map(prices.value.map((item) => [item.productId, item]));
-  const summary = cartSummary(lines, byId);
+  const { prices: effective } = linePrices(lines, byId, events.value);
+  const summary = cartSummary(lines, effective);
   const blocked = summary.missing.length > 0;
+  const balance = points.ready && !points.error ? points.value.balance : 0;
+  // 포인트는 이벤트가로 담은 제품에만 쓴다(서버도 같은 식으로 다시 확인한다, rules.ts).
+  const spendable = eventSpendable(
+    lines.map((line) => ({
+      price: effective.get(line.productId)?.price ?? 0,
+      qty: line.qty,
+      event: effective.get(line.productId)?.event,
+    })),
+  );
+  const spend = usePointsAll ? Math.min(balance, spendable) : 0;
+  const payable = summary.total - spend;
 
   async function pay() {
     setPending(true);
@@ -66,8 +107,11 @@ export function CheckoutView({ direct }: { direct: CartLine | null }) {
     try {
       // 가격은 보내지 않는다 — 서버가 DB 가격으로 다시 계산한다.
       const order = await createStoreOrder({
-        items: lines.map(({ productId, qty }) => ({ productId, qty })),
+        // 이벤트 코드는 미리보기가 이벤트가로 계산한 줄에만(끝난 이벤트는 보인 대로 원래 가격으로 산다)
+        items: orderItems(lines, effective),
+        points: spend > 0 ? spend : undefined,
       });
+      void refreshPoints();
       // 완료 화면이 이 주문을 바로 찾게 캐시 맨 앞에 넣는다(그 화면이 마운트되며 다시 받는다).
       await mutate<StoreOrder[]>(
         ORDERS_KEY,
@@ -79,6 +123,13 @@ export function CheckoutView({ direct }: { direct: CartLine | null }) {
       if (!direct) cart.remove(lines.map((line) => line.productId));
       router.replace(`/store/orders?placed=${order.id}`);
     } catch (cause: unknown) {
+      // 미리보기와 결제 사이에 이벤트가 끝났다(409 ended). 그 줄의 코드를 떼면 가격이 원래 가격으로 바뀌어
+      // 보이고, 다시 누르면 결제된다(떼지 않으면 같은 409 가 반복됐다).
+      const ended =
+        cause instanceof ApiError && cause.status === 409
+          ? (cause.body as { ended?: unknown } | null)?.ended
+          : undefined;
+      if (!direct && Array.isArray(ended)) cart.dropEvents(ended.map(String));
       setError(toMessage(cause, "결제하지 못했어요"));
       setPending(false);
     }
@@ -109,7 +160,7 @@ export function CheckoutView({ direct }: { direct: CartLine | null }) {
                 brand={item.brand}
                 image={item.image}
                 category={item.category}
-                meta={`${formatWon(item.price)} × ${line.qty}개`}
+                meta={`${formatWon(effective.get(line.productId)?.price ?? item.price)} × ${line.qty}개${effective.get(line.productId)?.event ? " · 이벤트가" : ""}`}
               />
             );
           })}
@@ -120,11 +171,51 @@ export function CheckoutView({ direct }: { direct: CartLine | null }) {
         listTotal={summary.listTotal}
         saved={summary.saved}
         total={summary.total}
+        points={spend}
       />
+
+      {/* 포인트: 루틴을 마치면 쌓인 포인트로 이벤트 제품 할인(1P = 1원). 서버가 잔액을 다시 확인한다. */}
+      <section className={styles.points} aria-labelledby="checkout-points">
+        <div className={styles.pointsRow}>
+          <span className={styles.pointsText}>
+            <strong id="checkout-points">포인트 쓰기</strong>
+            <span>
+              {!points.ready
+                ? "포인트를 불러오는 중"
+                : points.error
+                  ? "포인트를 불러오지 못했어요"
+                  : spendable > 0
+                    ? `보유 ${formatWon(balance).replace("₩", "")}P · 이벤트 제품 ${formatWon(spendable)}까지`
+                    : `보유 ${formatWon(balance).replace("₩", "")}P · 이벤트 제품에만 쓸 수 있어요`}
+            </span>
+          </span>
+          {points.error ? (
+            <button
+              type="button"
+              className={styles.retry}
+              onClick={points.retry}
+            >
+              다시 시도
+            </button>
+          ) : (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={usePointsAll}
+              aria-labelledby="checkout-points"
+              className={styles.switch}
+              disabled={balance <= 0 || spendable <= 0}
+              onClick={() => setUsePointsAll((value) => !value)}
+            >
+              <span className={styles.thumb} />
+            </button>
+          )}
+        </div>
+      </section>
 
       <p className={styles.mock}>
         <Icon name="info" size="sm" />
-        시연 결제 — 실제 결제되지 않아요
+        시연 결제라 실제로 결제되지 않아요
       </p>
 
       {error && (
@@ -154,7 +245,7 @@ export function CheckoutView({ direct }: { direct: CartLine | null }) {
               결제하는 중…
             </>
           ) : (
-            `${formatWon(summary.total)} 결제하기`
+            `${formatWon(payable)} 결제하기`
           )}
         </button>
       )}

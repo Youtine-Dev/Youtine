@@ -311,3 +311,8 @@
     transform: none;
   }
 }
+
+/* 내 고민 성분: 칩 테두리만 primary 로(효능 문구 없이 '어느 성분인지'만 보인다, 화장품법 제13조) */
+.mine > button {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}

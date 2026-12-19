@@ -17,9 +17,9 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     // 스플래시 = 라이트 페이지 바탕 `--background`(globals.css). `--surface` 로 두면 실행 직후
     // 바탕색이 한 번 바뀐다(4라운드 m7).
-    background_color: "#eaf1ec",
+    background_color: "#f2f2f7",
     // 상태바 = 라이트 `--surface` — layout.tsx 의 SURFACE.light 와 같은 값.
-    theme_color: "#f5f9f6",
+    theme_color: "#f2f2f7",
     // 고양이 '유틴' 아이콘(2026-11-18) — 배경 없이 그림만(사용자 요청). public/ 이 없는 구조라 정적 import 경로(/_next/static/media/…)를 쓴다.
     // 배경판이 없으니 maskable 판은 두지 않는다(안드로이드가 깎을 여백이 없다).
     icons: [

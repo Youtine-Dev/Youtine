@@ -6,6 +6,7 @@
  */
 
 import { isNight } from "@/app/(home)/hooks/catMood";
+import { LOW_RATIO } from "@/lib/capacity";
 
 export type Slot = "am" | "pm";
 
@@ -150,12 +151,13 @@ export function routineNotice(slot: Slot, clock: LocalClock): Notice {
   const morning = slot === "am";
   return {
     kind: "routine",
-    title: morning ? "아침 루틴 할 시간이에요" : "저녁 루틴 할 시간이에요",
+    // 고양이 유틴의 목소리(2026-12-19, 계획서 D5): 제목은 유틴이 부르는 말, 본문은 할 일 하나.
+    title: morning ? "유틴: 아침 루틴 할 시간!" : "유틴: 나 꼬질해지는 중…",
     body: morning
-      ? "유틴이 기다리고 있어요. 오늘도 촉촉하게 시작해요!"
+      ? "3분이면 돼. 나도 같이 씻을래"
       : isNight(clock.hour)
         ? nightLine(clock.day)
-        : "오늘 하루 수고했어요! 깨끗이 씻고 피부를 쉬게 해 줘요",
+        : "저녁 루틴 하고 같이 뽀송해지자",
     link: "/routine",
     dedupeKey: `routine:${slot}:${clock.day}`,
   };
@@ -193,15 +195,17 @@ export function refillNotice(
     ? "상점에서 바로 다시 살 수 있어요"
     : "다 쓰기 전에 챙겨 두세요";
   // 추정이 바닥(0)에 닿으면 "0일쯤 쓸 만큼"이 된다(실제 발송 문구에서 확인) — 숫자 없이 말한다.
+  // 양이 적어 걸렸는데 쓰는 속도가 느리면 "154일쯤 남았어요"가 됐다(실제 발송 문구). 날짜는 7일 안일 때만 말한다.
   const body =
-    days !== null && days >= 1
+    days !== null && days >= 1 && days <= 7
       ? `${days}일쯤 쓸 만큼 남았어요. 떨어지기 전에 미리 채워 둘까요?`
       : percent >= 1
         ? `${percent}%쯤 남았어요. ${next}`
         : `거의 바닥이에요. ${next}`;
   return {
     kind: "refill",
-    title: `${name} 거의 다 썼어요`,
+    // 양은 남았는데 빨리 쓰는 중이면 "거의 다 썼어요"가 아니다. 선반 카드 문구와 같은 말로 맞춘다.
+    title: `${name} ${candidate.ratio <= LOW_RATIO ? "거의 다 썼어요" : "곧 떨어져요"}`,
     body,
     link: candidate.inStore
       ? `/store/${candidate.productId}`

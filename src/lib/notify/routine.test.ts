@@ -260,6 +260,27 @@ describe("알림 문구·dedupe 키", () => {
     expect(at(3, 0.08)).toContain("3일쯤");
   });
 
+  it("양이 적어 걸렸어도 7일 넘게 남았으면 날짜 대신 비율로 말한다", () => {
+    const notice = (daysLeft: number | null, ratio: number) =>
+      refillNotice(
+        {
+          productId: "p",
+          productName: "클렌저",
+          ratio,
+          daysLeft,
+          inStore: true,
+        },
+        "2026-11-18",
+      );
+    expect(notice(154, 0.12).body).toBe(
+      "12%쯤 남았어요. 상점에서 바로 다시 살 수 있어요",
+    );
+    expect(notice(154, 0.12).title).toBe("클렌저 거의 다 썼어요");
+    // 양은 넉넉한데 빨리 쓰는 중(7일 안)이면 날짜로 말하고 "거의 다 썼어요"라고 하지 않는다.
+    expect(notice(5, 0.4).body).toContain("5일쯤");
+    expect(notice(5, 0.4).title).toBe("클렌저 곧 떨어져요");
+  });
+
   // 상점에 없는 제품은 상점 상세(막다른 길)로 보내지 않는다(상점 검토 확정)
   it("상점에서 안 파는 제품은 선반으로 보낸다", () => {
     const notice = refillNotice(

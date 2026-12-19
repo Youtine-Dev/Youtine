@@ -1,35 +1,38 @@
-import { IngredientAlerts } from "./components/IngredientAlerts";
-import { NextStepCard } from "./components/NextStepCard";
-import { ScanCard } from "./components/ScanCard";
-import { SkinHealthCard } from "./components/SkinHealthCard";
-import { YoutineCat } from "./components/YoutineCat";
-
 import { TopAppBar } from "@/components/TopAppBar/TopAppBar";
 
+import { CatHero } from "./components/CatHero";
+import { EventBanner } from "./components/EventBanner";
+import { IngredientAlerts } from "./components/IngredientAlerts";
+import { SkinHealthCard } from "./components/SkinHealthCard";
+import { TodayLabel } from "./components/TodayLabel";
+import { TodayRoutines } from "./components/TodayRoutines";
 import styles from "./page.module.css";
 
+/**
+ * 홈(2026-12-19 개편, docs/plans/2026-12-19-apple-ui-ir D2·D5).
+ * 주인공은 고양이 유틴과 그 한마디, 화면의 주요 행동은 '같이 씻자' 하나다.
+ * 그 아래 오늘 루틴(했는지), 이벤트 플레이리스트, 루틴 잔디, 성분 알림.
+ */
 export default function Home() {
   return (
     <>
-      {/* 인사말 이름은 설정 모달에서 저장한 값(localStorage)을 TopAppBar 가 직접 읽는다. */}
-      <TopAppBar title="홈" />
+      <TopAppBar title="홈" eyebrow={<TodayLabel />} />
 
       <main id="main" className={styles.main}>
-        {/* 홈의 얼굴 — 루틴을 안 할수록 더러워지는 고양이(2026-11-11). 맨 위 전폭. */}
         <div className={styles.full}>
-          <YoutineCat />
+          <CatHero />
+        </div>
+
+        <div className={styles.wide}>
+          <TodayRoutines />
+        </div>
+
+        <div className={styles.narrow}>
+          <EventBanner />
         </div>
 
         <div className={styles.wide}>
           <SkinHealthCard />
-        </div>
-
-        <div className={styles.narrow}>
-          <ScanCard />
-        </div>
-
-        <div className={styles.wide}>
-          <NextStepCard />
         </div>
 
         <div className={styles.narrow}>

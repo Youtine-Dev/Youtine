@@ -123,3 +123,21 @@
     transform: none;
   }
 }
+
+/* 이벤트가 표시(015): 포인트·이벤트는 주황 신호색 하나로 묶는다 */
+.eventTag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: var(--points-soft);
+  color: var(--points);
+  font: 700 11px/16px var(--font-sans);
+}
+
+.eventEnded {
+  display: block;
+  margin-top: 2px;
+  color: var(--label-2);
+  font: var(--text-footnote);
+}

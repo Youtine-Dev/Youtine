@@ -68,6 +68,30 @@
   margin-top: auto;
 }
 
+/*
+ * '내 고민 성분' 칸: 든 성분(primary), 주의 성분(accent). 두 줄까지(폰 카드 164px 에서 한 줄이면
+ * "○○ · ○○ 포함"의 '포함'이 잘렸다. 실측).
+ */
+.note,
+.warn {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 4px;
+  font: var(--text-label-sm);
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.note {
+  color: var(--primary);
+}
+
+.warn {
+  margin-top: 0;
+  color: var(--accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card,
   .card:active {

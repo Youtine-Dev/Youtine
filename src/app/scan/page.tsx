@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { TopAppBar } from "@/components/TopAppBar/TopAppBar";
+import { PageHeader } from "@/components/PageHeader/PageHeader";
 
 import { ReportSection } from "./components/ReportSection";
 import { ScanTabs, toScanTab } from "./components/ScanTabs";
@@ -11,7 +11,7 @@ import styles from "./page.module.css";
 export const metadata: Metadata = {
   // 탭 하나의 이름("내 선반")이 페이지 전체 제목이면 어긋난다. 탭별 제목은 두지 않는다 —
   // `generateMetadata` 가 searchParams 를 읽어야 하는데, 제목이 탭 바 바로 위라 중복이다.
-  title: "스캔",
+  title: "화장품",
 };
 
 /**
@@ -38,8 +38,8 @@ export default async function ScanPage({ searchParams }: PageProps<"/scan">) {
 
   return (
     <>
-      {/* 다른 탭(홈·고민·루틴)과 같은 상단바 — 인사말·설정 진입점을 스캔에서도 제공한다. */}
-      <TopAppBar title="스캔" />
+      {/* 2026-12-19: 탭에서 화장대의 하위 화면으로(계획서 D2). 제품 등록은 '행동'이라 탭이 아니다. */}
+      <PageHeader title="화장품" />
 
       {/*
         Next 는 내비게이션 후 스크롤 대상 요소에 focus() 를 부른다. tabIndex 가 없으면

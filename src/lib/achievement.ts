@@ -8,15 +8,16 @@
  *   주간 변화 = 이번 주 − 지난주 (%p, 지난주는 7일 전체가 분모)
  *   예정은 루틴이 **생긴 날부터** 센다(4라운드 Q3) — 두 주 모두 생성 전 요일은 분모에서 뺀다.
  *
- * 예정은 **기본 세트만** 매일 1회로 본다(3라운드 M8·사용자 결정 Q1). 기타 세트는
+ * 예정은 **매일 하는 세트**(`dailySet`: 기본 루틴, 없으면 가장 최근 내 루틴 세트)만 매일 1회로 본다
+ * (3라운드 M8·사용자 결정 Q1). 그 밖의 내 루틴 세트는
  * 상황별(생리 주기·환절기·여행) 선택 루틴이라 매일 예정으로 치면 기본 루틴을 매일
- * 다 해도 약 50%에서 멈췄다. 기타 세트 수행은 분자에 더하되 100%에서 자른다.
+ * 다 해도 약 50%에서 멈췄다. 내 루틴 세트 수행은 분자에 더하되 100%에서 자른다.
  *
  * 순수 함수로 둔 이유: 홈과 프로필이 같은 숫자를 써야 하는데, 각자 계산하면
  * 두 화면이 다른 값을 보여 주는 사고가 난다. React 에 의존하지 않아 검증도 쉽다.
  */
 
-import { isFocusRoutine } from "@/app/routine/condition";
+import { isBasicRoutine, isFocusRoutine } from "@/app/routine/condition";
 import type { Routine, RoutineRun } from "@/types/skincare";
 
 export type Achievement = {
@@ -84,6 +85,26 @@ function countSteps(
 }
 
 /**
+ * 매일 하는 세트: **기본 루틴**. 없으면 **가장 최근에 만든 내 루틴 세트 하나**, 그것도 없으면 가장 최근에 담은 루틴.
+ * 주간 달성률·잔디의 분모와 홈 '다음 단계' 후보가 같은 세트를 쓴다(Q1).
+ *
+ * 전부로 넘기지 않는다. 내 루틴은 개수 제한이 없어(2026-12-02) 세트가 쌓일수록 분모가 커지고
+ * (한 세트를 매일 다 해도 30% 안팎) 홈 제안이 끝나지 않는다. 비우지도 않는다. 분모 0 이면
+ * 화면이 "아직 만든 루틴이 없어요"라고 거짓 안내한다.
+ * 받은 루틴(따라 하기)은 내가 만든 루틴이 있으면 기준이 되지 않는다(사용자 결정 Q3: 분모 밖): 공유 루틴
+ * 하나 담았다고 기준이 넘어가면 하던 루틴을 다 해도 홈이 '완료'를 안 띄웠다(2026-12-04 리뷰).
+ * 서버가 오래된 순(created_at, 시간대)으로 주므로 마지막 루틴의 세트가 가장 최근 세트다.
+ */
+export function dailySet(routines: readonly Routine[]): readonly Routine[] {
+  const basic = routines.filter((routine) => isBasicRoutine(routine.condition));
+  if (basic.length > 0) return basic;
+  const mine = routines.filter((routine) => isFocusRoutine(routine.condition));
+  const pool = mine.length > 0 ? mine : routines;
+  const newest = pool.at(-1)?.condition;
+  return pool.filter((routine) => routine.condition === newest);
+}
+
+/**
  * 예정 단계 수 계산기 — 주간 달성률과 잔디가 **같은 분모**를 쓰게 한 곳에 둔다
  * (같은 기록을 두 카드가 다르게 말하면 안 된다).
  */
@@ -93,15 +114,8 @@ function plannerFor(
   now: Date,
 ): (from: number, to: number) => number {
   const startOfToday = localDay(now.getTime());
-  /*
-   * 예정 루틴 — **기본 세트**를 매일 1회씩 한다고 본다(Q1).
-   * 기본 세트가 없으면(기타만 있음) 있는 세트로 센다 — 분모 0 이면 화면이
-   * "아직 만든 루틴이 없어요"라고 거짓 안내한다.
-   */
-  const basic = routines.filter(
-    (routine) => !isFocusRoutine(routine.condition),
-  );
-  const scheduled = basic.length > 0 ? basic : routines;
+  // 예정 루틴: 매일 하는 세트(기본 루틴, 없으면 가장 최근 세트 하나)를 매일 1회씩 한다고 본다(Q1).
+  const scheduled = dailySet(routines);
 
   /*
    * 예정은 루틴이 **생긴 날(그날 포함)부터** 센다(4라운드 Q3). 주중에 만든 루틴의
@@ -128,13 +142,25 @@ function plannerFor(
     return Math.min(localDay(Math.min(created, first)), startOfToday);
   };
   /*
+   * 기본 루틴이 없어 다른 세트가 기준일 때는 **루틴을 처음 쓰기 시작한 날부터** 그 세트가 기준이었다고 본다.
+   * 기준 세트의 생성일부터 세면 새 세트를 만들거나 담는 순간 지난 날의 분모가 0 이 되는데, 분자엔 다른 세트의
+   * 지난 수행이 남아 달성률이 100%로 뛰고 지난 잔디가 전부 진해졌다(2026-12-04 리뷰).
+   * 기본 루틴은 그대로 둔다. 다시 만들면 id 가 바뀌어 그 주가 새로 시작한다(weeklyAchievement 주석).
+   */
+  const fallbackStart = scheduled.some((routine) =>
+    isBasicRoutine(routine.condition),
+  )
+    ? null
+    : Math.min(...routines.map(since));
+  const start = (routine: Routine) => fallbackStart ?? since(routine);
+  /*
    * [from, to) 동안의 예정 단계 수. 이번 주는 **경과 일수**(월요일~오늘 포함)만 센다 —
    * 아직 오지 않은 요일을 미완료로 치면 주 초마다 달성률이 거짓으로 낮아진다(리뷰 m7).
    * DST 가 있는 시간대에서 하루가 23/25시간일 수 있어 round 로 나눈다.
    */
   return (from, to) =>
     scheduled.reduce((sum, routine) => {
-      const days = Math.round((to - Math.max(from, since(routine))) / DAY_MS);
+      const days = Math.round((to - Math.max(from, start(routine))) / DAY_MS);
       return sum + routine.steps.length * Math.max(0, days);
     }, 0);
 }
@@ -159,8 +185,8 @@ export function weeklyAchievement(
   /*
    * 분모(예정)가 현재 루틴 기준이므로 분자(완료)도 현재 루틴의 수행만 센다 —
    * 세트 삭제로 고아가 된 기록이 달성률을 부풀리지 않게 한다(재검토 N3:
-   * 기타만 수행 후 기타 삭제 → 안 한 기본 루틴 기준 100%가 되던 문제).
-   * 기타 세트 수행도 분자에 들어간다(Q1) — 상한은 아래 100% 자르기가 맡는다.
+   * 내 루틴만 수행 후 내 루틴 삭제 → 안 한 기본 루틴 기준 100%가 되던 문제).
+   * 내 루틴 세트 수행도 분자에 들어간다(Q1): 상한은 아래 100% 자르기가 맡는다.
    * 부작용: 루틴을 다시 만들면 id 가 바뀌어 그 주 달성률이 리셋된다 —
    * 바뀐 예정표에 옛 수행을 섞어 세는 것보다 정직하다. (단계 편집은 id 를 유지한다.)
    */
@@ -171,7 +197,7 @@ export function weeklyAchievement(
   const done = countSteps(runs, stepsById, thisWeek, thisWeek + WEEK_MS);
   const lastDone = countSteps(runs, stepsById, lastWeek, thisWeek);
 
-  // 기타 세트 수행이 분모 밖에서 더해지므로 100%에서 자른다 — 101% 는 지표로 의미가 없다.
+  // 내 루틴 세트 수행이 분모 밖에서 더해지므로 100%에서 자른다. 101% 는 지표로 의미가 없다.
   const percent =
     planned === 0 ? null : Math.min(100, Math.round((done / planned) * 100));
 
@@ -208,7 +234,7 @@ export type GrassDay = {
   day: number;
   /** 0 = 안 함 · 1–4 = 진하기(완료 ÷ 예정). `null` = 아직 오지 않은 날(그리지 않는다) */
   level: 0 | 1 | 2 | 3 | 4 | null;
-  /** 0~100. 그날 예정이 없었는데 했으면(루틴 생성 전·기타 세트만) 한 일이 있는 만큼 100 */
+  /** 0~100. 그날 예정이 없었는데 했으면(루틴 생성 전·내 루틴 세트만) 한 일이 있는 만큼 100 */
   percent: number;
   isToday: boolean;
 };

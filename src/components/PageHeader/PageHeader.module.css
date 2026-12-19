@@ -1,57 +1,88 @@
+/* 하위 화면 내비게이션 바. 폭은 left·right 로만 펼친다(m25), 내용 폭은 .inner 가 맡는다. */
 .bar {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 50;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  /* ⚠️ width:100% 를 두지 않는다 — fixed 요소의 100% 는 뷰포트 기준이라
-     사이드바 구간(left:var(--sidebar-w))에서 right:0 을 이기고 우측으로 넘친다(m25 동형). */
-  max-width: var(--container-max);
-  margin: 0 auto;
-  /* deprecated 토큰(--margin-mobile/-desktop) 대신 --page-inline(clamp 16→40px).
-     각 페이지 본문이 이미 --page-inline 이라 헤더와 좌우가 맞는다. */
-  padding: 12px var(--page-inline);
-  background: color-mix(in srgb, var(--surface) 85%, transparent);
-  backdrop-filter: blur(var(--glass-blur));
-  box-shadow: var(--shadow-card);
+  padding: env(safe-area-inset-top, 0px) var(--page-inline) 0;
+  border-bottom: 0.5px solid transparent;
+  transition:
+    background var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
 }
 
+.bar[data-scrolled] {
+  border-bottom-color: var(--separator);
+  background: var(--material-thick);
+  -webkit-backdrop-filter: var(--material-filter);
+  backdrop-filter: var(--material-filter);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  max-width: var(--container-max);
+  height: var(--header-h);
+  margin: 0 auto;
+}
+
+/* 뒤로: 유리 원(쉬는 상태에서도 내용 위에서 읽히게) */
 .back {
+  justify-self: start;
   display: grid;
   place-items: center;
-  /* 10px + 아이콘 24px + 10px = 44px (R7). 8px 이면 40px 라 4px 모자랐다 */
-  padding: 10px;
+  width: 44px;
+  height: 44px;
+  margin-left: -4px;
+  border: 0.5px solid var(--material-border);
   border-radius: var(--radius-full);
-  color: var(--on-surface);
-  transition:
-    background 0.2s ease,
-    opacity 0.2s ease;
+  background: var(--material-bar);
+  -webkit-backdrop-filter: var(--material-filter);
+  backdrop-filter: var(--material-filter);
+  color: var(--label);
+  box-shadow: inset 0 1px 0 var(--material-highlight);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .back:hover {
-    background: var(--surface-container);
-    opacity: 0.8;
-  }
+.bar[data-scrolled] .back {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 명시도 2: Icon.module.css 의 24px 를 이긴다 */
+.back .backIcon {
+  font-size: 30px;
 }
 
 .title {
-  font: var(--text-headline-md);
-  color: var(--on-surface);
+  max-width: min(60vw, 520px);
+  overflow: hidden;
+  font: var(--text-headline);
+  color: var(--label);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* 좌우는 --page-inline 이 알아서 늘어나므로 세로 여백만 키운다
-   (padding 단축으로 덮으면 clamp 가 40px 로 고정돼 좁은 화면 값이 어긋난다). */
-@media (min-width: 768px) {
-  .bar {
-    padding-block: 16px;
-  }
+.actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
-/* 좌측 사이드바에 가려지지 않도록 (TopAppBar 와 같은 이유) */
+.actions > :is(a, button) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  color: var(--label);
+}
+
 @media (min-width: 1024px) {
   .bar {
     left: var(--sidebar-w);

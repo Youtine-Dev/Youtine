@@ -171,3 +171,32 @@
     color: var(--primary);
   }
 }
+
+/* 포인트 보상(015): 주황 신호색 + 깨끗해진 고양이 */
+.reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 6px 16px 6px 6px;
+  border-radius: var(--radius-full);
+  background: var(--points-soft);
+  color: var(--points);
+  font: var(--text-subhead);
+}
+
+/* 보상 전·받은 게 없을 때의 빈 live 영역: 알약 모양과 .main 의 줄 간격(12px)만 지운다.
+   display:none 으로 숨기면 일부 스크린리더가 나중에 채운 문구를 놓친다(ItemDetail 과 같은 처리). */
+.reward:empty {
+  margin-top: -12px;
+  padding: 0;
+}
+
+.reward strong {
+  font: var(--text-headline);
+}
+
+.reward img {
+  border-radius: var(--radius-full);
+  background: var(--bg-cell);
+}

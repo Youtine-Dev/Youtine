@@ -34,12 +34,20 @@ export function useShelfUsage() {
     shelf.ready && !shelf.error
       ? `${KEY}?p=${shelf.value.map((item) => item.id).join(",")}`
       : null;
-  const { data } = useSWR(key, fetchShelfUsage, {
+  const { data, error } = useSWR(key, fetchShelfUsage, {
     errorRetryCount: 3,
     // 키가 바뀌는 사이(담기 직후) 다른 카드의 게이지가 깜빡 사라지지 않게 이전 값을 들고 있는다.
     keepPreviousData: true,
   });
-  return { usage: data ?? NONE };
+  return {
+    usage: data ?? NONE,
+    /*
+     * 남은 양을 아는지(받았거나, 못 받는다고 판명됐는지). 게이지는 몰라도 그만이지만, 이벤트 '모두 담기'처럼
+     * 모르는 채로 움직이면 틀리는 곳(가진 제품까지 담는다)이 이 값을 기다린다.
+     */
+    settled:
+      data !== undefined || error !== undefined || (shelf.ready && shelf.error),
+  };
 }
 
 /** 새 병으로 바꾸기(상점에서 다시 산 뒤) — 개봉일을 지금으로. 게이지를 다시 받는다. */

@@ -97,7 +97,7 @@ describe("weeklyAchievement", () => {
   });
 
   it("삭제된 루틴의 고아 기록은 분자에서 뺀다 (N3: 안 한 루틴이 100% 로 보이던 문제)", () => {
-    // '기타' 루틴만 수행하고 그 루틴을 지우면, 남은 '기본' 루틴 기준으로
+    // '내 루틴'만 수행하고 그 루틴을 지우면, 남은 '기본' 루틴 기준으로
     // 100% 가 되던 사고. 분모가 현재 루틴 기준이므로 분자도 현재 루틴만 센다.
     const result = weeklyAchievement(
       [run("삭제된-루틴", MONDAY, 4)],
@@ -108,8 +108,8 @@ describe("weeklyAchievement", () => {
     expect(result.hasRuns).toBe(false);
   });
 
-  it("기타 세트 수행이 분자에 더해져도 100% 를 넘지 않는다 (Q1)", () => {
-    // 기본 4단계를 월~수 매일 + 기타 4단계도 매일 → 분자 24 / 분모 12(기본만).
+  it("내 루틴 세트 수행이 분자에 더해져도 100% 를 넘지 않는다 (Q1)", () => {
+    // 기본 4단계를 월~수 매일 + 내 루틴 4단계도 매일 → 분자 24 / 분모 12(기본만).
     const days = [MONDAY, TUESDAY, WEDNESDAY];
     const result = weeklyAchievement(
       days.flatMap((day) => [run("r1", day, 4), run("f1", day, 4)]),
@@ -120,9 +120,9 @@ describe("weeklyAchievement", () => {
     expect(result.percent).toBe(100);
   });
 
-  it("기타 세트가 있어도 기본 루틴을 매일 다 하면 100% 다 (M8: 약 50% 에서 멈추던 문제)", () => {
-    // 프로브 실측 재현: 기본 아침·저녁 + 기타 아침·저녁, 기본만 매일 수행.
-    // 예전에는 기타 세트까지 매일 예정으로 쳐서 18/36 = 50% 였다.
+  it("내 루틴 세트가 있어도 기본 루틴을 매일 다 하면 100% 다 (M8: 약 50% 에서 멈추던 문제)", () => {
+    // 프로브 실측 재현: 기본 아침·저녁 + 내 루틴 아침·저녁, 기본만 매일 수행.
+    // 예전에는 내 루틴 세트까지 매일 예정으로 쳐서 18/36 = 50% 였다.
     const days = [MONDAY, TUESDAY, WEDNESDAY];
     const result = weeklyAchievement(
       days.flatMap((day) => [run("am", day, 3), run("pm", day, 3)]),
@@ -135,6 +135,24 @@ describe("weeklyAchievement", () => {
       WEDNESDAY,
     );
     expect(result.planned).toBe(18); // 기본 6단계 × 3일
+    expect(result.percent).toBe(100);
+  });
+
+  it("공유로 담은 '따라 하는 루틴'·여러 내 루틴 세트도 분모에서 빠진다 (사용자 결정 2026-12-02)", () => {
+    const days = [MONDAY, TUESDAY, WEDNESDAY];
+    const result = weeklyAchievement(
+      days.flatMap((day) => [run("am", day, 3), run("pm", day, 3)]),
+      [
+        routine("am", 3),
+        routine("pm", 3),
+        routine("shared", 5, "따라 하기:7K3P9QXM"),
+        // 내 루틴은 개수 제한이 없다. 세트가 늘어도 분모(기본 세트)는 그대로
+        routine("mine-1", 4, "내 루틴:7K3P9QXM"),
+        routine("mine-2", 4, "내 루틴:AB12CD34"),
+      ],
+      WEDNESDAY,
+    );
+    expect(result.planned).toBe(18);
     expect(result.percent).toBe(100);
   });
 
@@ -163,7 +181,7 @@ describe("weeklyAchievement", () => {
     const result = weeklyAchievement(
       [
         run("r1", MONDAY, 4),
-        // 지난주 월요일에 기본 두 번 + 기타 한 번 → 기본 4 + 기타 4 = 8 / 28
+        // 지난주 월요일에 기본 두 번 + 내 루틴 한 번 → 기본 4 + 내 루틴 4 = 8 / 28
         run("r1", lastMonday, 4),
         run("r1", new Date(2026, 7, 10, 21, 0, 0), 4),
         run("f1", lastMonday, 4),
@@ -173,6 +191,60 @@ describe("weeklyAchievement", () => {
     );
     expect(result.percent).toBe(33); // 4/12
     expect(result.delta).toBe(33 - 29); // 지난주 8/28 = 29%
+  });
+
+  it("기본 세트가 없으면 가장 최근 세트 하나로 센다. 내 루틴이 쌓여도 분모가 불지 않는다 (2026-12-02)", () => {
+    // 서버 순서(오래된 순): 옛 세트 → 새 세트. 새 세트(4단계)를 월~수 매일 → 12/12.
+    const result = weeklyAchievement(
+      [MONDAY, TUESDAY, WEDNESDAY].map((day) => run("new", day, 4)),
+      [
+        routine("old", 4, "내 루틴:OLD00001"),
+        routine("new", 4, "내 루틴:NEW00001"),
+      ],
+      WEDNESDAY,
+    );
+    expect(result.planned).toBe(12);
+    expect(result.percent).toBe(100);
+  });
+
+  it("기본 세트가 없을 때 새 세트를 만들어도 지난 날 분모는 남는다. 100%로 뛰지 않는다 (2026-12-04 리뷰)", () => {
+    // 옛 내 루틴(4단계, 2주 전)을 월·화에 2단계씩. 수요일에 새 세트(4단계)를 만들고 아무것도 안 했다.
+    // 새 세트 생성일부터 세면 분모 4 · 분자 4 → 100%. 처음부터 세면 4 × 3일 = 12 → 33%.
+    const twoWeeksAgo = new Date(2026, 7, 3, 9, 0, 0);
+    const runs = [run("old", MONDAY, 2), run("old", TUESDAY, 2)];
+    const routines = [
+      routine("old", 4, "내 루틴:OLD00001", twoWeeksAgo),
+      routine("new", 4, "내 루틴:NEW00001", new Date(2026, 7, 19, 9, 0, 0)),
+    ];
+    const result = weeklyAchievement(runs, routines, WEDNESDAY);
+    expect(result.planned).toBe(12);
+    expect(result.percent).toBe(33);
+    // 잔디도 같은 분모: 월요일 2/4 = 2단계(예정 0 이면 4단계로 보였다)
+    expect(routineGrass(runs, routines, WEDNESDAY, 1)[0][0].level).toBe(2);
+  });
+
+  it("기본 세트가 없을 때 받은 루틴을 담아도 기준은 내 루틴 세트다 (사용자 결정 Q3)", () => {
+    // 서버 순서: 내 루틴 → 방금 담은 받은 루틴. 내 루틴(4단계)을 월~수 매일 → 12/12.
+    const result = weeklyAchievement(
+      [MONDAY, TUESDAY, WEDNESDAY].map((day) => run("mine", day, 4)),
+      [
+        routine("mine", 4, "내 루틴:M1NE0001"),
+        routine("shared", 5, "따라 하기:7K3P9QXM"),
+      ],
+      WEDNESDAY,
+    );
+    expect(result.planned).toBe(12);
+    expect(result.percent).toBe(100);
+  });
+
+  it("받은 루틴만 있으면 그것으로 분모를 센다 (분모 0 → '루틴 없음' 거짓 안내 방지)", () => {
+    const result = weeklyAchievement(
+      [run("shared", MONDAY, 5)],
+      [routine("shared", 5, "따라 하기:7K3P9QXM")],
+      WEDNESDAY,
+    );
+    expect(result.planned).toBe(15);
+    expect(result.percent).toBe(33);
   });
 
   it("기본 세트가 없으면 있는 세트로 분모를 센다 (분모 0 → '루틴 없음' 거짓 안내 방지)", () => {

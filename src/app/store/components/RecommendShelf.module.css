@@ -1,0 +1,80 @@
+.section {
+  display: flex;
+  flex-direction: column;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.title {
+  color: var(--on-surface);
+  font: var(--text-headline-md);
+}
+
+/* 루틴 탭 플레이리스트 칸과 같은 가로 칸: 화면 끝까지, 카드 시작에 맞춰 멈춘다. */
+.shelf {
+  display: flex;
+  gap: 12px;
+  margin: 8px calc(-1 * var(--page-inline)) 0;
+  padding: 6px var(--page-inline) 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--page-inline);
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.shelf::-webkit-scrollbar {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shelf {
+    scrollbar-width: thin;
+  }
+
+  .shelf::-webkit-scrollbar {
+    display: block;
+    height: 6px;
+  }
+}
+
+/*
+ * 카드 폭: 그리드 칸과 비슷하게, 한 화면에 두 장 반.
+ * min-width 0: 한 줄 글자(성분 이름)가 카드를 넓히지 않게. position relative: 가격표의 스크린리더 전용
+ * 글자(position absolute)가 칸 밖 기준을 잡으면 가로 칸의 잘림을 벗어나 **페이지 전체를 1611px 로 밀었다**(실측).
+ */
+.shelf > li {
+  position: relative;
+  flex: 0 0 clamp(150px, 42vw, 196px);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* 고민을 안 골랐을 때의 한 줄: 44px 링크 */
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font: var(--text-body-md);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.prompt .promptArrow {
+  margin-left: auto;
+}
+
+.prompt:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

@@ -1,0 +1,149 @@
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.balance {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 28px 20px 20px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-cell);
+  text-align: center;
+}
+
+.balanceLabel {
+  color: var(--label-2);
+  font: var(--text-subhead);
+}
+
+.balanceValue {
+  color: var(--label);
+  font: 700 44px/52px var(--font-sans);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.balanceValue span {
+  margin-left: 4px;
+  color: var(--points);
+  font-size: 28px;
+}
+
+.balanceHint {
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.shop {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 22px;
+  border-radius: var(--radius-full);
+  background: var(--tint-soft);
+  color: var(--tint);
+  font: var(--text-headline);
+}
+
+.groupHeader {
+  padding: 0 16px 6px;
+  color: var(--label-2);
+  font: var(--text-footnote);
+  font-weight: 600;
+}
+
+.group {
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--bg-cell);
+  list-style: none;
+}
+
+.rule,
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 16px;
+}
+
+.group > li + li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 60px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.ruleIcon {
+  color: var(--points-fill);
+}
+
+.ruleText,
+.entryText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--label);
+  font: var(--text-body);
+}
+
+.ruleText small,
+.entryTime {
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.rule strong {
+  color: var(--points);
+  font: var(--text-headline);
+  font-variant-numeric: tabular-nums;
+}
+
+.entryIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--fill-3);
+  color: var(--label-2);
+}
+
+.entryMemo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plus,
+.minus {
+  font: var(--text-headline);
+  font-variant-numeric: tabular-nums;
+}
+
+.plus {
+  color: var(--points);
+}
+
+.minus {
+  color: var(--label);
+}
+
+.empty {
+  padding: 20px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-cell);
+  color: var(--label-2);
+  text-align: center;
+}

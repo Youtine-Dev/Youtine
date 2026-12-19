@@ -9,6 +9,7 @@ import {
 
 import { StoreBrowser } from "./components/StoreBrowser";
 import { StoreHeaderActions } from "./components/StoreHeaderActions";
+import { StoreTop } from "./components/StoreTop";
 import styles from "./store.module.css";
 
 export const metadata: Metadata = {
@@ -41,6 +42,8 @@ export default async function StorePage({ searchParams }: PageProps<"/store">) {
       {/* 주문 내역·장바구니는 상단바에 — 목록 위에 따로 한 줄을 쓰지 않는다(2026-11-18 요청) */}
       <TopAppBar title="상점" actions={<StoreHeaderActions />} />
       <main id="main" className={styles.main} tabIndex={-1}>
+        {/* 검색·필터가 없을 때만: 내 포인트 + 이벤트 특가(2026-12-19, 계획서 D3·D6) */}
+        {!query.q && !query.brand && !query.category && <StoreTop />}
         <StoreBrowser query={query} />
       </main>
     </>

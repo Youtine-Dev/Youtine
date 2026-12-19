@@ -1,0 +1,65 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.label {
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label-sm);
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+/* 16px: 아래면 iOS Safari 가 포커스 때 화면을 확대한다. 코드는 대문자·고정폭으로 읽기 쉽게 */
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  font: var(--text-body-md);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.input::placeholder {
+  color: var(--on-surface-variant);
+  text-transform: none;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.submit {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-lg);
+  background: var(--primary);
+  color: var(--on-primary);
+  font: var(--text-body-md);
+  font-weight: 700;
+}
+
+.error {
+  color: var(--error);
+  font: var(--text-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}

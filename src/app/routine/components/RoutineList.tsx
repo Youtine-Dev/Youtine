@@ -1,5 +1,6 @@
 "use client";
 
+import type { Route } from "next";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -7,13 +8,32 @@ import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
 import { InfoTip } from "@/components/InfoTip/InfoTip";
 import { deleteRoutines, useRoutines, useRuns } from "@/lib/data";
+import { localToday, runSteps } from "@/lib/meds/insert";
+import { useMeds } from "@/lib/meds/useMeds";
+import {
+  activeRun,
+  frozenRunMeds,
+  isSameLocalDay,
+  RUN_START_KEY,
+  type RunStart,
+} from "@/lib/storage/history";
+import { useStored } from "@/lib/storage/useStored";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
-import { isSameLocalDay } from "@/lib/storage/history";
 import { useModalFocus } from "@/lib/useModalFocus";
+import type { Routine } from "@/types/skincare";
 
-import { isFocusRoutine, ROUTINE_CONDITION } from "../condition";
-import { RoutineCard } from "./RoutineCard";
+import {
+  FOLLOW_LIMIT,
+  isBasicRoutine,
+  isFocusRoutine,
+  isFollowRoutine,
+} from "../condition";
 import styles from "./RoutineList.module.css";
+import { AddTile, RoutineTile } from "./RoutineTile";
+import { ShareCodeEntry } from "./ShareCodeEntry";
+
+/** 인라인 `null` 은 매 렌더 새 참조라 useStored 의 memo 를 무력화한다. */
+const NO_RUN_START: RunStart | null = null;
 
 /**
  * 삭제 확인 모달 — 사용자 요청 2026-08-20 ("정말 삭제하시겠습니까"를 모달로).
@@ -129,9 +149,11 @@ function DeleteRoutineSet({
 
   return (
     <>
+      {/* 칸 머리에 들어가므로 무엇을 지우는지 이름에 담는다 */}
       <button
         type="button"
         className={styles.delete}
+        aria-label={`${label} 삭제`}
         onClick={() => {
           setFailed(false);
           setOpen(true);
@@ -155,7 +177,11 @@ function DeleteRoutineSet({
 }
 
 /**
- * 저장된 루틴 목록.
+ * 저장된 루틴 목록: 플레이리스트 칸(2026-12-02, 사용자 요청 "스포티파이 플레이리스트처럼").
+ * '기본 루틴'·'내 루틴'·'따라 하는 루틴'이 각각 가로로 넘기는 칸이고, 루틴마다 정사각형 카드 한 장이다.
+ * 내 루틴은 상한 없이 만든다(사용자 요청 2026-12-02: 옛 무료 2세트 상한·Pro 안내를 걷어 냈다).
+ * 카드를 누르면 플레이리스트 화면(`/routine/<id>`), 커버 위 버튼은 바로 재생이다.
+ * 단계 편집·완료 기록은 플레이리스트 화면으로 옮겼다(예전 펼침 카드 `RoutineCard`).
  *
  * 루틴이 localStorage 로 옮겨가면서 이 조각만 클라이언트가 된다 —
  * 페이지(`page.tsx`)와 `TopAppBar`·`WeekStrip` 은 서버 컴포넌트로 남는다.
@@ -163,16 +189,14 @@ function DeleteRoutineSet({
 export function RoutineList() {
   const routinesRes = useRoutines();
   const runsRes = useRuns();
-  // Pro 업셀 안내 — early return(로딩/에러)보다 앞에 있어야 한다(훅 규칙).
-  const [proNotice, setProNotice] = useState(false);
-  /**
-   * 편집 중인 카드 — 한 번에 하나만 편집한다(m7). 저장이 같은 조건의 형제를 함께
-   * 보내므로, 아침·저녁을 동시에 편집하면 한쪽 저장이 다른 쪽 초안의 기준을 바꾼다.
-   */
-  const [editingId, setEditingId] = useState<string | null>(null);
-
+  // 진행 중 카드의 '이어서' 단계 번호가 수행 화면(약 포함 목록)과 같아야 한다. 약도 기다린다.
+  const meds = useMeds();
+  const { value: runStart } = useStored<RunStart | null>(
+    RUN_START_KEY,
+    NO_RUN_START,
+  );
   // "오늘 완료" 표시가 기록에서 나오므로 둘 다 있어야 한 번에 정확히 그린다.
-  if (!routinesRes.ready || !runsRes.ready)
+  if (!routinesRes.ready || !runsRes.ready || !meds.ready)
     return <DataState loading label="루틴" />;
 
   if (routinesRes.error || runsRes.error)
@@ -213,120 +237,161 @@ export function RoutineList() {
           <Icon name="add_circle" filled size="sm" />
           루틴 만들기
         </Link>
+        {/* 친구·인플루언서가 알려 준 코드로 처음 시작할 수도 있다 */}
+        <div className={styles.emptyCode}>
+          <ShareCodeEntry />
+        </div>
       </section>
     );
   }
 
   /*
-   * 두 갈래로 나눠 보여준다 — 저장이 조건 단위 교체라 **실제로 따로 사는 루틴**이다.
-   * 한 목록에 섞으면 "다시 만들기"가 무엇을 지우는지 알 수 없다.
+   * 하다 만 수행: 그 카드만 '진행 중'이고 재생 버튼이 그 단계로 보낸다.
+   * 단계 편집으로 줄었을 수 있다. 범위를 벗어나면 처음부터(홈 '이어서 하기'와 같은 규칙).
+   */
+  const active = activeRun(runStart, routines, runs);
+  let resumeStep: number | null = null;
+  if (active) {
+    const total = runSteps(
+      active.routine,
+      meds.value,
+      localToday(),
+      frozenRunMeds(runStart, active.routine.id),
+    ).length;
+    resumeStep =
+      Number.isInteger(active.step) && active.step >= 1 && active.step <= total
+        ? active.step
+        : 1;
+  }
+
+  /*
+   * 세 칸으로 나눠 보여준다. 저장이 조건 단위 교체라 **실제로 따로 사는 루틴**이다.
+   * 한 칸에 섞으면 "다시 만들기"가 무엇을 지우는지 알 수 없다.
+   *
+   * 내 루틴은 세트(아침·저녁)마다 저장 단위가 따로라 계속 쌓인다. 새로 만든 세트가 앞에 온다.
+   * 서버가 오래된 순(created_at, 시간대)으로 주므로 세트 순서만 뒤집는다. 세트 안 아침→저녁은 그대로(안정 정렬).
    */
   const focus = routines.filter((r) => isFocusRoutine(r.condition));
-  const basic = routines.filter((r) => !isFocusRoutine(r.condition));
-  // 편집하던 카드가 사라졌으면(세트 삭제 등) 잠금도 풀린다 — 다른 카드가 영영 잠기지 않게.
-  const editing = routines.some((r) => r.id === editingId) ? editingId : null;
-
-  const cards = (list: typeof routines) => (
-    <ul className={styles.list}>
-      {list.map((routine) => (
-        <RoutineCard
-          key={routine.id}
-          routine={routine}
-          done={doneToday.has(routine.id)}
-          editLocked={editing !== null && editing !== routine.id}
-          onEditingChange={(on) => setEditingId(on ? routine.id : null)}
-        />
-      ))}
-    </ul>
+  const setOrder = [...new Set(focus.map((r) => r.condition))].reverse();
+  focus.sort(
+    (a, b) => setOrder.indexOf(a.condition) - setOrder.indexOf(b.condition),
   );
+  // 공유로 담은 루틴은 기본도 내 루틴도 아니다. 달성률 분모에서 빠지는 따로 사는 칸(사용자 결정 2026-12-02)
+  const follow = routines.filter((r) => isFollowRoutine(r.condition));
+  const basic = routines.filter((r) => isBasicRoutine(r.condition));
+
+  const tiles = (list: readonly Routine[]) =>
+    list.map((routine) => (
+      <RoutineTile
+        key={routine.id}
+        routine={routine}
+        done={doneToday.has(routine.id)}
+        resumeStep={active?.routine.id === routine.id ? resumeStep : null}
+      />
+    ));
 
   return (
     /* id 는 기록 섹션의 "루틴 보러 가기"가 가리키는 앵커다. */
     <div id="routines" className={styles.groups}>
-      <section>
-        <h2 className={styles.heading}>기본 루틴</h2>
-
-        {basic.length === 0 ? (
-          <p className={styles.groupEmpty}>아직 기본 루틴이 없어요.</p>
-        ) : (
-          cards(basic)
-        )}
-
-        <div className={styles.groupActions}>
-          <Link className={styles.regenerate} href="/routine/new">
-            <Icon
-              name={basic.length === 0 ? "add_circle" : "refresh"}
-              size="sm"
-            />
-            {basic.length === 0 ? "기본 루틴 만들기" : "기본 루틴 다시 만들기"}
-          </Link>
+      <section aria-labelledby="shelf-basic">
+        <div className={styles.shelfHead}>
+          <h2 id="shelf-basic" className={styles.heading}>
+            기본 루틴
+          </h2>
           {basic.length > 0 && (
-            <DeleteRoutineSet
-              conditions={[...new Set(basic.map((r) => r.condition))]}
-              label="기본 루틴"
-            />
+            <div className={styles.headActions}>
+              <Link
+                className={styles.regenerate}
+                href="/routine/new"
+                aria-label="기본 루틴 다시 만들기"
+              >
+                <Icon name="refresh" size="sm" />
+                다시 만들기
+              </Link>
+              <DeleteRoutineSet
+                conditions={[...new Set(basic.map((r) => r.condition))]}
+                label="기본 루틴"
+              />
+            </div>
           )}
         </div>
-      </section>
 
-      <section>
-        {/* 표시명만 "기타 루틴" — 저장값은 "고민 집중" 그대로다(condition.ts 참조). */}
-        <div className={styles.headingRow}>
-          <h2 className={styles.heading}>기타 루틴</h2>
-          <InfoTip label="기타 루틴이란">
-            <p>피부 고민이나 특별한 상황에 맞춘 두 번째 루틴이에요.</p>
-            <p>
-              기본 루틴과 따로 저장돼요. 다시 만들어도 기본 루틴은 그대로예요.
-            </p>
-            <p>
-              <strong>내 고민</strong> 탭에 고민을 등록해 두면 그 내용으로
-              채워져요.
-            </p>
-          </InfoTip>
-        </div>
-
-        {focus.length === 0 ? (
-          <p className={styles.groupEmpty}>아직 기타 루틴이 없어요.</p>
-        ) : (
-          cards(focus)
-        )}
-
-        <div className={styles.groupActions}>
-          <Link className={styles.regenerate} href="/routine/new?focus=1">
-            <Icon
-              name={focus.length === 0 ? "add_circle" : "refresh"}
-              size="sm"
+        <ul className={styles.shelf}>
+          {basic.length === 0 ? (
+            <AddTile
+              href={"/routine/new" as Route}
+              title="기본 루틴 만들기"
+              note="아침·저녁 한 번에"
             />
-            {focus.length === 0 ? "기타 루틴 만들기" : "기타 루틴 다시 만들기"}
-          </Link>
-          {focus.length > 0 && (
-            <DeleteRoutineSet
-              conditions={[ROUTINE_CONDITION.focus]}
-              label="기타 루틴"
-            />
+          ) : (
+            tiles(basic)
           )}
-        </div>
+        </ul>
       </section>
 
       {/*
-        무료 티어는 루틴 2세트(기본+기타)까지 — 사용자 결정 2026-08-20.
-        결제 흐름은 없다. 자리와 안내만 두는 업셀 표시다.
+        내 루틴(옛 기타 루틴, 사용자 요청 2026-12-02): 상한 없이 만든다. 세트마다 저장 단위가 따로라
+        새로 만들어도 이전 세트를 덮지 않는다. 다시 만들기·지우기는 세트 단위로 플레이리스트 화면에서 한다
+        (칸 머리에 두면 여러 세트 중 무엇을 지우는지 알 수 없다). '만들기' 카드는 늘 맨 앞.
       */}
-      <section className={styles.pro}>
-        <button
-          type="button"
-          className={styles.proButton}
-          onClick={() => setProNotice(true)}
-        >
-          <Icon name="add_circle" size="sm" />
-          루틴 더 만들기
-        </button>
-        {proNotice && (
-          <p className={styles.proNotice} role="status">
-            무료는 2개(기본·기타)까지예요. 더 만들려면 <strong>Pro</strong>가
-            필요해요.
-          </p>
-        )}
+      <section aria-labelledby="shelf-mine">
+        <div className={styles.shelfHead}>
+          <div className={styles.headingRow}>
+            <h2 id="shelf-mine" className={styles.heading}>
+              내 루틴
+            </h2>
+            <InfoTip label="내 루틴이란">
+              <p>
+                피부 고민이나 특별한 상황에 맞춘 루틴이에요. 원하는 만큼 만들 수
+                있어요.
+              </p>
+              <p>
+                기본 루틴과 따로 저장돼요. 새로 만들어도 기본 루틴과 다른 내
+                루틴은 그대로예요.
+              </p>
+              <p>
+                <strong>내 고민</strong> 탭에 고민을 등록해 두면 그 내용으로
+                채워져요.
+              </p>
+            </InfoTip>
+          </div>
+        </div>
+
+        <ul className={styles.shelf}>
+          <AddTile
+            href={"/routine/new?focus=1" as Route}
+            title="내 루틴 만들기"
+            note={focus.length === 0 ? "고민에 맞춘 루틴" : "하나 더 만들기"}
+          />
+          {tiles(focus)}
+        </ul>
+      </section>
+
+      {/*
+        공유 코드·링크로 담은 다른 사람(인플루언서 포함)의 루틴: 공유마다 하나씩, 플레이리스트 화면에서 지운다.
+        최대 개수 FOLLOW_LIMIT(내 루틴은 상한 없음).
+      */}
+      <section aria-labelledby="shelf-follow">
+        <div className={styles.shelfHead}>
+          <div className={styles.headingRow}>
+            <h2 id="shelf-follow" className={styles.heading}>
+              따라 하는 루틴
+            </h2>
+            <InfoTip label="따라 하는 루틴이란">
+              <p>
+                친구나 인플루언서가 공유한 루틴이에요. 공유 링크를 열거나 공유
+                코드를 넣어 담아요.
+              </p>
+              {/* 달성률 기준은 홈 '루틴 잔디' ⓘ 한 곳에서 설명한다. 여기 따로 쓰면 계산이 바뀔 때 어긋난다 */}
+              <p>
+                기본 루틴·내 루틴과 따로 저장되고, {FOLLOW_LIMIT}개까지 담을 수
+                있어요.
+              </p>
+            </InfoTip>
+          </div>
+        </div>
+        {follow.length > 0 && <ul className={styles.shelf}>{tiles(follow)}</ul>}
+        <ShareCodeEntry />
       </section>
     </div>
   );

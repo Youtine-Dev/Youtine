@@ -53,6 +53,30 @@ export function liveRunStart(
   return Number.isFinite(at) && now - at < RUN_START_TTL_MS ? start : null;
 }
 
+/**
+ * 지금 진행 중인 수행: 시작 표시가 살아 있고, 그 루틴이 아직 있고, 시작 뒤 완료 기록이 없다.
+ * 카드 '완료'로 끝낸 수행은 시작 표시를 지우지 않으므로 기록으로 판정한다(m14).
+ * 홈 '이어서 하기'와 루틴 탭 미니 플레이어가 같이 쓴다. 둘이 다르게 판정하면 한쪽만 '진행 중'이 된다.
+ * `step` 은 저장된 값 그대로다(범위 확인은 단계 목록을 아는 쪽이 한다).
+ */
+export function activeRun<R extends { id: string }>(
+  runStart: RunStart | null,
+  routines: readonly R[],
+  runs: readonly { routineId: string; finishedAt: string }[],
+  now: number = Date.now(),
+): { routine: R; step: number } | null {
+  const start = liveRunStart(runStart, now);
+  // 시작 표시가 가리키는 루틴이 재생성으로 사라졌을 수 있다. 그때는 진행 중이 아니다.
+  const routine = start && routines.find((r) => r.id === start.routineId);
+  if (!start || !routine) return null;
+  const startedAt = Date.parse(start.startedAt);
+  const finished = runs.some(
+    (run) =>
+      run.routineId === routine.id && Date.parse(run.finishedAt) >= startedAt,
+  );
+  return finished ? null : { routine, step: start.step ?? 1 };
+}
+
 /** 같은 날인가 — 기록은 ISO 문자열이라 기기 로컬 시간대로 비교한다. */
 export function isSameLocalDay(iso: string, day: Date): boolean {
   const at = new Date(iso);

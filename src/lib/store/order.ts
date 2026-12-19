@@ -7,8 +7,9 @@
  */
 
 import { intInRange, text } from "@/lib/db/input";
+import { normalizeShareCode } from "@/lib/share/code";
 
-import { MAX_LINES, MAX_QTY, type CartLine } from "./cart";
+import { eventKey, MAX_LINES, MAX_QTY, type CartLine } from "./cart";
 
 /** 본문 `{ items: [{ productId, qty }] }` 를 좁힌다. 실패하면 사용자에게 보일 한글 사유. */
 export function narrowOrderLines(
@@ -41,7 +42,15 @@ export function narrowOrderLines(
     if (lines.some((line) => line.productId === productId)) {
       return `${nth}이 앞 상품과 겹칩니다.`;
     }
-    lines.push({ productId, qty });
+    // 이벤트 할인으로 담은 줄(015). 코드 모양이 틀리면 거부한다(조용히 정가로 바꾸면 고른 가격과 다르다).
+    let event: string | undefined;
+    if (item.event !== undefined && item.event !== null) {
+      const code =
+        typeof item.event === "string" ? normalizeShareCode(item.event) : null;
+      if (!code) return `${nth}의 이벤트 코드가 올바르지 않습니다.`;
+      event = code;
+    }
+    lines.push(event ? { productId, qty, event } : { productId, qty });
   }
   return lines;
 }
@@ -61,16 +70,38 @@ export type SellableRow = {
 export function priceOrder<T extends SellableRow>(
   lines: readonly CartLine[],
   sellable: readonly T[],
-): { items: (T & { qty: number })[]; total: number } | { missing: string[] } {
+  /** 이벤트 가격표(`eventKey(code, productId)` → 할인가). 이벤트 줄인데 여기 없으면 `ended`. */
+  eventPrices: ReadonlyMap<string, number> = new Map(),
+):
+  | { items: (T & { qty: number; event?: string })[]; total: number }
+  | { missing: string[] }
+  | { ended: string[] } {
   const byId = new Map(sellable.map((row) => [row.productId, row]));
   const missing = lines
     .filter((line) => !byId.has(line.productId))
     .map((line) => line.productId);
   if (missing.length > 0) return { missing };
 
+  const ended = lines
+    .filter(
+      (line) =>
+        line.event !== undefined &&
+        !eventPrices.has(eventKey(line.event, line.productId)),
+    )
+    .map((line) => line.productId);
+  if (ended.length > 0) return { ended };
+
   const items = lines.flatMap((line) => {
     const row = byId.get(line.productId);
-    return row ? [{ ...row, qty: line.qty }] : [];
+    if (!row) return [];
+    const special = line.event
+      ? eventPrices.get(eventKey(line.event, line.productId))
+      : undefined;
+    return [
+      special !== undefined && special < row.price
+        ? { ...row, price: special, qty: line.qty, event: line.event }
+        : { ...row, qty: line.qty },
+    ];
   });
   const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
   return { items, total };

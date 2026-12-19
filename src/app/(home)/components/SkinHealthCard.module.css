@@ -209,9 +209,10 @@
   /* 터치 타깃 44px */
   min-height: 44px;
   padding: 10px 20px;
-  border-radius: var(--radius-lg);
-  background: var(--primary);
-  color: var(--on-primary);
+  /* 틴트 버튼(눈에 띄는 버튼은 홈에 하나, 고양이 카드의 '같이 씻자', buttons.md › Style) */
+  border-radius: var(--radius-full);
+  background: var(--tint-soft);
+  color: var(--tint);
   font: var(--text-body-md);
   font-weight: 600;
   transition: background 0.2s ease;

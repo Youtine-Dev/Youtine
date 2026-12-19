@@ -1,0 +1,190 @@
+.card {
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--bg-cell);
+}
+
+/* 위: 이벤트 색 면(내용 레이어의 브랜드 표현), 아래: 제품 목록 */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px 16px;
+  background: var(--promo-gradient);
+  color: #ffffff;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 13px/18px var(--font-sans);
+  opacity: 0.92;
+}
+
+.title {
+  font: var(--text-title3);
+}
+
+.perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font: 600 13px/18px var(--font-sans);
+}
+
+.perks > span {
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  /* 홈 이벤트 배너와 같은 --promo-gradient 위라 같은 값(흰 20%는 흰 글자 3.60, 검정 18%는 5.07 이상) */
+  background: rgb(0 0 0 / 18%);
+}
+
+.list {
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 12px 20px;
+}
+
+.row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.product {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand {
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.name {
+  overflow: hidden;
+  color: var(--label);
+  font: var(--text-headline);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 내 화장대 표시: 있음은 보조 글자, 다 써 감은 선반의 '거의 다 썼어요'와 같은 색 */
+.owned,
+.low {
+  font: var(--text-footnote);
+}
+
+.owned {
+  color: var(--label-2);
+}
+
+.low {
+  color: var(--on-accent-container);
+  font-weight: 600;
+}
+
+.prices {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.was {
+  color: var(--label-2);
+  font: var(--text-footnote);
+}
+
+.now {
+  color: var(--points);
+  font: var(--text-headline);
+}
+
+/* 한 줄 담기: 틴트 원(눈에 띄는 버튼은 아래 '모두 담기' 하나) */
+.add {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background: var(--tint-soft);
+  color: var(--tint);
+}
+
+/* 담김: 눌러도 아무 일이 없다 */
+.add[aria-disabled="true"] {
+  cursor: default;
+}
+
+.all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: calc(100% - 32px);
+  min-height: 52px;
+  margin: 4px 16px 10px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: var(--text-headline);
+}
+
+/* 화장대 확인 중: 눌러도 아무 일이 없다 */
+.all[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.skipped {
+  padding: 4px 20px 0;
+  color: var(--label-2);
+  font: var(--text-footnote);
+  text-align: center;
+}
+
+.save {
+  font: 500 14px/20px var(--font-sans);
+  opacity: 0.9;
+}
+
+/* 담은 직후 알림. 늘 붙어 있는 live 영역이라 비어 있을 땐 자리를 차지하지 않게 */
+.status {
+  padding: 0 20px 8px;
+  color: var(--tint);
+  font: var(--text-footnote);
+  text-align: center;
+}
+
+.status:empty {
+  padding: 0;
+}
+
+.error {
+  padding: 0 20px 8px;
+  color: var(--red);
+  font: var(--text-footnote);
+}
+
+.note {
+  padding: 0 20px 16px;
+  color: var(--label-2);
+  font: var(--text-footnote);
+  text-align: center;
+}

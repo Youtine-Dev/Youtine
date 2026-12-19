@@ -6,14 +6,14 @@ import { useState } from "react";
 import { DataState } from "@/components/DataState/DataState";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { Icon } from "@/components/Icon";
-import { cartSummary, formatWon } from "@/lib/store/cart";
+import { cartSummary, formatWon, linePrices } from "@/lib/store/cart";
 
 import { ItemLine } from "../../components/ItemLine";
 import { OrderSummary } from "../../components/OrderSummary";
 import { PriceTag } from "../../components/PriceTag";
 import { QtyStepper } from "../../components/QtyStepper";
 import { useCart } from "../../hooks/useCart";
-import { useStoreItemsByIds } from "../../hooks/useStoreData";
+import { useEventPrices, useStoreItemsByIds } from "../../hooks/useStoreData";
 import styles from "./CartView.module.css";
 
 /**
@@ -23,6 +23,8 @@ import styles from "./CartView.module.css";
 export function CartView() {
   const cart = useCart();
   const prices = useStoreItemsByIds(cart.lines.map((line) => line.productId));
+  // 이벤트로 담은 줄은 이벤트가(015). 미리보기일 뿐, 결제 금액은 서버가 다시 계산한다.
+  const events = useEventPrices();
   const [saveFailed, setSaveFailed] = useState(false);
 
   if (!cart.ready) return <DataState loading label="장바구니" />;
@@ -48,9 +50,29 @@ export function CartView() {
       />
     );
   }
+  // 이벤트 줄은 이벤트 가격표가 있어야 값을 안다. 받기 전·실패한 빈 표를 '이벤트가 끝났다'로 그리지 않는다.
+  if (
+    cart.lines.some((line) => line.event) &&
+    (!events.ready || events.error)
+  ) {
+    return (
+      <DataState
+        loading={!events.ready}
+        error={events.error}
+        message={events.message}
+        onRetry={events.retry}
+        label="이벤트 가격"
+      />
+    );
+  }
 
   const byId = new Map(prices.value.map((item) => [item.productId, item]));
-  const summary = cartSummary(cart.lines, byId);
+  const { prices: effective, eventEnded } = linePrices(
+    cart.lines,
+    byId,
+    events.value,
+  );
+  const summary = cartSummary(cart.lines, effective);
   const write = (ok: boolean) => setSaveFailed(!ok);
 
   return (
@@ -83,7 +105,24 @@ export function CartView() {
               brand={item.brand}
               image={item.image}
               category={item.category}
-              meta={<PriceTag price={item.price} listPrice={item.listPrice} />}
+              meta={
+                <>
+                  <PriceTag
+                    price={effective.get(line.productId)?.price ?? item.price}
+                    listPrice={
+                      effective.get(line.productId)?.listPrice ?? item.listPrice
+                    }
+                  />
+                  {effective.get(line.productId)?.event && (
+                    <span className={styles.eventTag}>이벤트가</span>
+                  )}
+                  {eventEnded.includes(line.productId) && (
+                    <span className={styles.eventEnded}>
+                      이벤트가 끝나 원래 가격이에요
+                    </span>
+                  )}
+                </>
+              }
             >
               <QtyStepper
                 value={line.qty}
@@ -92,7 +131,10 @@ export function CartView() {
               />
               <span className={styles.lineEnd}>
                 <strong className={styles.lineTotal}>
-                  {formatWon(item.price * line.qty)}
+                  {formatWon(
+                    (effective.get(line.productId)?.price ?? item.price) *
+                      line.qty,
+                  )}
                 </strong>
                 <button
                   type="button"

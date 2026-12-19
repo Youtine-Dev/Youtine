@@ -1,7 +1,13 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { Icon } from "@/components/Icon";
 import { useRuns } from "@/lib/data";
@@ -85,7 +91,10 @@ const HEART_SLOTS = 5;
 
 type Heart = { id: number; slot: number };
 
-export function YoutineCat() {
+/**
+ * @param children 이름 아래에 붙는 내용(홈: 유틴의 한마디·연속 일수·포인트·같이 씻자 버튼, CatHero).
+ */
+export function YoutineCat({ children }: { children?: ReactNode }) {
   const runsRes = useRuns();
   const storedName = useStored<string>(CAT_NAME_KEY, "");
   const name = storedName.value.trim() || DEFAULT_CAT_NAME;
@@ -265,23 +274,29 @@ export function YoutineCat() {
         </p>
       </div>
 
-      <div className={styles.text}>
-        {/* 저장된 이름을 읽기 전(서버 렌더)엔 자리만 잡는다 — 기본 이름이 보였다 바뀌지 않게. */}
-        {storedName.ready ? (
-          <CatName name={name} />
-        ) : (
-          <span className={styles.namePlaceholder} />
-        )}
-        {known && !unknownRuns && (
-          <p className={styles.sub}>
-            {/* 이름 뒤 조사(이/가)가 이름마다 달라 이름을 문장에 넣지 않는다. */}
-            {hoursAgo === null
-              ? "루틴을 마치면 깨끗해져요"
-              : hoursAgo < 1
-                ? "방금 루틴 완료"
-                : `마지막 루틴 ${hoursAgo}시간 전`}
-          </p>
-        )}
+      <div className={styles.side}>
+        <div className={styles.text}>
+          {/* 저장된 이름을 읽기 전(서버 렌더)엔 자리만 잡는다. 기본 이름이 보였다 바뀌지 않게. */}
+          {storedName.ready ? (
+            <CatName name={name} />
+          ) : (
+            <span className={styles.namePlaceholder} />
+          )}
+          {known && !unknownRuns && (
+            <p className={styles.sub}>
+              {/* 이름 뒤 조사(이/가)가 이름마다 달라 이름을 문장에 넣지 않는다. */}
+              {hoursAgo === null
+                ? "루틴을 마치면 깨끗해져요"
+                : hoursAgo < 1
+                  ? "방금 루틴 완료"
+                  : hoursAgo < 24
+                    ? `마지막 루틴 ${hoursAgo}시간 전`
+                    : // 며칠 쉰 사용자에게 "398시간 전"은 읽히지 않는다.
+                      `마지막 루틴 ${Math.floor(hoursAgo / 24)}일 전`}
+            </p>
+          )}
+        </div>
+        {children}
       </div>
     </section>
   );

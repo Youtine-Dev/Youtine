@@ -105,9 +105,15 @@ export function SkinHealthCard() {
               이번 주에 마친 단계 ÷ 해야 할 단계예요. 아직 안 온 요일은 세지
               않아요.
             </p>
+            {/* 기준 세트는 dailySet(achievement.ts): 기본 루틴 → 가장 최근 내 루틴 → 가장 최근에 담은 루틴 */}
             <p>
-              기본 루틴을 하루 한 번 하는 게 기준이에요. 같은 루틴은 하루에 여러
-              번 해도 한 번만 세고, 기타 루틴도 더하지만 100%를 넘지 않아요.
+              기본 루틴을 하루 한 번 하는 게 기준이에요. 기본 루틴이 없으면 가장
+              최근에 만든 내 루틴, 그것도 없으면 가장 최근에 담은 루틴이
+              기준이에요.
+            </p>
+            <p>
+              같은 루틴은 하루에 여러 번 해도 한 번만 세고, 다른 루틴도 더하지만
+              100%를 넘지 않아요.
             </p>
             <p>잔디 한 칸은 하루예요. 그날 할 단계를 많이 마칠수록 진해요.</p>
             <p>지난주 비교는 %p(퍼센트포인트) 차이예요.</p>
@@ -172,7 +178,7 @@ function Grass({ weeks }: { weeks: GrassDay[][] }) {
         ref={scroller}
         className={styles.scroller}
         role="img"
-        aria-label={`최근 ${weeks.length}주 루틴 기록 — 루틴을 한 날 ${doneDays}일, 이번 주 ${thisWeekDone}일`}
+        aria-label={`최근 ${weeks.length}주 루틴 기록: 루틴을 한 날 ${doneDays}일, 이번 주 ${thisWeekDone}일`}
       >
         <div className={styles.grass}>
           <div className={styles.weekdays}>

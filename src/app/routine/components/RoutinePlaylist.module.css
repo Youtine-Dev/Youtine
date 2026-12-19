@@ -1,0 +1,380 @@
+/* ── 머리(커버·이름): 폰: 가운데 큰 커버 + 아래 글, 넓은 화면: 왼쪽 커버 + 오른쪽 글(앨범 화면) ── */
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.heroCover {
+  align-self: center;
+  width: min(64vw, 260px);
+  box-shadow:
+    0 2px 6px color-mix(in srgb, var(--scrim) 12%, transparent),
+    0 24px 48px -20px color-mix(in srgb, var(--scrim) 45%, transparent);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kicker {
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label-sm);
+}
+
+.title {
+  color: var(--on-surface);
+  font: var(--text-headline-lg);
+  letter-spacing: var(--tracking-headline-lg);
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  color: var(--on-surface-variant);
+  font: var(--text-body-md);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.meta {
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+@media (min-width: 768px) {
+  .hero {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 28px;
+  }
+
+  .heroCover {
+    flex: 0 0 220px;
+    align-self: auto;
+    width: 220px;
+  }
+}
+
+/* ── 조작 줄: 왼쪽 작은 버튼, 오른쪽 끝 큰 재생 ─────────────────── */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill,
+.primaryPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--on-surface-variant);
+  font: var(--text-body-md);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.primaryPill {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover:not(:disabled) {
+    background: var(--surface-container-low);
+  }
+}
+
+.pill:disabled,
+.primaryPill:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.controls .tip {
+  margin: 0;
+}
+
+.bigPlay {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-left: auto;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow:
+    0 2px 4px color-mix(in srgb, var(--scrim) 18%, transparent),
+    0 10px 22px -8px color-mix(in srgb, var(--scrim) 45%, transparent);
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+/*
+ * 넓은 화면: 큰 재생 버튼이 줄 맨 앞(앨범 화면의 관례). 폰에선 엄지가 닿는 오른쪽 끝.
+ * ⚠️ 위 기본 규칙보다 **뒤에** 둔다. 명시도가 같아 앞에 두면 margin-left: auto 가 이겨 줄 전체가 오른쪽으로 밀린다.
+ */
+@media (min-width: 768px) {
+  .bigPlay {
+    order: -1;
+    margin-right: 8px;
+    margin-left: 0;
+  }
+}
+
+.bigPlay:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bigPlay:hover {
+    scale: 1.05;
+  }
+}
+
+/* 명시도 2: Icon.module.css 의 24px 를 이긴다 */
+.bigPlay .bigPlayIcon {
+  font-size: 34px;
+}
+
+/* 받은 루틴의 만든 사람: 공유 화면과 같은 표시(홍보) */
+.creator {
+  color: var(--primary);
+  font: var(--text-body-md);
+  font-weight: 700;
+}
+
+/* 받은 루틴 지우기 확인: 버튼 줄 아래 한 줄 */
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--error-container);
+  color: var(--on-error-container);
+  font: var(--text-body-md);
+  font-size: 14px;
+}
+
+.confirm > span {
+  flex: 1 1 160px;
+}
+
+.dangerPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  background: var(--error);
+  color: var(--on-error);
+  font: var(--text-body-md);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dangerPill:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.error {
+  color: var(--error);
+  font: var(--text-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+
+/* ── 트랙 목록 ─────────────────────────────────────────────────── */
+.tracks {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -8px;
+  list-style: none;
+}
+
+.track,
+.editRow {
+  display: grid;
+  grid-template-columns: 28px 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  color: var(--on-surface);
+}
+
+.editRow {
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+}
+
+.track:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .track:hover {
+    background: var(--surface-container-low);
+  }
+}
+
+.trackNo {
+  display: grid;
+  place-items: center;
+  color: var(--on-surface-variant);
+  font: var(--text-body-md);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trackArt {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--surface-container);
+  color: var(--primary);
+}
+
+/* 바르는 약: 수행 화면의 약 단계와 같은 하늘색 */
+.trackArtMed {
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+}
+
+.trackText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.trackTitle {
+  overflow: hidden;
+  font: var(--text-body-md);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trackSub {
+  overflow: hidden;
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trackTime {
+  color: var(--on-surface-variant);
+  font: var(--text-label-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 재생 중 트랙: 번호 대신 막대, 제목은 primary */
+.trackPlaying .trackNo,
+.trackPlaying .trackTitle {
+  color: var(--primary);
+}
+
+.editButtons {
+  display: flex;
+  margin: -8px 0;
+}
+
+.editButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--on-surface-variant);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .editButton:hover:not(:disabled) {
+    background: var(--surface-container-high);
+  }
+}
+
+.editButton:disabled {
+  opacity: 0.35;
+}
+
+.editRemove {
+  color: var(--error);
+}
+
+/* ── 없는 루틴 ─────────────────────────────────────────────────── */
+.missing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 24px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+/* 명시도 2: Icon.module.css 의 24px 를 이긴다 */
+.missing .missingIcon {
+  font-size: 48px;
+  color: var(--on-surface-variant);
+}
+
+.missingTitle {
+  color: var(--on-surface);
+  font: var(--text-headline-md);
+}
+
+.missingText {
+  color: var(--on-surface-variant);
+  font: var(--text-body-md);
+  font-size: 14px;
+}
+
+.missingCta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 12px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--primary);
+  color: var(--on-primary);
+  font: var(--text-body-md);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .primaryPill,
+  .bigPlay {
+    transition: none;
+  }
+}

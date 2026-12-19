@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import useSWR from "swr";
 
 import { ApiError } from "@/api/client";
@@ -10,12 +11,16 @@ import {
   fetchStoreItems,
   fetchStoreItemsByIds,
   fetchStoreOrders,
+  fetchStoreRecommendations,
   type StoreBrand,
   type StoreItem,
   type StoreItemDetail,
   type StoreOrder,
+  type StoreRecommendations,
 } from "@/api/store";
 import { toMessage } from "@/app/scan/hooks/useProductRegister";
+import { useDiscover } from "@/lib/data";
+import { eventKey } from "@/lib/store/cart";
 import type { CatalogQuery } from "@/lib/store/catalog";
 
 /**
@@ -82,6 +87,23 @@ export function useStoreItemsByIds(ids: readonly string[]) {
   );
 }
 
+const NO_RECOMMENDATIONS: StoreRecommendations = {
+  hasConcerns: false,
+  items: [],
+};
+
+/**
+ * '내 고민 성분' 추천: 상점 첫 화면 가로 칸과 상품 상세(내 고민 성분 칩 강조)가 같이 쓴다.
+ * 키가 같아 한 번만 받는다. 실패해도 상점은 그대로다(칸만 숨는다).
+ */
+export const useStoreRecommendations = () =>
+  useResource(
+    "/store/recommendations",
+    fetchStoreRecommendations,
+    NO_RECOMMENDATIONS,
+    "추천",
+  );
+
 export const useStoreItem = (productId: string) =>
   useResource<StoreItemDetail | null>(
     `/store/items/${productId}`,
@@ -95,3 +117,35 @@ export const useStoreBrands = () =>
 
 export const useStoreOrders = () =>
   useResource(ORDERS_KEY, fetchStoreOrders, NO_ORDERS, "주문 내역");
+
+/**
+ * 열린 이벤트 플레이리스트의 할인가표(`eventKey(code, productId)` → 할인가). 장바구니·결제 미리보기용이다.
+ * 실제 결제 금액은 서버가 같은 규칙으로 다시 계산한다. 받기 전이나 실패하면 빈 표라, 이벤트 줄이 있는
+ * 화면은 `ready`·`error` 를 먼저 본다(빈 표를 '이벤트가 끝났다'로 읽으면 할인 없는 금액이 보이고 결제된다).
+ */
+export function useEventPrices(): {
+  ready: boolean;
+  value: Map<string, number>;
+  error: boolean;
+  /** 서버가 준 실패 사유(없으면 null) */
+  message: string | null;
+  retry: () => void;
+} {
+  const discover = useDiscover();
+  const value = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const item of discover.value.events) {
+      for (const product of item.event?.products ?? []) {
+        map.set(eventKey(item.code, product.productId), product.eventPrice);
+      }
+    }
+    return map;
+  }, [discover.value]);
+  return {
+    ready: discover.ready,
+    value,
+    error: discover.error,
+    message: discover.errorMessage,
+    retry: discover.retry,
+  };
+}

@@ -9,7 +9,30 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* gap: 16px; */
+}
+
+/* 이름·한마디·버튼 칸. 폰은 고양이 아래, 넓은 화면은 고양이 오른쪽(2026-12-19 홈 개편). */
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .card {
+    display: grid;
+    grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 32px;
+  }
+
+  .side .text {
+    align-items: flex-start;
+    text-align: left;
+  }
 }
 
 /* 고양이 + 그 위에 겹친 말풍선의 정사각 무대. 크기 기준(cqi)도 여기다. */
@@ -390,9 +413,12 @@
     transition: opacity 0.3s ease;
   }
 
-  /* 움직임만 끈다 — 하트까지 없애면 1–5번째 터치에 아무 반응이 없다가 6번째에 갑자기 화낸다 */
+  /*
+   * 움직임만 끈다. 하트까지 없애면 1~5번째 터치에 아무 반응이 없다가 6번째에 갑자기 화낸다.
+   * 길이에 !important 가 필요하다: 전역 움직임 줄이기 규칙(0.01ms !important)이 페이드를 지운다.
+   */
   .heart {
     animation-name: heart-fade;
-    animation-duration: 0.6s;
+    animation-duration: 0.6s !important;
   }
 }

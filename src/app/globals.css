@@ -4,304 +4,350 @@
  * 이 프로젝트는 Tailwind를 쓰지 않는다. 화면 스타일은 CSS Modules로 작성하고,
  * 색·폰트 같은 공통 값은 아래 CSS 변수를 var()로 참조한다.
  * 여기에는 전역 리셋과 토큰만 두고, 컴포넌트 스타일은 넣지 않는다.
+ *
+ * 2026-12-19 개편: 애플 HIG 웹 빌드 트랙(dickwu/apple-design-skill, docs/plans/2026-12-19-apple-ui-ir).
+ *   - 새 코드는 애플 시맨틱 이름(--label, --bg-grouped, --tint ...)을 쓴다.
+ *   - 옛 Material 이름(--primary, --surface-container-* ...)은 지우지 않고 값만 애플 체계로 옮겼다.
+ *     화면 수십 개가 그 이름을 쓰고 있어, 값만 바꾸면 전부 한 번에 따라온다.
+ *   - 대비: 글자 쌍은 라이트·다크 모두 4.5:1 이상(계산값, 계획서 D1). 값을 바꾸면 다시 계산할 것.
  * --------------------------------------------------------------- */
 
 :root {
-  /* ── 색 — 2026-11-18 개편 '그루밍 코너'(사용자: "딱딱하다 → 세련되고 귀엽게") ──────
-     고양이 '유틴' 그림의 색에서 뽑았다: 세이지 모자 → primary, 버터색 머리띠 → secondary,
-     하늘색 눈 → tertiary, 분홍 귀 → accent. 바탕은 세이지가 아주 옅게 도는 안개색.
-     토큰 이름(역할)은 그대로 두고 값만 바꿨다 — 모든 화면이 var() 로 따라온다.
-     대비 검산: 글자 쌍 전부 4.5:1 이상(라이트·다크), 카드/바탕 1.15(라이트).
-     아래 옛 설명(Material 3 톤 도출)은 구조 설명으로만 남긴다. */
-  /* ── 색 (옛 DESIGN.md frontmatter 기반 구조) ──────────────────────
-     이 :root 블록은 라이트 팔레트다. 다크 팔레트는 DESIGN.md에 별도로 정의돼 있지
-     않지만, Material 3 톤 체계상 -fixed 계열 토큰(톤 10/30/80/90)이 다크에 필요한
-     값을 대부분 이미 담고 있어 새로 지어내지 않고 도출했다(R-Step 6, 파일 하단
-     `@media (prefers-color-scheme: dark)` 참고, 근거는
-     docs/plans/2026-08-18-skincare-core/responsive.md "다크 팔레트 도출(Q-R2)" 절). */
+  /* ── 애플 시맨틱 색 (라이트) ─────────────────────────────────── */
+  --bg-grouped: #f2f2f7; /* systemGroupedBackground: 탭 화면 바탕 */
+  --bg-cell: #ffffff; /* secondarySystemGroupedBackground: 카드·목록 셀 */
+  --bg-elevated: #ffffff; /* 시트·팝오버 */
+  --label: #000000;
+  --label-2: #636368; /* 보조 글자. 흰 셀 5.97, 바탕 5.35, #E5E5EA 위 4.76 */
+  --label-3: #aeaeb2; /* 장식·비활성 전용. 읽어야 하는 글자에 쓰지 않는다 */
+  --separator: rgb(60 60 67 / 29%);
+  --separator-opaque: #c6c6c8;
+  --fill: rgb(120 120 128 / 20%);
+  --fill-2: rgb(120 120 128 / 16%);
+  --fill-3: rgb(118 118 128 / 12%);
+  --fill-4: rgb(116 116 128 / 8%);
 
-  /* surface / 배경 계층 */
-  --surface: #f5f9f6;
-  --surface-dim: #d5ded8;
-  --surface-bright: #f5f9f6;
+  /* 브랜드 틴트: 고양이 유틴 모자의 세이지를 애플 채도로 끌어올린 초록. 주요 행동·선택된 탭·상태에만 쓴다. */
+  --tint: #1f7a50; /* 글자로 흰 셀 5.31, 바탕 4.75 */
+  --tint-fill: #1f7a50; /* 흰 글자 5.31 */
+  --on-tint: #ffffff;
+  --tint-soft: #e3f1ea; /* 틴트 글자 4.56 */
+  /* 채움 알약(--fill-3) 위 작은 틴트 글자. 유리 탭바 알약 위 5.21~5.45(--tint 는 4.26~4.45) */
+  --tint-strong: #196b45;
+
+  /* 신호색: 하나의 색은 하나의 뜻(포인트=주황, 오류=빨강, 고양이 애정=분홍, 정보=파랑) */
+  --points: #b25000;
+  --points-fill: #ff9500;
+  --points-soft: #fff1e0;
+  --red: #d70015;
+  --red-soft: #ffe5e5;
+  --pink: #b0466c;
+  --pink-soft: #fce4ec;
+  --blue: #0057b8;
+  --blue-soft: #e5f0ff;
+  --butter-text: #6b5200;
+  --butter-soft: #fff4cc;
+  /* 설정 앱식 색 사각형 아이콘의 바탕(흰 글리프, 모드와 무관하게 같은 색, 대비 4.5:1 이상) */
+  --icon-tint: #1f7a50;
+  --icon-blue: #0057b8;
+  --icon-pink: #b0466c;
+  --icon-orange: #b25000;
+  --icon-gray: #636368;
+  /* 이벤트 배너 면(내용 레이어의 브랜드 표현). 위 글자는 흰색: 가장 밝은 끝 #1F7A50 에서 5.31 */
+  --promo-gradient:
+    radial-gradient(circle at 100% 0%, rgb(255 255 255 / 20%), transparent 46%),
+    linear-gradient(140deg, #145c3b 0%, #1f7a50 48%, #0e5c8a 100%);
+
+  /* ── 재질(Liquid Glass 근사): 탭바·내비게이션 바·시트에만 쓴다. 카드·목록에는 쓰지 않는다. ── */
+  --material-bar: rgb(249 249 251 / 72%);
+  --material-thick: rgb(249 249 251 / 90%);
+  --material-border: rgb(255 255 255 / 65%);
+  --material-edge: rgb(0 0 0 / 7%);
+  --material-highlight: rgb(255 255 255 / 75%);
+  --material-filter: blur(24px) saturate(180%);
+  --material-shadow: 0 10px 30px rgb(0 0 0 / 12%), 0 1px 3px rgb(0 0 0 / 8%);
+
+  /* ── 옛 이름(값만 애플 체계로) ─────────────────────────────── */
+  --surface: #f2f2f7;
+  --surface-dim: #e5e5ea;
+  --surface-bright: #ffffff;
   --surface-container-lowest: #ffffff;
-  --surface-container-low: #f0f5f1;
-  --surface-container: #e6eee8;
-  --surface-container-high: #dfe8e2;
-  --surface-container-highest: #d8e2db;
-  --surface-variant: #d8e2db;
-  --surface-tint: #3b6b53;
-  --on-surface: #1a2520;
-  --on-surface-variant: #45524b;
-  --inverse-surface: #2c3631;
-  --inverse-on-surface: #eef4f0;
-  /* 모달 스크림 — **모드와 무관하게 검은 계통**이어야 한다. inverse-surface 를 쓰면
-     다크에서 밝은 색으로 뒤집혀 흰 오버레이가 된다(사용자 보고 2026-08-20). */
-  --scrim: #1a2520;
-  /* 원래 #727973 — 흰 바탕 12px 면책 문구가 4.47:1 로 AA(4.5) 미달이었다(4라운드 m41).
-     한 단계 진하게 4.67:1. 테두리·아이콘 용도는 더 진해져 손해가 없다. */
-  --outline: #66746b;
-  --outline-variant: #c1cec5;
+  --surface-container-low: #f2f2f7;
+  --surface-container: #ebebf0;
+  --surface-container-high: #e5e5ea;
+  --surface-container-highest: #d1d1d6;
+  --surface-variant: #e5e5ea;
+  --surface-tint: var(--tint);
+  --on-surface: var(--label);
+  --on-surface-variant: var(--label-2);
+  --inverse-surface: #1c1c1e;
+  --inverse-on-surface: #f2f2f7;
+  /* 모달 스크림: 모드와 무관하게 검은 계통이어야 한다(다크에서 흰 오버레이가 되는 사고, 2026-08-20). */
+  --scrim: #000000;
+  --outline: #66666b; /* 작은 안내 글자에도 쓰인다: 흰 셀 5.7 */
+  --outline-variant: #d1d1d6;
 
-  /* primary — Sage Green: 주요 액션·성공·진행 표시 */
-  --primary: #3b6b53;
-  --on-primary: #ffffff;
-  --primary-container: #4c7c63;
-  --on-primary-container: #f4fff7;
-  --inverse-primary: #a6d3b6;
-  --primary-fixed: #d2ebdb;
-  --primary-fixed-dim: #a6d3b6;
-  --on-primary-fixed: #0a2617;
-  --on-primary-fixed-variant: #2c5340;
+  --primary: var(--tint);
+  --on-primary: var(--on-tint);
+  --primary-container: var(--tint-soft);
+  --on-primary-container: #145c3b; /* 틴트 바탕 위 6.87 */
+  --inverse-primary: #4cc38a;
+  --primary-fixed: var(--tint-soft);
+  --primary-fixed-dim: #b5dcc7;
+  --on-primary-fixed: #0b2b1c;
+  --on-primary-fixed-variant: #145c3b;
 
-  /* secondary — Warm Sand: 보조 UI·칩 배경 */
-  --secondary: #7a6020;
+  --secondary: #7a5d00;
   --on-secondary: #ffffff;
-  --secondary-container: #f7eabf;
-  --on-secondary-container: #5f4b12;
-  --secondary-fixed: #f7eabf;
-  --secondary-fixed-dim: #e6d18c;
+  --secondary-container: var(--butter-soft);
+  --on-secondary-container: var(--butter-text);
+  --secondary-fixed: var(--butter-soft);
+  --secondary-fixed-dim: #f2d27a;
   --on-secondary-fixed: #261d02;
-  --on-secondary-fixed-variant: #5f4b12;
+  --on-secondary-fixed-variant: var(--butter-text);
 
-  /* tertiary — Deep Navy: 정보·인증 배지 */
-  --tertiary: #4660b0;
+  --tertiary: var(--blue);
   --on-tertiary: #ffffff;
-  --tertiary-container: #e1e8fe;
-  --on-tertiary-container: #2b3f86;
-  --tertiary-fixed: #e1e8fe;
-  --tertiary-fixed-dim: #b5c5ff;
+  --tertiary-container: var(--blue-soft);
+  --on-tertiary-container: var(--blue);
+  --tertiary-fixed: var(--blue-soft);
+  --tertiary-fixed-dim: #b5d0ff;
   --on-tertiary-fixed: #0c1a4a;
-  --on-tertiary-fixed-variant: #2b3f86;
+  --on-tertiary-fixed-variant: var(--blue);
 
-  /* accent — Blush(고양이 분홍 귀): 애정·캐릭터 반응·배지. 정보·경고에 쓰지 않는다(의미가 섞인다). */
-  --accent: #b0466c;
+  /* accent: 고양이 분홍 귀. 애정·캐릭터 반응에만. 정보·경고에 쓰지 않는다(의미가 섞인다). */
+  --accent: var(--pink);
   --on-accent: #ffffff;
-  --accent-container: #fde2eb;
-  --on-accent-container: #86304f;
+  --accent-container: var(--pink-soft);
+  --on-accent-container: #a0335c;
 
-  --error: #ba1a1a;
+  --error: var(--red);
   --on-error: #ffffff;
-  --error-container: #ffdad6;
-  --on-error-container: #93000a;
+  --error-container: var(--red-soft);
+  --on-error-container: #b0001a;
 
-  /* 기존 화면이 쓰던 이름 — 위 토큰의 별칭이다. 새 코드는 원본 이름을 쓸 것 */
-  /* 페이지 바탕은 --surface(#f8f9fa)가 아니라 한 단계 아래 --surface-container 값이다.
-     흰 카드(--surface-container-lowest)와 대비가 1.05 라 섹션 구분이 안 보였다(2026-11-02
-     사용자 보고) → 1.16. 다크는 아래 블록이 따로 정한다.
-     manifest.ts 의 background_color(PWA 스플래시)도 이 값이다 — 바꾸면 같이 바꾼다. */
-  --background: #eaf1ec;
-  --foreground: #1a2520;
-  --muted: #45524b;
-  --border: #c1cec5;
+  /* manifest.ts 의 background_color(PWA 스플래시)도 이 값이다. 바꾸면 같이 바꾼다. */
+  --background: var(--bg-grouped);
+  --foreground: var(--label);
+  --muted: var(--label-2);
+  --border: var(--outline-variant);
 
-  /* ── 타이포그래피 ────────────────────────────────────────────────
-     DESIGN.md는 Inter를 명시하지만 이 앱은 한글이 주 언어라 Pretendard를 유지한다.
-     Pretendard는 layout.tsx에서 CDN으로 불러오고, 실패 시 OS 기본 한글 폰트로 폴백한다.
-     각 스케일은 font 단축 속성용 값이다: `font: var(--text-body-md)`. */
+  /* ── 타이포그래피: Dynamic Type 기본 크기(tokens.md, typography.md) ──────────
+     한글은 Pretendard(애플 SD 산돌고딕과 닮은 크로스플랫폼 글꼴). 웹에 시스템 글꼴을 넣지 않는다.
+     한글 문단은 애플 행간보다 2px 넉넉하게 둔다(본문 17/24). */
   --font-sans:
     "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
     system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR",
     "Segoe UI", Roboto, sans-serif;
-  /* 손글씨 — 고양이 '유틴'의 말에만 쓴다(캐릭터 목소리). 본문·제목에 번지면 유치해진다. */
+  /* 손글씨: 고양이 유틴의 말에만 쓴다(캐릭터 목소리). 본문·제목에 번지면 유치해진다. */
   --font-hand: "Gaegu", var(--font-sans);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* 제목 계열은 clamp()로 유동화한다 — 뷰포트가 좁아지면 자동으로 줄어든다.
-     예전에는 -mobile 접미사 토큰을 미디어 쿼리로 갈아끼웠는데, 빠뜨리면
-     320px 화면에 48px 제목이 그대로 나왔다. */
-  --text-display-lg: 700 clamp(32px, 6vw, 48px) / 1.15 var(--font-sans);
-  --text-headline-lg: 600 clamp(24px, 4vw, 32px) / 1.25 var(--font-sans);
-  --text-headline-md: 600 clamp(20px, 3vw, 24px) / 1.33 var(--font-sans);
-  --text-body-lg: 400 clamp(16px, 1.5vw, 18px) / 1.55 var(--font-sans);
+  --text-large-title: 700 34px/41px var(--font-sans);
+  --text-title1: 700 28px/34px var(--font-sans);
+  --text-title2: 700 22px/28px var(--font-sans);
+  --text-title3: 600 20px/25px var(--font-sans);
+  --text-headline: 600 17px/22px var(--font-sans);
+  --text-body: 400 17px/24px var(--font-sans);
+  --text-callout: 400 16px/22px var(--font-sans);
+  --text-subhead: 400 15px/20px var(--font-sans);
+  --text-footnote: 400 13px/18px var(--font-sans);
+  --text-caption1: 400 12px/16px var(--font-sans);
+  --text-caption2: 400 11px/13px var(--font-sans);
 
-  /* 본문·라벨은 고정한다. 유동시키면 가독성 기준선이 흔들린다. */
-  --text-body-md: 400 16px/24px var(--font-sans);
+  /* 옛 이름 */
+  --text-display-lg: var(--text-large-title);
+  /* 섹션 제목은 Title 2·3(페이지 제목은 큰 제목 하나, typography.md 위계) */
+  --text-headline-lg: var(--text-title2);
+  --text-headline-md: var(--text-title3);
+  --text-body-lg: var(--text-body);
+  --text-body-md: 400 16px/22px var(--font-sans);
   --text-label-sm: 600 12px/16px var(--font-sans);
+  /* @deprecated: 기존 소비처가 남아 있어 지우지 않는다 */
+  --text-headline-lg-mobile: var(--text-title2);
 
-  /* @deprecated — --text-headline-lg 가 이제 유동이라 필요 없다.
-     기존 소비처(profile .sectionTitle)가 남아 있어 당장 지우지 않는다. */
-  --text-headline-lg-mobile: 600 24px/32px var(--font-sans);
-
-  /* font 단축 속성에는 letter-spacing이 들어가지 않아 따로 둔다 */
+  /* font 단축 속성에는 letter-spacing 이 들어가지 않아 따로 둔다 */
   --tracking-display-lg: -0.02em;
-  --tracking-headline-lg: -0.01em;
-  --tracking-label-sm: 0.05em;
+  --tracking-headline-lg: -0.015em;
+  --tracking-label-sm: 0;
 
-  /* ── 모서리 — 개편 때 한 단계씩 둥글게(딱딱함의 큰 원인이 8px 모서리였다).
-     위계: 카드·모달 xl(28) > 안쪽 블록 lg(20)·md(16) > 컨트롤 기본(12) > 알약 full. ─────── */
-  --radius-sm: 0.375rem;
-  --radius: 0.75rem; /* 기본 — 버튼·인풋 등 표준 컴포넌트 */
-  --radius-md: 1rem;
-  --radius-lg: 1.25rem;
-  --radius-xl: 1.75rem; /* 카드·모달 등 주요 컨테이너 */
+  /* ── 모서리: 컨트롤 12 < 안쪽 블록 14·18 < 카드 22 < 시트 28 (안쪽일수록 작게, 동심원 규칙) ── */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-sheet: 28px;
   --radius-full: 9999px;
 
   /* ── 간격 ────────────────────────────────────────────────────── */
-  --space-base: 8px; /* 8px 베이스라인. 나머지 간격은 이 배수로 */
+  --space-base: 8px;
   --space-gutter: 16px;
-  --margin-mobile: 20px; /* @deprecated — --page-inline 을 쓸 것 */
-  --margin-desktop: 40px; /* @deprecated — --page-inline 을 쓸 것 */
-  --container-max: 1200px;
+  --margin-mobile: 20px; /* @deprecated: --page-inline 을 쓸 것 */
+  --margin-desktop: 40px; /* @deprecated: --page-inline 을 쓸 것 */
+  --container-max: 1080px;
 
-  /* ── 브레이크포인트 (단일 출처) ────────────────────────────────
-     CSS 변수는 미디어 쿼리 조건에 못 쓴다(`@media (min-width: var(--x))` 는 무효).
-     값을 직접 적되, 어떤 값이 무엇을 뜻하는지는 여기만 보면 되게 한다.
+  /* ── 브레이크포인트 (CSS 변수는 미디어 쿼리 조건에 못 쓴다. 값의 뜻만 여기 적는다)
+       sm   480px   큰 폰
+       md   768px   태블릿 세로
+       lg  1024px   사이드바 등장, 탭바 사라짐
+       xl  1280px   데스크톱 ── */
 
-       sm   480px   큰 폰 / 폴더블 펼침
-       md   768px   태블릿 세로 — 벤토 그리드 시작
-       lg  1024px   태블릿 가로·노트북 — 좌측 사이드바 등장, 하단 탭바 사라짐
-       xl  1280px   데스크톱 — 여백 최대, --container-max 도달                */
-
-  /* ── 움직임 (2026-11-18, emil-design-eng·mobile-native skill) ──────────────
-     딱딱함의 큰 원인이 '눌러도 반응이 없는 버튼'이었다. 곡선·시간을 토큰으로 한 벌만 둔다 —
-     화면마다 다른 곡선을 지어내면 앱 전체 리듬이 갈라진다.
-       ease-out    기본(누름·등장). 빨리 반응하고 부드럽게 멈춘다
-       ease-spring 통통 튐 — 고양이·루틴 완료 같은 '귀여운 순간'에만(남발하면 장난감이 된다)
-       퇴장은 등장보다 짧게(--dur-exit) — 사라지는 걸 기다리게 하지 않는다 */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* ── 움직임: 애플 시트 곡선 하나 + 고양이 같은 귀여운 순간에만 통통 튐 ── */
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --dur-press: 120ms;
   --dur-fast: 160ms;
-  --dur-base: 240ms;
-  --dur-exit: 180ms;
+  --dur-base: 300ms;
+  --dur-exit: 200ms;
   --press-scale: 0.97;
 
-  /* ── 셸 치수 ──────────────────────────────────────────────────
-     페이지마다 88px·96px·120px·180px 같은 매직 넘버로 고정 헤더/탭바를 피하고 있었다.
-     헤더 높이가 바뀌면 4곳을 손으로 고쳐야 했고, 하나 놓치면 내용이 헤더에 가렸다. */
-  --header-h: 72px; /* TopAppBar / PageHeader / RunHeader 공통 */
-  --nav-h: 76px; /* BottomNav (safe-area 제외) */
-  --sidebar-w: 240px; /* lg 이상 좌측 사이드바 */
+  /* ── 셸 치수 ────────────────────────────────────────────────── */
+  --header-h: 52px; /* 내비게이션 바(안전 영역 제외) */
+  --tabbar-h: 62px; /* 떠 있는 탭바 캡슐 */
+  --tabbar-gap: 10px; /* 탭바와 화면 아래 사이 */
+  --nav-h: calc(var(--tabbar-h) + var(--tabbar-gap));
+  --sidebar-w: 248px;
+  --step-actions-h: 156px; /* 루틴 수행 화면 고정 액션바(실측 최대치 + 여유) */
 
-  /* 루틴 수행 화면의 고정 액션바(StepActions) 높이.
-     --nav-h 와 따로 두는 이유: 이 화면은 몰입 화면이라 BottomNav 가 숨고
-     대신 StepActions 가 뜬다. 회피 대상이 다르므로 --page-pb 를 재사용하면 안 된다
-     (--page-pb 는 lg 이상에서 40px 로 줄지만 액션바는 그 구간에도 계속 떠 있다).
-     실측(2026-08-18): 390·768px 에서 149.8px, 1440px 에서 152.89px.
-     --text-body-lg 가 clamp 라 넓은 화면에서 .primary 가 커지는 만큼 바도 커진다.
-     156px 는 실측 최대치 + 폰트 폴백(Pretendard CDN 실패 시) 여유 3px 이다. */
-  --step-actions-h: 156px;
+  /* 본문이 고정 요소를 피하는 여백. env() 폴백 0px 을 반드시 넣는다(없으면 calc 전체가 무효). */
+  --page-pt: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 12px);
+  --page-pb: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 28px);
+  --page-inline: clamp(16px, 4.5vw, 32px);
 
-  /* 본문이 고정 요소를 피하는 여백 — 각 페이지는 이 셋만 쓴다.
-     env() 폴백 0px 을 반드시 넣는다. 없으면 미지원 브라우저에서 calc() 전체가
-     무효가 되어 여백이 통째로 사라진다. */
-  --page-pt: calc(var(--header-h) + 16px);
-  --page-pb: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 24px);
-  --page-inline: clamp(16px, 4vw, 40px);
+  /* ── 그림자: 애플 화면은 내용에 그림자를 거의 쓰지 않는다(셀과 바탕의 명도 차로 나눈다) ── */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 4%);
+  --shadow-card-hover: 0 6px 20px rgb(0 0 0 / 8%);
+  --glass-blur: 20px;
+  --glass-fill: var(--material-thick);
 
-  /* ── 그림자 ──────────────────────────────────────────────────── */
-  /* 예전 단일 4% 그림자는 흰 바탕에서 거의 안 보였다 — 가장자리를 잡는 짧은 그림자를 더한다 */
-  --shadow-card:
-    0 1px 2px rgb(35 64 48 / 6%), 0 10px 28px -12px rgb(35 64 48 / 24%);
-  --shadow-card-hover:
-    0 2px 4px rgb(35 64 48 / 8%), 0 16px 36px -14px rgb(35 64 48 / 30%);
-  --glass-blur: 12px;
-  --glass-fill: rgb(255 255 255 / 85%);
-
-  /* 스크롤바·<input type="date"> 같은 네이티브 위젯 색. 팔레트와 같이 **data-theme 를 따른다** —
-     예전 `light dark` 는 OS 를 따라가서, OS 다크 + 수동 라이트면 밝은 화면에 검은 스크롤바가
-     나왔다(3라운드 m13). 다크 값은 아래 `:root[data-theme="dark"]` 블록에서 재정의한다. */
   color-scheme: light;
 }
 
-/* lg 이상에서는 하단 탭바 대신 좌측 사이드바를 쓴다 → 아래 여백이 필요 없다. */
+/* 큰 제목이 본문 흐름에 있는 탭 화면(TopAppBar)은 위 여백을 큰 제목이 맡는다. */
+:root:has([data-large-title]) {
+  --page-pt: 6px;
+}
+
+/* lg 이상에서는 하단 탭바 대신 좌측 사이드바를 쓴다. 아래 여백이 필요 없다. */
 @media (min-width: 1024px) {
   :root {
-    --page-pb: 40px;
+    --page-pb: 48px;
   }
 }
 
 /* ---------------------------------------------------------------
- * 다크 팔레트 (R-Step 6, Q-R2)
- *
- * 색을 새로 창작하지 않았다 — 라이트 팔레트의 -fixed 계열 토큰(톤 10/30/80/90)이
- * 다크에 필요한 값을 대부분 다른 이름으로 이미 담고 있어서, 그 값을 그대로 옮겨왔다.
- * -fixed 계열 토큰 자체(--primary-fixed 등)는 M3 설계상 라이트/다크에서 값이 바뀌지
- * 않는 상수라 여기서 재정의하지 않는다. 톤 대응표·도출 근거는
- * docs/plans/2026-08-18-skincare-core/responsive.md의 "다크 팔레트 도출(Q-R2)" 절 참고.
- *
- * :root 토큰만 재정의한다 — 컴포넌트가 전부 var(--x)를 쓰므로 이것만으로 전 화면이
- * 전환된다. 컴포넌트 CSS에 hex 하드코딩이 남아 있으면 거기만 다크에서 깨진다.
- *
- * ⚠️ 미디어쿼리가 아니라 **`data-theme` 속성**으로 전환한다(수동 전환 지원 —
- * 사용자 요청 2026-08-20). 속성은 layout.tsx 의 부트스트랩 스크립트가 페인트 전에
- * 정한다: 저장된 선택(al:v1:theme) > OS 설정. 설정 모달(TopAppBar)이 런타임에 바꾼다.
+ * 다크 팔레트: data-theme 속성으로 전환한다(layout.tsx 부트스트랩이 페인트 전에 정한다).
  * --------------------------------------------------------------- */
 :root[data-theme="dark"] {
-  /* surface / 배경 계층 — 대응표 값 + 새로 계산한 중성 표면 단계 */
-  --surface: #121915; /* 신규 계산 (t6) */
-  --surface-dim: #121915; /* 신규 계산 — 다크 스킴에서는 dim이 base와 같다 (M3) */
-  --surface-bright: #333d37; /* 신규 계산 (t24) */
-  --surface-container-lowest: #0b100d; /* 신규 계산 (t4) */
-  --surface-container-low: #171f1b; /* 대응표 = 라이트 --on-surface(10) */
-  --surface-container: #1b241f; /* 신규 계산 (t12) */
-  --surface-container-high: #242e28; /* 신규 계산 (t17) */
-  --surface-container-highest: #2f3a33; /* 신규 계산 (t22) */
-  --surface-variant: #3e4a43; /* 신규 계산 */
-  --on-surface: #e1e9e3; /* 대응표 = 라이트 --surface-container-highest(90) */
-  --on-surface-variant: #bfccc3; /* 대응표 = 라이트 --outline-variant(80) */
-  --inverse-surface: #e1e9e3; /* 대응표 = 라이트 --surface-container-highest(90) */
-  --inverse-on-surface: #2c3631; /* 대응표 = 라이트 --inverse-surface(20) */
-  --scrim: #000000; /* 다크에서는 더 깊은 검정 — 뒤 화면과 확실히 분리된다 */
-  --outline: #899790; /* 신규 계산 (t60) */
-  --outline-variant: #3e4a43; /* 대응표 = 라이트 --on-surface-variant(30) */
+  --bg-grouped: #000000;
+  --bg-cell: #1c1c1e;
+  --bg-elevated: #1c1c1e;
+  --label: #ffffff;
+  --label-2: #aeaeb2; /* #1C1C1E 7.69, #2C2C2E 6.30, #3A3A3C 5.13 */
+  --label-3: #636366;
+  --separator: rgb(84 84 88 / 60%);
+  --separator-opaque: #38383a;
+  --fill: rgb(120 120 128 / 36%);
+  --fill-2: rgb(120 120 128 / 32%);
+  --fill-3: rgb(118 118 128 / 24%);
+  --fill-4: rgb(118 118 128 / 18%);
 
-  /* primary */
-  --primary: #a6d3b6; /* 대응표 = 라이트 --inverse-primary(80) */
-  --on-primary: #0f3520; /* 신규 계산 — 톤10~30 사이 보간 */
-  --primary-container: #2d5a42; /* 대응표 = 라이트 --on-primary-fixed-variant(30) */
-  --on-primary-container: #cdeedb; /* 대응표 = 라이트 --primary-fixed(90) */
-  --inverse-primary: #3b6b53; /* 대응표 = 라이트 --primary(40) */
+  --tint: #4cc38a; /* 글자로 #1C1C1E 7.68 */
+  --tint-fill: #1f7a50; /* 흰 글자 5.31 */
+  --on-tint: #ffffff;
+  --tint-soft: #16352a; /* 틴트 글자 6.01 */
+  --tint-strong: var(--tint); /* 유리 탭바 알약 위 5.44~5.97 */
 
-  /* secondary */
-  --secondary: #e6d18c; /* 대응표 = 라이트 --secondary-fixed-dim(80) */
-  --on-secondary: #3a2f08; /* 신규 계산 — 톤10~30 사이 보간 */
-  --secondary-container: #4d4012; /* 대응표 = 라이트 --on-secondary-fixed-variant(30) */
-  --on-secondary-container: #f7eabf; /* 대응표 = 라이트 --secondary-fixed(90) */
+  --points: #ffb340;
+  --points-fill: #ff9f0a;
+  --points-soft: #3a2a10;
+  --red: #ff6961;
+  --red-soft: #4a1414;
+  --pink: #ff8fb1;
+  --pink-soft: #4a1c2c;
+  --blue: #3f9eff;
+  --blue-soft: #102a4a;
+  --butter-text: #f2d27a;
+  --butter-soft: #3a3214;
 
-  /* tertiary */
-  --tertiary: #b5c5ff; /* 대응표 = 라이트 --tertiary-fixed-dim(80) */
-  --on-tertiary: #172a68; /* 신규 계산 — 톤10~30 사이 보간 */
-  --tertiary-container: #33468c; /* 대응표 = 라이트 --on-tertiary-fixed-variant(30) */
-  --on-tertiary-container: #e1e8fe; /* 대응표 = 라이트 --tertiary-fixed(90) */
+  --material-bar: rgb(36 36 40 / 70%);
+  --material-thick: rgb(28 28 30 / 90%);
+  --material-border: rgb(255 255 255 / 10%);
+  --material-edge: rgb(0 0 0 / 50%);
+  --material-highlight: rgb(255 255 255 / 9%);
+  --material-shadow: 0 10px 30px rgb(0 0 0 / 50%), 0 1px 3px rgb(0 0 0 / 40%);
 
-  /* accent — Blush */
-  --accent: #ffafc6;
-  --on-accent: #5a1730;
-  --accent-container: #682942;
-  --on-accent-container: #ffd9e4;
+  --surface: #000000;
+  --surface-dim: #000000;
+  --surface-bright: #2c2c2e;
+  --surface-container-lowest: #1c1c1e;
+  --surface-container-low: #2c2c2e;
+  --surface-container: #2c2c2e;
+  --surface-container-high: #3a3a3c;
+  --surface-container-highest: #48484a;
+  --surface-variant: #3a3a3c;
+  --inverse-surface: #f2f2f7;
+  --inverse-on-surface: #1c1c1e;
+  --outline: #98989f;
+  --outline-variant: #38383a;
 
-  /* error — 대응표에 없어 M3 표준 톤 80/20을 그대로 쓴다 */
-  --error: #ffb4ab;
-  --on-error: #690005;
-  --error-container: #93000a; /* 대응표 = 라이트 --on-error-container(30) */
-  --on-error-container: #ffdad6; /* 대응표 = 라이트 --error-container(90) */
+  --on-primary-container: var(--tint);
+  --inverse-primary: #1f7a50;
+  --primary-fixed-dim: #2b5a44;
+  --on-primary-fixed: #d8f3e6;
+  --on-primary-fixed-variant: var(--tint);
 
-  /* 기존 화면이 쓰는 별칭 4개 — 빠뜨리면 그 화면만 라이트로 남는다 */
-  --background: #0f1512;
-  --foreground: #e1e9e3;
-  --muted: #bfccc3;
-  --border: #3e4a43;
+  --secondary: #f2d27a;
+  --on-secondary: #261d02;
+  --secondary-fixed-dim: #8a7330;
+  --on-secondary-fixed: #fff4cc;
 
-  /* BottomNav·StepActions의 backdrop-filter 배경. 라이트 값(흰 85%)을 그대로 두면
-       다크에서 "흰 판"이 뜬다. */
-  --glass-fill: rgb(27 36 31 / 85%);
+  --tertiary-fixed-dim: #1d4a7a;
+  --on-tertiary-fixed: #e5f0ff;
 
-  /* 그림자는 어두운 배경에서 거의 안 보인다(라이트 값은 불투명도 4~8%라 다크에서는
-       사실상 무효). elevation의 주 표현은 --surface-container-* 단계 차이이고,
-       그림자는 어디까지나 보조로만 진하게 남긴다. */
-  --shadow-card: 0 4px 20px rgb(0 0 0 / 40%);
-  --shadow-card-hover: 0 8px 32px rgb(0 0 0 / 40%);
+  --on-accent: #4a1c2c;
+  --on-accent-container: var(--pink);
 
-  /* 스크롤바·<input type="date"> 같은 네이티브 위젯도 다크로 전환한다 */
+  --on-error: #4a1414;
+  --on-error-container: #ff8a80;
+
+  --shadow-card: 0 0 0 0.5px rgb(255 255 255 / 6%);
+  --shadow-card-hover: 0 0 0 0.5px rgb(255 255 255 / 10%);
+
   color-scheme: dark;
 }
 
+/* 투명도 줄이기: 유리 대신 불투명한 막대(liquid-glass.md › Accessibility states) */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --material-bar: #f9f9f9;
+    --material-thick: #f9f9f9;
+    --material-filter: none;
+  }
+  :root[data-theme="dark"] {
+    --material-bar: #1c1c1e;
+    --material-thick: #1c1c1e;
+  }
+}
+
+/* 대비 높이기: 보조 글자·구분선을 진하게 */
+@media (prefers-contrast: more) {
+  :root {
+    --label-2: #48484d;
+    --separator: rgb(60 60 67 / 60%);
+    --material-border: rgb(0 0 0 / 25%);
+  }
+  :root[data-theme="dark"] {
+    --label-2: #d1d1d6;
+    --separator: rgb(235 235 245 / 45%);
+    --material-border: rgb(255 255 255 / 35%);
+  }
+}
+
 /* ---------------------------------------------------------------
- * 최소 리셋
- * Tailwind를 제거해 preflight가 없으므로 직접 정리한다.
+ * 최소 리셋 (Tailwind preflight 가 없으므로 직접 정리한다)
  * --------------------------------------------------------------- */
 
 *,
@@ -316,14 +362,28 @@ body {
   padding: 0;
 }
 
+/*
+ * 앵커·scrollIntoView·포커스 이동의 대상이 고정 내비게이션 바(52px + 안전 영역) 밑에 숨지 않게 한다
+ * (#routines·#meds·#main, r4 m34). --page-pt 는 큰 제목 화면에서 6px 라 여기에 쓰지 않는다.
+ */
+html {
+  scroll-padding-top: calc(
+    var(--header-h) + env(safe-area-inset-top, 0px) + 8px
+  );
+}
+
 body {
   min-height: 100dvh;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  line-height: 1.6;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* 한글은 어절 단위로 줄을 바꾼다(단어 중간에서 끊기지 않게) */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 h1,
@@ -347,21 +407,34 @@ a {
   text-decoration: none;
 }
 
-/* ── 터치 기본기 (mobile-native skill, 2026-11-18) ──────────────────────
-   폰에서 '웹페이지 같다'는 느낌을 지우는 기본값. 컴포넌트 모양이 아니라 요소의 행동이라 여기 둔다. */
+/* 키보드 포커스: 틴트 고리(web-build.md › Verify). 컴포넌트가 자기 고리를 두면 그쪽이 이긴다. */
+:where(
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea,
+  summary
+):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--tint) 65%, transparent);
+  outline-offset: 2px;
+}
+
+/* ── 터치 기본기 (mobile-native skill, 2026-11-18) ──────────────────── */
 html {
-  /* 탭할 때 브라우저가 칠하는 회색·파란 번쩍임 — 아래 :active 누름 반응이 대신한다 */
+  /* 탭할 때 브라우저가 칠하는 번쩍임. 아래 :active 누름 반응이 대신한다 */
   -webkit-tap-highlight-color: transparent;
   /* 가로로 돌렸을 때 글자를 멋대로 키우지 않게 */
   -webkit-text-size-adjust: 100%;
 }
 
-/* 더블탭 확대를 기다리느라 생기는 탭 지연을 없앤다(확대 자체는 막지 않는다 — 접근성) */
+/* 더블탭 확대를 기다리느라 생기는 탭 지연을 없앤다(확대 자체는 막지 않는다, 접근성) */
 :where(button, a, summary, [role="button"], label) {
   touch-action: manipulation;
 }
 
-/* 길게 누르면 버튼 글자가 선택되거나 링크 메뉴가 뜨는 것 — 컨트롤에만. 본문 글자는 복사할 수 있어야 한다 */
+/* 길게 누르면 버튼 글자가 선택되거나 링크 메뉴가 뜨는 것. 컨트롤에만(본문은 복사할 수 있어야 한다) */
 :where(button, [role="button"]) {
   user-select: none;
   -webkit-user-select: none;
@@ -369,10 +442,8 @@ html {
 }
 
 /*
- * 누르는 순간 살짝 작아진다 — 손가락이 닿자마자 반응해야 '눌렸다'고 느낀다(떼었을 때 반응하면 굼뜨다).
- * :where 로 명시도를 0 에 두어 컴포넌트가 끄거나(scale: none) 바꿀 수 있다. transform 이 아니라
- * 개별 속성 scale 이라 컴포넌트의 transform 과 겹치지 않는다. 인라인 글자 링크에는 적용되지 않는다(변형 불가).
- * 컴포넌트가 자기 transition 을 두면 이 transition 은 덮인다 — 그때 누름은 즉시 적용된다.
+ * 누르는 순간 살짝 작아진다. :where 로 명시도를 0 에 두어 컴포넌트가 끄거나 바꿀 수 있다.
+ * transform 이 아니라 개별 속성 scale 이라 컴포넌트의 transform 과 겹치지 않는다.
  */
 :where(button, a, [role="button"]) {
   transition: scale var(--dur-press) var(--ease-out);
@@ -405,4 +476,19 @@ video {
 code,
 pre {
   font-family: var(--font-mono);
+}
+
+/*
+ * 움직임 줄이기: 전환은 즉시, 반복 애니메이션은 한 번.
+ * 길이를 지켜야 하는 대안 애니메이션(고양이 하트 페이드)은 그 모듈에서 !important 로 되살린다.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

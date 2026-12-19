@@ -98,6 +98,23 @@ function medStep(med: Medication): RunStep {
   };
 }
 
+/**
+ * 이 루틴을 수행할 때의 단계 목록(약 포함): 수행 화면 밖(홈 '이어서 하기'·루틴 탭·플레이리스트)이
+ * 단계 번호를 읽을 때 쓴다. 진행 중이면 그 회차에 고정한 약(`frozenRunMeds`), 아니면 오늘 약.
+ * 화면마다 따로 계산하면 번호가 어긋난다(P4 검토 확정: 약 단계에서 나오면 '이어서'가 1단계로 갔다).
+ */
+export function runSteps(
+  routine: { steps: readonly RoutineStep[]; time: RoutineTime },
+  meds: readonly Medication[],
+  today: string,
+  frozen?: readonly Medication[],
+): RunStep[] {
+  return withMedSteps(
+    routine.steps,
+    frozen ?? medsFor(meds, routine.time, today),
+  );
+}
+
 /** 수행 기록에 남길 단계 id — 약 단계와 건너뛴 단계를 뺀다. */
 export function completedStepIds(
   steps: readonly { id: string }[],

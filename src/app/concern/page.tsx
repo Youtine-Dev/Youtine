@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { TopAppBar } from "@/components/TopAppBar/TopAppBar";
+import { PageHeader } from "@/components/PageHeader/PageHeader";
 
 import { ConcernDictionary } from "./components/ConcernDictionary";
 import { ConcernSection } from "./components/ConcernSection";
@@ -9,7 +9,7 @@ import { SkinTraitsCard } from "./components/SkinTraitsCard";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-  title: "내 고민",
+  title: "내 피부",
 };
 
 /**
@@ -27,7 +27,8 @@ export const metadata: Metadata = {
 export default function ConcernPage() {
   return (
     <>
-      <TopAppBar title="내 고민" />
+      {/* 2026-12-19: 탭에서 화장대의 하위 화면으로(계획서 D2). 탭 루트가 아니라 뒤로 버튼 */}
+      <PageHeader title="내 피부" />
 
       <main id="main" className={styles.main}>
         {/*
@@ -37,7 +38,9 @@ export default function ConcernPage() {
         <SkinTraitsCard />
 
         {/* 바르는 약(요청 11) — 피부 정보 옆에 둔다. 루틴 수행 화면이 이 목록으로 약 단계를 끼운다. */}
-        <MedsCard />
+        <div id="meds">
+          <MedsCard />
+        </div>
 
         {/* 제목을 컴포넌트가 직접 갖는다 — 입력 화면과 결과 화면의 제목이 다르다. */}
         <ConcernSection />

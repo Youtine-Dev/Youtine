@@ -19,6 +19,7 @@ import {
 import { useStoreBrands, useStoreItems } from "../hooks/useStoreData";
 // 주문 내역 버튼도 장바구니 버튼과 같은 둥근 모양이다.
 import styles from "./StoreBrowser.module.css";
+import { RecommendShelf } from "./RecommendShelf";
 import { StoreItemCard } from "./StoreItemCard";
 
 /**
@@ -114,6 +115,9 @@ export function StoreBrowser({ query }: { query: CatalogQuery }) {
           </Chip>
         ))}
       </nav>
+
+      {/* 검색·필터가 걸려 있으면 숨긴다. 걸러 낸 목록과 섞이지 않게 */}
+      {!filtered && <RecommendShelf />}
 
       <div className={styles.toolbar}>
         <p className={styles.count} role="status">

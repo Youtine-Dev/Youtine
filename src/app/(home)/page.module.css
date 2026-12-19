@@ -26,10 +26,10 @@
   min-width: 0;
 }
 
-/* md(768~1023) — 12열을 켜되 좁은 칸은 아직 만들지 않는다.
-   768px 에서 span 4 는 실폭이 약 219px 밖에 안 나와(1컬럼 36.9px + gap 24)
-   ScanCard·IngredientAlerts 같은 카드 내용이 뭉갠다. 그래서 이 구간은
-   wide 를 전폭, narrow 를 2열(span 6, 약 460px)로 둔다. */
+/* md(768~1023): 12열을 켜되 좁은 칸은 아직 만들지 않는다.
+   768px 에서 span 4 는 실폭이 약 219px 밖에 안 나와 카드 내용이 뭉갠다.
+   narrow 를 반쪽(span 6)으로 두면 홈 순서(넓은 칸 사이에 좁은 칸 하나씩)상
+   이벤트 배너·성분 알림이 홀로 서서 오른쪽 반이 빈다(2026-12-19 실측). 이 구간은 전부 전폭이다. */
 @media (min-width: 768px) {
   .main {
     grid-template-columns: repeat(12, 1fr);
@@ -41,7 +41,7 @@
   }
 
   .narrow {
-    grid-column: span 6;
+    grid-column: span 12;
   }
 
   .full {

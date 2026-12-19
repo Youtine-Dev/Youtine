@@ -27,7 +27,13 @@ describe("toStoreOrders", () => {
   it("품목을 order_id 로 묶고 주문 순서를 지킨다", () => {
     const orders = toStoreOrders(
       [
-        { id: "o2", total: 3800, created_at: new Date("2026-11-18T03:00:00Z") },
+        {
+          id: "o2",
+          total: 3800,
+          created_at: new Date("2026-11-18T03:00:00Z"),
+          // 015 의 포인트 사용액. 문자열로 와도 숫자로 읽는다.
+          points_used: "1020",
+        },
         { id: "o1", total: "12900", created_at: "2026-11-17T03:00:00.000Z" },
       ],
       [
@@ -59,6 +65,7 @@ describe("toStoreOrders", () => {
         id: "o2",
         status: "paid",
         total: 3800,
+        pointsUsed: 1020,
         createdAt: "2026-11-18T03:00:00.000Z",
         items: [
           {
@@ -76,6 +83,8 @@ describe("toStoreOrders", () => {
         id: "o1",
         status: "paid",
         total: 12900,
+        // 015 전 주문(컬럼 없음)은 0
+        pointsUsed: 0,
         createdAt: "2026-11-17T03:00:00.000Z",
         items: [
           {

@@ -2,14 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import {
   addLine,
+  eventKey,
+  linePrices,
   cartSummary,
   clampQty,
   formatWon,
   MAX_LINES,
+  orderItems,
   orderNumber,
   readCart,
   removeLines,
   setLineQty,
+  withoutEvents,
 } from "./cart";
 
 describe("formatWon", () => {
@@ -135,5 +139,96 @@ describe("orderNumber", () => {
     expect(orderNumber("3f9a21c0-1111-4222-8333-444455556666")).toBe(
       "YT-3F9A21C0",
     );
+  });
+});
+
+describe("이벤트 줄(015)", () => {
+  const A = "11111111-1111-4111-8111-111111111111";
+  const B = "22222222-2222-4222-8222-222222222222";
+
+  it("이벤트 코드를 읽고, 모양이 틀린 코드는 버린다(줄은 남긴다)", () => {
+    expect(
+      readCart([
+        { productId: A, qty: 1, event: "EVT1W1NT" },
+        { productId: B, qty: 1, event: "not a code" },
+      ]),
+    ).toEqual([
+      { productId: A, qty: 1, event: "EVT1W1NT" },
+      { productId: B, qty: 1 },
+    ]);
+  });
+
+  it("이벤트로 다시 담으면 이벤트가 붙고, 이벤트 없이 담으면 원래 이벤트를 지킨다", () => {
+    const plain = addLine([], A, 1) ?? [];
+    const evented = addLine(plain, A, 1, "EVT1W1NT") ?? [];
+    expect(evented).toEqual([{ productId: A, qty: 2, event: "EVT1W1NT" }]);
+    expect(addLine(evented, A, 1)).toEqual([
+      { productId: A, qty: 3, event: "EVT1W1NT" },
+    ]);
+    expect(setLineQty(evented, A, 5)).toEqual([
+      { productId: A, qty: 5, event: "EVT1W1NT" },
+    ]);
+  });
+
+  it("열린 이벤트면 이벤트가, 끝났으면 원래 가격 + 끝났다고 알린다", () => {
+    const cart = [
+      { productId: A, qty: 2, event: "EVT1W1NT" },
+      { productId: B, qty: 1, event: "EVT2SN3A" },
+    ];
+    const base = new Map([
+      [A, { price: 20900, listPrice: null }],
+      [B, { price: 17900, listPrice: 24000 }],
+    ]);
+    const events = new Map([[eventKey("EVT1W1NT", A), 16720]]);
+    const { prices, eventEnded } = linePrices(cart, base, events);
+    expect(prices.get(A)).toEqual({
+      price: 16720,
+      listPrice: 20900,
+      event: "EVT1W1NT",
+    });
+    expect(prices.get(B)).toEqual({ price: 17900, listPrice: 24000 });
+    expect(eventEnded).toEqual([B]);
+    expect(cartSummary(cart, prices).total).toBe(16720 * 2 + 17900);
+  });
+
+  // 끝난 이벤트 코드를 그대로 보내 결제가 409 로 계속 막혔다(상점 검토 확정)
+  it("결제 요청에는 이벤트가로 계산된 줄만 이벤트 코드를 싣는다", () => {
+    const C = "33333333-3333-4333-8333-333333333333";
+    const cart = [
+      { productId: A, qty: 2, event: "EVT1W1NT" },
+      // 끝난 이벤트
+      { productId: B, qty: 1, event: "EVT2SN3A" },
+      // 할인 없는 이벤트(포인트 배수만): 이벤트가 = 판매가
+      { productId: C, qty: 1, event: "EVT1W1NT" },
+    ];
+    const base = new Map([
+      [A, { price: 20900, listPrice: null }],
+      [B, { price: 17900, listPrice: 24000 }],
+      [C, { price: 9900, listPrice: null }],
+    ]);
+    const events = new Map([
+      [eventKey("EVT1W1NT", A), 16720],
+      [eventKey("EVT1W1NT", C), 9900],
+    ]);
+    expect(orderItems(cart, linePrices(cart, base, events).prices)).toEqual([
+      { productId: A, qty: 2, event: "EVT1W1NT" },
+      { productId: B, qty: 1 },
+      { productId: C, qty: 1 },
+    ]);
+  });
+
+  it("서버가 끝났다고 한 줄만 이벤트 코드를 뗀다", () => {
+    expect(
+      withoutEvents(
+        [
+          { productId: A, qty: 2, event: "EVT1W1NT" },
+          { productId: B, qty: 1, event: "EVT2SN3A" },
+        ],
+        [B],
+      ),
+    ).toEqual([
+      { productId: A, qty: 2, event: "EVT1W1NT" },
+      { productId: B, qty: 1 },
+    ]);
   });
 });

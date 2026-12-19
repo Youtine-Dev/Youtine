@@ -75,10 +75,7 @@ export function OrderList({ placedId }: { placedId: string | null }) {
             시연 결제라 실제로 결제되지 않았어요.
           </p>
           <OrderItems order={placed} images={images} />
-          <p className={styles.total}>
-            <span>결제 금액</span>
-            {formatWon(placed.total)}
-          </p>
+          <PaidTotal order={placed} />
           <Link href="/store" className={styles.more}>
             쇼핑 계속하기
           </Link>
@@ -108,15 +105,32 @@ export function OrderList({ placedId }: { placedId: string | null }) {
                   </span>
                 </p>
                 <OrderItems order={order} images={images} />
-                <p className={styles.total}>
-                  <span>결제 금액</span>
-                  {formatWon(order.total)}
-                </p>
+                <PaidTotal order={order} />
               </li>
             ))}
           </ul>
         </section>
       )}
+    </>
+  );
+}
+
+/**
+ * 실제로 낸 돈. 서버 `total` 은 포인트를 빼기 전 상품 합계라(api/store.ts) 그대로 쓰면
+ * 포인트로 결제한 주문이 결제 화면보다 비싸게 보였다(검토 확정).
+ */
+function PaidTotal({ order }: { order: StoreOrder }) {
+  return (
+    <>
+      {order.pointsUsed > 0 && (
+        <p className={styles.pointsUsed}>
+          <span>포인트 사용</span>−{formatWon(order.pointsUsed)}
+        </p>
+      )}
+      <p className={styles.total}>
+        <span>결제 금액</span>
+        {formatWon(order.total - order.pointsUsed)}
+      </p>
     </>
   );
 }

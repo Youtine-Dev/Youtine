@@ -17,7 +17,7 @@ import type {
   SkinProfile,
 } from "@/types/skincare";
 
-import { ROUTINE_CONDITION, type RoutineCondition } from "../condition";
+import { ROUTINE_CONDITION } from "../condition";
 import { TIME_LABEL, totalMinutes } from "../routineTime";
 
 /** `saving` = '저장 다시 시도' 중(AI 호출 없음). 첫 저장은 생성과 한 흐름이라 `working` 이다. */
@@ -27,8 +27,11 @@ export type GenerateInput = {
   /** 피부 고민 (프롬프트 `wonder`) */
   wonder: string;
   usableTime: { morning: string; evening: string };
-  /** 기본 루틴인지 기타 루틴인지. **저장 시 교체 범위를 정한다.** */
-  condition: RoutineCondition;
+  /**
+   * 저장 단위: 기본(`평소`)이거나 내 루틴 세트(`내 루틴:<난수>`, 옛 `고민 집중`).
+   * **저장 시 교체 범위를 정한다**. 새 내 루틴이면 새 값이라 아무것도 지우지 않는다.
+   */
+  condition: string;
 };
 
 /**
@@ -69,7 +72,7 @@ function toStep(raw: RoutineStepResponse): RoutineStep {
 
 /**
  * 카드 한 줄 설명 — 단계 수·소요 시간에서 **파생**한다(지어낸 문구가 아니다).
- * 단계 편집 저장(`RoutineCard`)도 같은 규칙으로 다시 만든다 — 안 그러면 헤더와 어긋난다(m7).
+ * 단계 편집 저장(`RoutinePlaylist`)도 같은 규칙으로 다시 만든다. 안 그러면 헤더와 어긋난다(m7).
  */
 export function routineSummary(steps: readonly RoutineStep[]): string {
   const minutes = totalMinutes(steps);
@@ -87,20 +90,20 @@ export function routineSummary(steps: readonly RoutineStep[]): string {
  *    (사용자 요청 2026-08-20). 요약이 없으면(LLM 계약 위반 → 라우트가 null 강등)
  *    시간대만 쓴다 — 요약 때문에 이름이 죽으면 안 된다.
  *  - `summary`: 단계 수·소요 시간에서 **파생**한다. 지어낸 문구가 아니라 실제 값이다.
- *  - `condition`: 호출자가 정한다(기본 / 기타). 결과를 가르는 입력은 `wonder`(+ 저장된
+ *  - `condition`: 호출자가 정한다(기본 / 내 루틴 세트). 결과를 가르는 입력은 `wonder`(+ 저장된
  *    피부 타입·고민)뿐이고 **condition 은 프롬프트에 들어가지 않는다.** 조건은 그 결과를
  *    저장·표시할 칸을 정할 뿐, AI 에게 다른 지시를 넣지 않는다.
  */
 function toRoutine(
   raws: RoutineStepResponse[],
   time: RoutineTime,
-  condition: RoutineCondition,
+  condition: string,
   concernSummary: string | null,
 ): Routine {
   const steps = raws.map(toStep);
   /*
-   * 이름의 성격 접미는 두지 않는다 — "아침 기타 루틴"은 어색하고, 구명칭
-   * "집중 케어"는 개명(기타 루틴)과 어긋난다(재검토 N7). 기본/기타 구분은
+   * 이름의 성격 접미는 두지 않는다. "아침 내 루틴"은 어색하고, 구명칭
+   * "집중 케어"는 개명(내 루틴)과 어긋난다(재검토 N7). 기본/내 루틴 구분은
    * 섹션 헤딩이 이미 하고 있다.
    */
   const base = `${TIME_LABEL[time]} 루틴`;
@@ -277,7 +280,7 @@ export function useRoutineGenerate() {
         routines,
         /*
          * 프로필은 **기본 세트일 때만** 덮는다(r4 m28) — 프로필 고민(wonder)은 '내 고민'
-         * 추천 캐시와 기본 루틴 프리필의 원본이라, 기타 루틴 입력이 그걸 바꾸면 안 된다.
+         * 추천 캐시와 기본 루틴 프리필의 원본이라, 내 루틴 입력이 그걸 바꾸면 안 된다.
          */
         profile:
           input.condition === ROUTINE_CONDITION.basic

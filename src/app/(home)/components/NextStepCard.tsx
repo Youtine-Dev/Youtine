@@ -3,18 +3,19 @@
 import type { Route } from "next";
 import Link from "next/link";
 
-import { conditionLabel, isFocusRoutine } from "@/app/routine/condition";
+import { conditionLabel } from "@/app/routine/condition";
 import { TIME_ICON, TIME_LABEL } from "@/app/routine/routineTime";
 import { DataState } from "@/components/DataState/DataState";
 import { Icon } from "@/components/Icon";
+import { dailySet } from "@/lib/achievement";
 import { useProducts, useRoutines, useRuns } from "@/lib/data";
-import { localToday, medsFor, withMedSteps } from "@/lib/meds/insert";
+import { localToday, runSteps } from "@/lib/meds/insert";
 import { useMeds } from "@/lib/meds/useMeds";
 import { stepIcon } from "@/lib/stepIcon";
 import {
+  activeRun,
   frozenRunMeds,
   isSameLocalDay,
-  liveRunStart,
   RUN_START_KEY,
   type RunStart,
 } from "@/lib/storage/history";
@@ -41,8 +42,8 @@ type Suggestion =
  * 1순위: 만료 전 시작 표시가 가리키는 루틴이 아직 있고, 그 뒤로 완료 기록이 없으면 "진행 중"이다.
  *        카드 '완료'로 끝낸 수행은 시작 표시를 지우지 않으므로 기록으로 판정한다(m14).
  * 2순위: 오늘 아직 안 한 루틴 중 현재 시간대(아침/저녁)에 맞는 것, 없으면 다른 시간대 것.
- *        오늘 다 했으면 완료 상태다(m24①). 기타 루틴은 선택 세트라 기본 루틴이 하나도
- *        없을 때만 후보가 된다 — 달성률 분모가 기본 세트인 것과 같은 기준(Q1).
+ *        오늘 다 했으면 완료 상태다(m24①). 후보는 매일 하는 세트(`dailySet`: 기본 루틴, 없으면
+ *        가장 최근 내 루틴 세트)뿐이다. 달성률 분모와 같은 세트(Q1). 내 루틴이 여러 개여도 끝이 있다.
  */
 export function pickSuggestion(
   routines: readonly Routine[],
@@ -54,26 +55,19 @@ export function pickSuggestion(
 ): Suggestion {
   if (routines.length === 0) return { kind: "empty" };
 
-  const start = liveRunStart(runStart, now.getTime());
-  // 시작 표시가 가리키는 루틴이 재생성으로 사라졌을 수 있다 — 그때는 진행 중이 아니다.
-  const active = start && routines.find((r) => r.id === start.routineId);
-  if (start && active) {
-    const startedAt = Date.parse(start.startedAt);
-    const finished = runs.some(
-      (run) =>
-        run.routineId === active.id && Date.parse(run.finishedAt) >= startedAt,
-    );
-    const step = start.step ?? 1;
-    if (!finished)
-      return {
-        kind: "in-progress",
-        routine: active,
-        // 단계 편집으로 줄었을 수 있다 — 범위를 벗어나면 처음부터.
-        step:
-          Number.isInteger(step) && step >= 1 && step <= stepCount(active)
-            ? step
-            : 1,
-      };
+  // 진행 중 판정은 루틴 탭 미니 플레이어와 같은 함수다(history.ts).
+  const active = activeRun(runStart, routines, runs, now.getTime());
+  if (active) {
+    const { routine, step } = active;
+    return {
+      kind: "in-progress",
+      routine,
+      // 단계 편집으로 줄었을 수 있다. 범위를 벗어나면 처음부터.
+      step:
+        Number.isInteger(step) && step >= 1 && step <= stepCount(routine)
+          ? step
+          : 1,
+    };
   }
 
   const doneToday = new Set(
@@ -81,10 +75,7 @@ export function pickSuggestion(
       .filter((run) => isSameLocalDay(run.finishedAt, now))
       .map((run) => run.routineId),
   );
-  const base = routines.filter((r) => !isFocusRoutine(r.condition));
-  const pool = (base.length > 0 ? base : routines).filter(
-    (r) => !doneToday.has(r.id),
-  );
+  const pool = dailySet(routines).filter((r) => !doneToday.has(r.id));
 
   // 정오를 기준으로 아침/저녁을 나눈다. 기상~정오의 "아침" 구간은 짧고
   // 저녁 루틴은 그 이후 하루 대부분을 차지하므로, 하루를 반으로 가르는
@@ -128,18 +119,14 @@ export function NextStepCard() {
     );
 
   const today = localToday();
-  const runSteps = (routine: Routine) =>
-    withMedSteps(
-      routine.steps,
-      frozenRunMeds(runStart, routine.id) ??
-        medsFor(meds.value, routine.time, today),
-    );
+  const stepsOf = (routine: Routine) =>
+    runSteps(routine, meds.value, today, frozenRunMeds(runStart, routine.id));
   const suggestion = pickSuggestion(
     routines,
     runsRes.value,
     runStart,
     new Date(),
-    (routine) => runSteps(routine).length,
+    (routine) => stepsOf(routine).length,
   );
 
   // 신규 사용자 — 루틴을 만들려 해도 "먼저 제품을 등록"으로 튕기므로 그 단계를 바로 준다(I4).
@@ -192,7 +179,7 @@ export function NextStepCard() {
   const inProgress = suggestion.kind === "in-progress";
   const step = inProgress ? suggestion.step : 1;
   // 이어서 하기면 마지막으로 연 단계를, 아니면 첫 단계를 보여 준다.
-  const steps = runSteps(routine);
+  const steps = stepsOf(routine);
   const shown = steps[step - 1];
 
   return (
@@ -226,7 +213,7 @@ export function NextStepCard() {
                 : shown.routineName}
             </p>
             <ul className={styles.tags}>
-              {/* 저장값("고민 집중")이 아니라 표시명("기타 루틴")을 쓴다 — RoutineCard 와 동일 규칙 */}
+              {/* 저장값("내 루틴:…"·"따라 하기:…")이 아니라 표시명("내 루틴")을 쓴다. 루틴 탭과 같은 규칙 */}
               <li className={`${card.label} ${styles.tag}`}>
                 {conditionLabel(routine.condition)}
               </li>

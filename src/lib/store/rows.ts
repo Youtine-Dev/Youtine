@@ -146,6 +146,7 @@ export function toStoreOrders(
         id,
         status: "paid" as const,
         total,
+        pointsUsed: num(r.points_used) ?? 0,
         createdAt,
         items: itemsByOrder.get(id) ?? [],
       },

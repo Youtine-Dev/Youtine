@@ -30,6 +30,20 @@ export type StoreItem = {
   isNew: boolean;
 };
 
+/** '내 고민 성분' 추천 한 칸: 상점 카드 칸 + 든 성분(라벨 표기). 고민 이름·효능은 싣지 않는다(화장품법 제13조). */
+export type RecommendedItem = StoreItem & {
+  /** 고른 고민과 관련해 알려진 성분 중 이 상품에 든 것: 가중치 높은 순 */
+  matched: string[];
+  /** 내 피부 타입 주의 성분 중 이 상품에 든 것 */
+  cautions: string[];
+};
+
+export type StoreRecommendations = {
+  /** '내 고민'에서 고민을 하나라도 골랐는가: false 면 고르라는 안내를 그린다 */
+  hasConcerns: boolean;
+  items: RecommendedItem[];
+};
+
 export type StoreItemDetail = StoreItem & {
   /** 빈 배열이 정상일 수 있다("아직 성분을 못 찾은 제품") */
   ingredients: string[];
@@ -55,7 +69,10 @@ export type StoreOrderItem = {
 export type StoreOrder = {
   id: string;
   status: "paid";
+  /** 상품 합계(이벤트 할인 반영). 실제로 낸 돈은 total - pointsUsed */
   total: number;
+  /** 결제에 쓴 포인트(1P = 1원, 015) */
+  pointsUsed: number;
   /** ISO 8601 */
   createdAt: string;
   items: StoreOrderItem[];
@@ -74,6 +91,9 @@ export const fetchStoreItemsByIds = (input: { ids: readonly string[] }) =>
     query: { ids: input.ids.join(",") },
   });
 
+export const fetchStoreRecommendations = () =>
+  api.get<StoreRecommendations>("/store/recommendations");
+
 export const fetchStoreItem = (input: { productId: string }) =>
   api.get<StoreItemDetail>(
     `/store/items/${encodeURIComponent(input.productId)}`,
@@ -83,7 +103,10 @@ export const fetchStoreBrands = () => api.get<StoreBrand[]>("/store/brands");
 
 /** 가격은 보내지 않는다 — 서버가 DB 가격으로 다시 계산한다. */
 export const createStoreOrder = (input: {
-  items: { productId: string; qty: number }[];
+  /** event: 이벤트 플레이리스트에서 할인가로 담은 줄의 공유 코드 */
+  items: { productId: string; qty: number; event?: string }[];
+  /** 쓸 포인트. 잔액·주문 금액을 넘으면 서버가 400 */
+  points?: number;
 }) => api.post<StoreOrder>("/store/orders", input);
 
 export const fetchStoreOrders = () => api.get<StoreOrder[]>("/store/orders");

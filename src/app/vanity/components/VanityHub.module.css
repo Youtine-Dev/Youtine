@@ -1,0 +1,169 @@
+.hub {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 내 피부 카드: 화면의 첫 내용. 칩은 피부 타입(진하게) + 고민(옅게) */
+.skin {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-cell);
+}
+
+.skinHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.skinLabel {
+  color: var(--label);
+  font: var(--text-title3);
+}
+
+.skinChevron {
+  color: var(--label-3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.typeChip,
+.chip {
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  font: 600 14px/20px var(--font-sans);
+}
+
+.typeChip {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+
+.chip {
+  background: var(--tint-soft);
+  color: var(--on-primary-container);
+}
+
+.skinEmpty {
+  color: var(--label-2);
+  font: var(--text-subhead);
+}
+
+/* 제품 등록: 이 화면의 주요 행동. 눈에 띄되 목록 셀 모양(버튼 하나만 강조, buttons.md) */
+.add {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 12px 18px;
+  border-radius: var(--radius-xl);
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+
+.addText {
+  display: flex;
+  flex-direction: column;
+  font: var(--text-footnote);
+}
+
+.addText strong {
+  font: var(--text-headline);
+}
+
+.groupHeader {
+  padding: 0 16px 6px;
+  color: var(--label-2);
+  font: var(--text-footnote);
+  font-weight: 600;
+}
+
+.group {
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--bg-cell);
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px 8px 16px;
+}
+
+.group li + li .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 58px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--fill-4);
+  }
+}
+
+/* 설정 앱의 색 사각형 아이콘. 흰 글리프: 각 바탕과 대비 4.5:1 이상인 진한 쪽 색을 쓴다 */
+.rowIcon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--on-tint);
+}
+
+.tint {
+  background: var(--icon-tint);
+}
+
+.blue {
+  background: var(--icon-blue);
+}
+
+.pink {
+  background: var(--icon-pink);
+}
+
+.points {
+  background: var(--icon-orange);
+}
+
+.gray {
+  background: var(--icon-gray);
+}
+
+.rowTitle {
+  overflow: hidden;
+  color: var(--label);
+  font: var(--text-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowDetail {
+  color: var(--label-2);
+  font: var(--text-subhead);
+  font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+  color: var(--label-3);
+  font-size: 20px;
+}

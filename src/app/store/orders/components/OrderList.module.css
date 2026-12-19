@@ -129,6 +129,23 @@
   font-weight: 600;
 }
 
+/* 포인트로 낸 몫(015). 결제 금액 위 차감 줄, 포인트는 주황 신호색 */
+.pointsUsed {
+  display: flex;
+  align-items: baseline;
+  align-self: stretch;
+  justify-content: space-between;
+  color: var(--points);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pointsUsed > span {
+  color: var(--on-surface-variant);
+  font-weight: 600;
+}
+
 /* ── 선반에 담기 ───────────────────────────────────────────────── */
 .shelfAdd,
 .shelfDone {

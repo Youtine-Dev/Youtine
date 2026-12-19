@@ -28,6 +28,12 @@
   font-weight: 700;
 }
 
+/* 포인트·이벤트는 주황 신호색 하나로 묶는다 */
+.points {
+  color: var(--points);
+  font-weight: 700;
+}
+
 .total {
   margin-top: 4px;
   padding-top: 12px;

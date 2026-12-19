@@ -17,7 +17,12 @@ import {
 } from "@/lib/db/pool";
 import { readJsonObject } from "@/lib/db/input";
 import { shrinkLargeImages } from "@/lib/images";
+import { eventProductsFor, featureFor } from "@/lib/discover/repo";
+import { balanceOf } from "@/lib/points/repo";
+import { checkSpend, eventSpendable } from "@/lib/points/rules";
+import { eventKey } from "@/lib/store/cart";
 import { narrowOrderLines, priceOrder } from "@/lib/store/order";
+import { findShare } from "@/lib/share/repo";
 import { toSellableRow, toStoreOrders } from "@/lib/store/rows";
 
 export const runtime = "nodejs";
@@ -53,7 +58,7 @@ function shrinkOrderImages(orders: ReturnType<typeof toStoreOrders>): void {
 export async function GET() {
   try {
     const orderRows = await selectRows(
-      `SELECT id, total, created_at FROM orders
+      `SELECT id, total, points_used, created_at FROM orders
         WHERE user_id = ?
         ORDER BY created_at DESC, id
         LIMIT ${ORDER_LIMIT}`,
@@ -104,6 +109,23 @@ export async function POST(request: Request) {
     const userId = await currentUserId();
     const orderId = crypto.randomUUID();
 
+    /*
+     * 이벤트 가격표(015). 줄에 붙은 이벤트마다 지금 열려 있는지, 그 상품이 이벤트 플레이리스트의
+     * 상품인지 서버가 다시 확인한다(클라이언트가 보낸 할인을 믿지 않는다). 쓰기가 아니라 트랜잭션 밖에서 읽는다.
+     */
+    const eventPrices = new Map<string, number>();
+    for (const code of new Set(lines.flatMap((line) => line.event ?? []))) {
+      const feature = await featureFor(code);
+      const share = feature?.event ? await findShare(code) : null;
+      if (!feature?.event || !share) continue;
+      for (const product of await eventProductsFor(
+        share.steps,
+        feature.event.discountPct,
+      )) {
+        eventPrices.set(eventKey(code, product.productId), product.eventPrice);
+      }
+    }
+
     const result = await withTransaction(async (conn) => {
       await ensureUser(userId, conn);
 
@@ -120,18 +142,33 @@ export async function POST(request: Request) {
         .map(toSellableRow)
         .filter((row) => row !== null);
 
-      const priced = priceOrder(lines, sellable);
-      // 하나라도 못 사면 주문 전체를 거절한다 — 일부만 결제하면 고른 것과 다른 주문이 된다.
-      if ("missing" in priced) return priced;
+      const priced = priceOrder(lines, sellable, eventPrices);
+      // 하나라도 못 사면 주문 전체를 거절한다. 일부만 결제하면 고른 것과 다른 주문이 된다.
+      if ("missing" in priced || "ended" in priced) return priced;
+
+      /*
+       * 포인트 사용(015). 사용자 행을 잠가 같은 사람의 동시 결제가 같은 잔액을 두 번 쓰지 못하게 한다.
+       * 차감 행과 주문이 같은 트랜잭션이라 한쪽만 남지 않는다.
+       */
+      await conn.execute("SELECT id FROM users WHERE id = ? FOR UPDATE", [
+        userId,
+      ]);
+      // 포인트는 이벤트가로 산 줄에만 쓴다(할인 원가를 그 브랜드 이벤트 예산이 진다, rules.ts 머리 주석).
+      const spend = checkSpend(
+        body.points,
+        await balanceOf(userId, conn),
+        eventSpendable(priced.items),
+      );
+      if (typeof spend === "string") return { pointsError: spend };
 
       await conn.execute(
-        `INSERT INTO orders (id, user_id, status, total) VALUES (?, ?, 'paid', ?)`,
-        [orderId, userId, priced.total],
+        `INSERT INTO orders (id, user_id, status, total, points_used) VALUES (?, ?, 'paid', ?, ?)`,
+        [orderId, userId, priced.total, spend],
       );
       for (const item of priced.items) {
         await conn.execute(
-          `INSERT INTO order_items (order_id, product_id, qty, unit_price, name, brand)
-           VALUES (?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO order_items (order_id, product_id, qty, unit_price, name, brand, event_code)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
           [
             orderId,
             item.productId,
@@ -139,11 +176,33 @@ export async function POST(request: Request) {
             item.price,
             item.name,
             item.brand,
+            item.event ?? null,
           ],
+        );
+      }
+      if (spend > 0) {
+        await conn.execute(
+          `INSERT INTO point_ledger (id, user_id, delta, reason, ref, memo)
+           VALUES (?, ?, ?, 'purchase', ?, '상품 결제')`,
+          [crypto.randomUUID(), userId, -spend, orderId],
         );
       }
       return priced;
     });
+
+    if ("pointsError" in result) {
+      return Response.json({ message: result.pointsError }, { status: 400 });
+    }
+    if ("ended" in result) {
+      return Response.json(
+        {
+          message:
+            "이벤트가 끝난 상품이 있어요. 장바구니에서 가격을 확인하고 다시 결제해 주세요.",
+          ended: result.ended,
+        },
+        { status: 409 },
+      );
+    }
 
     if ("missing" in result) {
       return Response.json(
@@ -159,7 +218,7 @@ export async function POST(request: Request) {
     // 응답은 GET 과 같은 모양 — 커밋된 행을 다시 읽어 만든다(created_at 은 DB 시계).
     const orders = toStoreOrders(
       await selectRows(
-        `SELECT id, total, created_at FROM orders WHERE id = ?`,
+        `SELECT id, total, points_used, created_at FROM orders WHERE id = ?`,
         [orderId],
       ),
       await selectOrderItems([orderId]),

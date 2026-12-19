@@ -16,7 +16,10 @@ import { ItemImage } from "../../components/ItemImage";
 import { PriceTag } from "../../components/PriceTag";
 import { QtyStepper } from "../../components/QtyStepper";
 import { useCart } from "../../hooks/useCart";
-import { useStoreItem } from "../../hooks/useStoreData";
+import {
+  useStoreItem,
+  useStoreRecommendations,
+} from "../../hooks/useStoreData";
 import styles from "./ItemDetail.module.css";
 
 type Notice = "ok" | "full" | "failed" | null;
@@ -29,6 +32,12 @@ const NOTICE_TEXT: Record<Exclude<Notice, null>, string> = {
 
 export function ItemDetail({ productId }: { productId: string }) {
   const item = useStoreItem(productId);
+  // 내 고민 성분 칩 강조: 상점 첫 화면 칸과 같은 응답(키가 같아 한 번만 받는다). 선반에 있는 상품은 추천에서 빠져 강조도 없다.
+  const recommendations = useStoreRecommendations();
+  const mine = new Set(
+    recommendations.value.items.find((entry) => entry.productId === productId)
+      ?.matched ?? [],
+  );
   const cart = useCart();
   // 재구매로 들어왔는지 알려 준다 — 선반 항목의 id 가 카탈로그 id 다.
   const shelf = useProducts();
@@ -128,7 +137,10 @@ export function ItemDetail({ productId }: { productId: string }) {
           ) : (
             <ul className={styles.chips}>
               {product.ingredients.map((name) => (
-                <li key={name}>
+                <li
+                  key={name}
+                  className={mine.has(name) ? styles.mine : undefined}
+                >
                   <IngredientChip
                     name={name}
                     onSelect={() => setIngredient(name)}

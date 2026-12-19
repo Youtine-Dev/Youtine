@@ -10,7 +10,7 @@ import { useProducts, useRoutines, useSkinProfile } from "@/lib/data";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 import type { SkinProfile } from "@/types/skincare";
 
-import { ROUTINE_CONDITION } from "../../condition";
+import { newMineCondition, ROUTINE_CONDITION } from "../../condition";
 import { useRoutineGenerate } from "../../hooks/useRoutineGenerate";
 import styles from "./RoutineForm.module.css";
 
@@ -71,7 +71,7 @@ function AIWorkingOverlay({ focus }: { focus: boolean }) {
       <div className={styles.overlayCard}>
         <Icon name="auto_awesome" filled className={styles.aiIcon} />
         <p className={styles.overlayTitle} role="status">
-          AI가 {focus ? "기타 루틴을" : "루틴을"} 짜고 있어요
+          AI가 {focus ? "내 루틴을" : "루틴을"} 짜고 있어요
         </p>
         <p className={styles.overlayMeta} aria-hidden="true">
           {elapsed}초
@@ -87,17 +87,24 @@ function AIWorkingOverlay({ focus }: { focus: boolean }) {
 }
 
 /**
- * @param focus 기타 루틴(저장값 "고민 집중")을 만드는 중인가. 등록된 고민을 미리 채우고,
- *   결과를 `condition = "고민 집중"` 으로 저장해 **기본 루틴과 따로 남긴다.**
+ * @param focus 내 루틴(옛 기타 루틴)을 만드는 중인가. 등록된 고민을 미리 채우고 **기본 루틴과 따로** 저장한다.
+ * @param set 다시 만들 내 루틴 세트의 저장값(페이지가 검증해서 준다). 없으면 **새 세트**라 이전 내 루틴은 그대로 쌓인다
+ *   (무한 생성: 사용자 요청 2026-12-02).
  */
-export function RoutineForm({ focus = false }: { focus?: boolean }) {
+export function RoutineForm({
+  focus = false,
+  set,
+}: {
+  focus?: boolean;
+  set?: string;
+}) {
   const wonderId = useId();
   const morningId = useId();
   const eveningId = useId();
 
   /*
    * 저장된 피부 프로필(고민·가용 시간)로 시작한다 — 다시 만들 때마다 같은 내용을
-   * 다시 적게 하지 않는다(I3). 기타 루틴은 "내 고민"에 등록한 문장이 여기로 온다.
+   * 다시 적게 하지 않는다(I3). 내 루틴은 "내 고민"에 등록한 문장이 여기로 온다.
    * `null` 이 "아직 손대지 않음"이다. `useEffect` 로 채우면 프로필이 늦게
    * 도착했을 때 사용자가 입력하던 내용을 덮어쓴다.
    */
@@ -116,7 +123,9 @@ export function RoutineForm({ focus = false }: { focus?: boolean }) {
    * 저장이 condition 단위 교체라 같은 condition 의 루틴이 이미 있으면 **통째로 바뀐다**(m24④).
    * 단계 편집·오늘 완료·이번 주 달성률이 새 루틴 기준으로 다시 시작되므로 제출 전에 알린다.
    */
-  const condition = focus ? ROUTINE_CONDITION.focus : ROUTINE_CONDITION.basic;
+  // 새 세트의 저장값은 화면을 여는 동안 하나: '다시 만들기'(결과 화면)가 방금 만든 세트를 바꾸게.
+  const [newSet] = useState(newMineCondition);
+  const condition = focus ? (set ?? newSet) : ROUTINE_CONDITION.basic;
   const routines = useRoutines();
   const replacing = routines.value.some(
     (routine) => routine.condition === condition,
@@ -177,7 +186,7 @@ export function RoutineForm({ focus = false }: { focus?: boolean }) {
         <div className={styles.resultHead}>
           <p className={styles.resultTitle}>
             <Icon name="check_circle" filled size="sm" />
-            {focus ? "기타 루틴을 만들었어요" : "루틴을 만들었어요"}
+            {focus ? "내 루틴을 만들었어요" : "루틴을 만들었어요"}
           </p>
           <Link className={styles.cta} href="/routine">
             <Icon name="check_circle" filled size="sm" />
@@ -230,8 +239,8 @@ export function RoutineForm({ focus = false }: { focus?: boolean }) {
       <p className={styles.lead}>
         내 선반 제품{shelfCount === null ? "" : ` ${shelfCount}개`}로 아침·저녁
         루틴을 만들어요.
-        {/* 조건 단위 교체라 기본 루틴은 남는다. 안 알려 주면 덮어쓸까 봐 안 만든다. */}
-        {focus && " 기본 루틴은 그대로 남아요."}
+        {/* 저장 단위가 따로라 기본·다른 내 루틴은 남는다. 안 알려 주면 덮어쓸까 봐 안 만든다. */}
+        {focus && !replacing && " 기본 루틴과 다른 내 루틴은 그대로 남아요."}
       </p>
 
       <form className={styles.form} onSubmit={handleSubmit}>
@@ -316,7 +325,7 @@ export function RoutineForm({ focus = false }: { focus?: boolean }) {
             <Icon name="swap_horiz" size="sm" />
             <span className={styles.replaceText}>
               {/* 되돌릴 수 없는 손실(편집한 단계)은 ⓘ 안에 두지 않는다 — 누르기 전에 보여야 한다. */}
-              지금 {focus ? "기타" : "기본"} 루틴과 편집한 단계가 사라지고 새
+              지금 {focus ? "이 내" : "기본"} 루틴과 편집한 단계가 사라지고 새
               루틴으로 바뀌어요.
             </span>
             <InfoTip
